@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radioactive dating: nature's clocks</title>
+  <meta name="description" content="Each radioactive atom decays at a random moment, yet together they keep perfect time. Watch atoms decay, carbon-date a sample, and read the age of the Earth from a crystal.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:110px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 110px;font-size:12px}.row span{min-width:0;flex:0 0 90px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+svg text.ts{font-size:12px;fill:var(--text-secondary)}
+#narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{font-size:12px;padding:4px 10px}
+.chips button.on{border-color:var(--accent);color:var(--accent)}
+#atoms{width:100%;aspect-ratio:1;display:block;border-radius:8px}
+@media (max-width:620px){.wide{overflow-x:auto}.wide svg{min-width:560px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Physics</div>
+  <h1>Radioactive dating: nature's clocks</h1>
+  <p class="lede">Nobody can say when a single radioactive atom will decay: it could be in a second or in a billion years. Yet a handful of them keeps time more reliably than any watch, and that's how we know the age of a mummy, of our early ancestors, and of the Earth itself. See how chance turns into a clock.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Unstable atoms</b><span>Some atoms have unstable nuclei. At some moment each one decays and becomes a different element.</span></div>
+    <div class="step"><b>2. Pure chance</b><span>An atom has no age and no memory. Its chance of decaying in the next hour is the same whether it is new or billions of years old.</span></div>
+    <div class="step"><b>3. The half-life</b><span>With many atoms, chance averages out: in each half-life, half of the remaining atoms decay. Every time.</span></div>
+    <div class="step"><b>4. A clock</b><span>Measure how much is left, or how much has built up, and you can read how long the clock has been running.</span></div>
+  </div>
+
+  <h2>1. Watch atoms decay</h2>
+  <div class="panel">
+    <div id="narr">Press Play to start the clock.</div>
+    <div class="two">
+      <canvas id="atoms" role="img" aria-label="A grid of atoms: undecayed atoms are coloured, decayed ones grey; each flashes when it decays"></canvas>
+      <svg id="decay" width="100%" viewBox="0 0 340 340" role="img" aria-label="Number of atoms left over time, with the half-life curve"></svg>
+    </div>
+    <div class="legend"><span><i style="background:#D85A30"></i>not yet decayed</span><span><i style="background:var(--b)"></i>decayed</span><span><i style="background:var(--accent)"></i>the half-life prediction</span></div>
+    <div class="ctl">
+      <button id="play">Play</button>
+      <button id="reset">New atoms</button>
+      <span>Atoms:</span><span class="chips" id="sizes" style="margin:0"></span>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k">Time</div><div class="v" id="cT">0 half-lives</div></div>
+      <div class="card"><div class="k">Atoms left</div><div class="v" id="cN">–</div><div class="k" id="cN2"></div></div>
+      <div class="card"><div class="k">Of the atoms present at the start of each half-life, share that decayed during it</div><div class="v" id="cH">–</div></div>
+    </div>
+    <p class="note">The last card is the key to the clock: it stays near 50%, half-life after half-life. Atoms that have already survived a long time are no more likely to decay than fresh ones. With 100 atoms the numbers wobble; with 10,000 they barely move.</p>
+  </div>
+
+  <h2>2. Carbon-date a sample</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Living things keep taking in carbon, including a tiny, steady share of radioactive carbon-14. When they die, the intake stops and the carbon-14 starts running down, halving every 5,730 years. Compare what's left with a fresh sample and you have the time since death. But you can only count so many atoms, and counting is subject to chance. Measure the same sample 1,000 times and see how precise the date is.</p>
+    <div class="row"><label>True age of the sample</label><input type="range" id="age" min="0" max="70000" step="500" value="12000"><span id="agev"></span></div>
+    <div class="row"><label>Carbon-14 atoms a fresh sample would give</label><input type="range" id="cnt" min="0" max="100" step="1" value="50"><span id="cntv"></span></div>
+    <div class="ctl"><button id="meas">Measure it 1,000 times</button><span id="measInfo"></span></div>
+    <div class="wide"><svg id="dates" width="100%" viewBox="0 0 680 230" role="img" aria-label="Histogram of the ages measured for the same sample"></svg></div>
+    <div class="cards">
+      <div class="card"><div class="k">Carbon-14 left</div><div class="v" id="mLeft">–</div><div class="k" id="mLeft2"></div></div>
+      <div class="card"><div class="k">Average measured age</div><div class="v" id="mMean">–</div></div>
+      <div class="card"><div class="k">Spread of the measurements</div><div class="v" id="mSd">–</div><div class="k" id="mSd2"></div></div>
+      <div class="card"><div class="k">Measurements too old to date</div><div class="v" id="mFail">–</div><div class="k">no carbon-14 atoms counted at all</div></div>
+    </div>
+    <p class="note">The more atoms you count, the sharper the date: four times as many atoms halves the spread. Old samples have very few carbon-14 atoms left, so the uncertainty grows quickly, and after about 50,000 years (under 0.3% left) even a tiny contamination with modern carbon swamps the signal. That's the practical limit of carbon dating. Real labs also correct for past changes in the amount of carbon-14 in the air, using tree rings and other records.</p>
+  </div>
+
+  <h2>3. A clock for every timescale</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">A clock is useful while a reasonable share of its atoms has decayed, but not all of them. Each radioactive element suits a different timescale. For rocks, the scientist usually measures the new element that has built up (the "daughter") compared with what is left of the old one (the "parent").</p>
+    <div class="wide"><svg id="clocks" width="100%" viewBox="0 0 680 260" role="img" aria-label="Share decayed against age on a logarithmic scale, for carbon-14, uranium-235, potassium-40, uranium-238 and rubidium-87"></svg></div>
+    <div class="legend" id="clkLegend"></div>
+    <h3 style="font-size:15px;margin:14px 0 4px">Read the age of a rock</h3>
+    <div class="chips" id="clk"></div>
+    <div class="row"><label id="ratioLab">Daughter ÷ parent measured</label><input type="range" id="ratio" min="0" max="7000" step="1" value="3500"><span id="ratiov"></span></div>
+    <div class="chips" id="famous"></div>
+    <div class="cards">
+      <div class="card"><div class="k">Age</div><div class="v" id="aAge">–</div><div class="k" id="aAge2"></div></div>
+      <div class="card"><div class="k">Share of the parent decayed</div><div class="v" id="aDec">–</div></div>
+    </div>
+    <p class="note" id="aNote"></p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Pick one atom.</strong> In section 1, keep your eye on a single coloured atom and press Play. You can't predict when it will flash. Now watch the chart: the total follows the curve.</li>
+    <li><strong>Small numbers wobble.</strong> Switch to 100 atoms and play a few times: the share decaying per half-life jumps around (40%, 60%, …). With 10,000 it stays within a percent or two of 50%.</li>
+    <li><strong>Count more atoms.</strong> In section 2, measure a 12,000-year-old sample, then move the atom count four times higher. The spread halves.</li>
+    <li><strong>Find the limit.</strong> Set the age to 60,000 years. Many measurements count zero carbon-14 atoms, and the rest are scattered widely.</li>
+    <li><strong>Date the Earth.</strong> In section 3, press "Jack Hills zircon" and then "Lucy's volcanic ash". Two different clocks, one reading over 4 billion years, the other about 3 million.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p><strong>Exponential decay.</strong> Each atom has a fixed chance λ per unit time of decaying, independent of its past. Over a whole sample, the number left after time t is N = N₀·e<sup>−λt</sup> = N₀·(½)<sup>t/T</sup>, where the half-life T = ln 2 / λ. A single atom's lifetime is random (exponentially distributed), but its average is T / ln 2, about 1.44 half-lives.</p>
+  <p><strong>Reading the clock.</strong> If a share f of the original atoms is left, the age is t = (T / ln 2) · ln(1/f). For carbon-14, f is found by comparing the sample with fresh carbon. For rocks, you don't know how much parent there was at the start, but each decayed parent atom left a daughter atom behind, so the start was parent + daughter: t = (T / ln 2) · ln(1 + D/P). Potassium-40 needs one extra step: only about 10.4% of its atoms become argon-40 (the rest become calcium, which is too common in rocks to measure), so D/P is divided by 0.1041 first.</p>
+  <p><strong>Why counting limits precision.</strong> Counting atoms that decay at random gives a number that varies by about its square root. If n carbon-14 atoms are counted, the relative uncertainty is about 1/√n, so the age uncertainty is about (T / ln 2)/√n: about 260 years for 1,000 atoms, about 83 for 10,000.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> is radioactive dating itself. <span class="chip">Same maths</span> uses the same half-life rule for something else.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Radiocarbon dating</h3>
+      <span class="tag method">Same effect</span>
+      <p>Wood, bone, cloth and charcoal up to about 50,000 years old are dated by their carbon-14. It helped confirm the authenticity of the Dead Sea Scrolls.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Radiocarbon_dating" target="_blank" rel="noopener">Radiocarbon dating (Wikipedia)</a></span>
+      <button class="try" data-try="c14">Try it</button>
+    </div>
+    <div class="use">
+      <h3>The age of the Earth</h3>
+      <span class="tag method">Same effect</span>
+      <p>In 1956 Clair Patterson used uranium–lead clocks in meteorites to date the solar system, and the Earth, to 4.55 ± 0.07 billion years. Today's value is 4.54 ± 0.05 billion.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Age_of_Earth" target="_blank" rel="noopener">Age of Earth (Wikipedia)</a></span>
+      <button class="try" data-try="earth">Try it</button>
+    </div>
+    <div class="use">
+      <h3>The oldest crystals</h3>
+      <span class="tag method">Same effect</span>
+      <p>Tiny zircon crystals from the Jack Hills in Western Australia are 4,404 ± 8 million years old by uranium–lead dating: the oldest known pieces of the Earth.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Jack_Hills" target="_blank" rel="noopener">Jack Hills (Wikipedia)</a></span>
+      <button class="try" data-try="zircon">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Dating our ancestors</h3>
+      <span class="tag method">Same effect</span>
+      <p>Bones can't be dated with potassium, but the volcanic ash layers above and below them can. The ash around the famous skeleton "Lucy" gave 3.22 and 3.18 million years by argon–argon dating.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Lucy_(hominid)" target="_blank" rel="noopener">Lucy (Wikipedia)</a></span>
+      <button class="try" data-try="lucy">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Medical scans</h3>
+      <span class="tag">Same maths</span>
+      <p>PET scans use fluorine-18, with a half-life of under two hours: long enough to make it and inject it, short enough that it's mostly gone within a day.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Fluorine-18" target="_blank" rel="noopener">Fluorine-18 (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Smoke detectors</h3>
+      <span class="tag">Same maths</span>
+      <p>Many smoke detectors contain a speck of americium-241. Its half-life of about 433 years means its output hardly changes during the detector's life.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Americium-241" target="_blank" rel="noopener">Americium-241 (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Medicines in the body</h3>
+      <span class="tag">Same maths</span>
+      <p>Many drugs are cleared from the blood in the same way, halving in a fixed time. That "biological half-life" sets how often a dose has to be taken.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Biological_half-life" target="_blank" rel="noopener">Biological half-life (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <h2>What the simulation does</h2>
+  <p>Section 1 gives every atom its own random lifetime, drawn so that each atom has the same fixed chance of decaying in any moment. Section 2 simulates counting: each carbon-14 atom of a fresh sample would still be present with chance (½)<sup>age/5,730</sup>, and the count left is drawn at random. Section 3 is pure calculation with the half-lives below. Real dating has extra steps this page leaves out: calibration curves for carbon-14, checks that the rock didn't gain or lose atoms, and methods that avoid needing to know the starting amount.</p>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Lifetimes (section 1).</strong> Each atom's decay time is −(T / ln 2)·ln(u), with u a uniform random number between 0 and 1: an exponential distribution with half-life T. The animation just shows which atoms' times have passed.</li>
+      <li><strong>Counting (section 2).</strong> For n₀ atoms in a fresh sample and age t, the count left is a binomial draw with n₀ tries and chance p = (½)<sup>t/5730</sup>. The age is estimated as 5730 · log₂(n₀/n). Expected spread: (5730/ln 2)·√((1 − p)/(n₀p)).</li>
+      <li><strong>Rock clocks (section 3).</strong> Age = (T / ln 2)·ln(1 + D/P), with D/P divided by 0.1041 for potassium–argon. Half-lives: carbon-14 5,730 years; uranium-235 710 million; potassium-40 1.266 billion; uranium-238 4.47 billion; rubidium-87 49.23 billion.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>Lifetimes (100,000 atoms): 49.8%, 24.9%, 12.2% and 3.1% left after 1, 2, 3 and 5 half-lives (theory 50%, 25%, 12.5%, 3.1%); of the atoms present at the start of half-lives 1, 2, 3, 5 and 7, 50.3%, 50.1%, 50.8%, 49.1% and 51.7% decayed during it; average lifetime 1.441 half-lives over six runs (theory 1.443).</li>
+      <li>Counting (20,000 repeats each): a 12,000-year-old sample gave a spread of ± 149 years with 10,000 atoms and ± 74 with 40,000 (theory 149 and 75); 5,730 years with 1,000 atoms: ± 260 (theory 261); 50,000 years with 100,000 atoms: ± 540 (theory 537). Averages within 16 years of the true age.</li>
+      <li>Rock clocks: turning each famous age into a ratio and back gives the same age to 6 digits; the potassium–argon formula matches Wikipedia's t = 1.808 × 10⁹ · ln(9.607 · Ar/K + 1) to within 1% (the small difference is the half-life value used).</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#13-radioactive-dating-radioactive-dating">METHODS.md § 13</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function txt(t,a,p){const e=el('text',a,p);e.textContent=t;return e}
+const fmt=n=>Math.round(n).toLocaleString('en'),ORANGE='#D85A30',LN2=Math.LN2;
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+// Years in words: 12,000 years / 3.2 million years / 4.40 billion years
+function yrs(y){if(!isFinite(y))return '∞';const a=Math.abs(y);
+ if(a>=1e9)return (y/1e9).toFixed(a>=1e10?1:2)+' billion years';if(a>=1e6)return (y/1e6).toFixed(a>=1e7?0:2)+' million years';
+ if(a>=1e5)return fmt(Math.round(y/1000)*1000)+' years';return fmt(Math.round(y/10)*10)+' years'}
+
+// ---------- 1. watch atoms decay (METHODS.md § 13) ----------
+let N=1000,life,tH=0,playing=false,timer=null,hist,survAt,last=0;
+const SIZES=[100,1000,10000];
+SIZES.forEach(n=>{const b=document.createElement('button');b.textContent=fmt(n);b.onclick=()=>{N=n;stop();reset()};$('sizes').appendChild(b)});
+function reset(){life=new Float64Array(N);for(let i=0;i<N;i++)life[i]=-Math.log(1-Math.random())/LN2; // lifetime in half-lives
+ tH=0;hist=[[0,N]];survAt=[N];[...$('sizes').children].forEach((b,k)=>b.classList.toggle('on',SIZES[k]===N));draw();narrate()}
+const left=t=>{let c=0;for(let i=0;i<N;i++)if(life[i]>t)c++;return c};
+function draw(){const cv=$('atoms'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||340;cv.width=W*dpr;cv.height=W*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const cols=Math.ceil(Math.sqrt(N)),cell=W/cols,r=cell*0.38,dead=css('--b'),bg=css('--card');g.fillStyle=bg;g.fillRect(0,0,W,W);
+ for(let i=0;i<N;i++){const x=(i%cols+.5)*cell,y=(Math.floor(i/cols)+.5)*cell,alive=life[i]>tH,flash=!alive&&tH-life[i]<0.12;
+  g.fillStyle=flash?'#FFD166':alive?ORANGE:dead;g.beginPath();g.arc(x,y,flash?r*1.35:r,0,7);g.fill()}
+ const s=$('decay');s.innerHTML='';const L=46,R=330,T=14,B=290,maxT=Math.max(6,Math.ceil(tH)),X=t=>L+t/maxT*(R-L),Y=n=>B-n/N*(B-T);
+ [0,.25,.5,.75,1].forEach(f=>{el('line',{x1:L,y1:Y(f*N),x2:R,y2:Y(f*N),stroke:'var(--b)','stroke-width':.5},s);txt(fmt(f*N),{x:L-4,y:Y(f*N)+4,class:'ts','text-anchor':'end'},s)});
+ for(let k=0;k<=maxT;k++){txt(k,{x:X(k),y:B+14,class:'ts','text-anchor':'middle'},s);if(k<=maxT)el('circle',{cx:X(k),cy:Y(N/2**k),r:2.5,fill:'var(--accent)'},s)}
+ txt('half-lives',{x:(L+R)/2,y:B+32,class:'ts','text-anchor':'middle'},s);txt('atoms left',{x:L,y:T-3,class:'ts'},s);
+ const pts=[];for(let k=0;k<=200;k++){const t=k/200*maxT;pts.push(X(t).toFixed(1)+','+Y(N*2**-t).toFixed(1))}
+ el('polyline',{points:pts.join(' '),fill:'none',stroke:'var(--accent)','stroke-width':1.5,'stroke-dasharray':'4 3'},s);
+ el('polyline',{points:hist.map(([t,n])=>X(t).toFixed(1)+','+Y(n).toFixed(1)).join(' '),fill:'none',stroke:ORANGE,'stroke-width':2.2},s);
+ const n=hist[hist.length-1][1];$('cT').textContent=tH.toFixed(2)+' half-lives';$('cN').textContent=fmt(n);$('cN2').textContent='prediction: '+fmt(N*2**-tH);
+ const sh=[];for(let k=1;k<survAt.length;k++)if(survAt[k-1]>0)sh.push(Math.round((1-survAt[k]/survAt[k-1])*100)+'%');$('cH').textContent=sh.length?sh.join(', '):'–'}
+function narrate(){const n=hist[hist.length-1][1];let m;
+ if(tH===0)m='<strong>'+fmt(N)+' radioactive atoms.</strong> Each one will decay at a random moment. Which will go first? Nobody can know.';
+ else if(n===0)m='<strong>All gone after '+tH.toFixed(1)+' half-lives.</strong> The last atom lasted far longer than the first. Press New atoms to run it again: the curve will look almost the same, but different atoms will go first.';
+ else{const k=Math.floor(tH);m='<strong>'+tH.toFixed(1)+' half-lives.</strong> '+fmt(n)+' atoms left; the half-life rule predicts '+fmt(N*2**-tH)+'.'+(k>=1?' Every atom still here has waited '+tH.toFixed(1)+' half-lives, yet each still has exactly a 50% chance of decaying in the next one.':'')}
+ $('narr').innerHTML=m}
+function step(){tH+=0.03;const n=left(tH);hist.push([tH,n]);const k=Math.floor(tH+1e-9);while(survAt.length<=k)survAt.push(left(survAt.length));draw();narrate();if(n===0)stop()}
+function stop(){playing=false;$('play').textContent='Play';clearTimeout(timer)}
+function loop(){if(!playing)return;step();if(playing)timer=setTimeout(loop,40)}
+$('play').onclick=()=>{if(playing){stop();return}if(hist[hist.length-1][1]===0)reset();playing=true;$('play').textContent='Pause';loop()};
+$('reset').onclick=()=>{stop();reset()};
+window.addEventListener('resize',()=>draw());
+
+// ---------- 2. carbon dating with counting noise ----------
+const T14=5730;
+function gauss(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+// Binomial draw: exact geometric skips when few are expected, normal approximation otherwise (as in natural-selection)
+function binom(n,p){if(p<=0)return 0;if(p>=1)return n;if(p>0.5)return n-binom(n,1-p);const mean=n*p;
+ if(mean<30){const lq=Math.log(1-p);let x=0,pos=0;for(;;){pos+=Math.floor(Math.log(1-Math.random())/lq)+1;if(pos>n)return x;x++}}
+ return Math.max(0,Math.min(n,Math.round(mean+Math.sqrt(mean*(1-p))*gauss())))}
+const cntOf=v=>{const x=Math.pow(10,2+4*v/100);return x<1000?Math.round(x/10)*10:x<1e4?Math.round(x/100)*100:x<1e5?Math.round(x/1000)*1000:Math.round(x/1e4)*1e4}; // 100 to 1,000,000
+function labels2(){$('agev').textContent=fmt(+$('age').value)+' years';$('cntv').textContent=fmt(cntOf(+$('cnt').value))}
+function measure(){const age=+$('age').value,n0=cntOf(+$('cnt').value),p=2**(-age/T14),R=1000,est=[];let fail=0,s=0,s2=0;
+ for(let r=0;r<R;r++){const n=binom(n0,p);if(n===0){fail++;continue}const a=T14*Math.log2(n0/n);est.push(a);s+=a;s2+=a*a}
+ const m=est.length?s/est.length:NaN,sd=est.length>1?Math.sqrt(Math.max(0,s2/est.length-m*m)):NaN,th=T14/LN2*Math.sqrt((1-p)/(n0*p));
+ $('mLeft').textContent=(p*100).toFixed(p<0.01?2:1)+'%';$('mLeft2').textContent='about '+fmt(n0*p)+' of '+fmt(n0)+' atoms';
+ $('mMean').textContent=est.length?fmt(m)+' years':'–';$('mSd').textContent=est.length>1?'± '+fmt(sd)+' years':'–';$('mSd2').textContent='theory: ± '+fmt(th)+' years';
+ $('mFail').textContent=fail?fmt(fail)+' of 1,000':'none';$('measInfo').textContent='true age '+fmt(age)+' years';drawDates(est,age,th)}
+function drawDates(est,age,th){const g=$('dates');g.innerHTML='';const L=46,R=670,T=14,B=186;if(!est.length){txt('No carbon-14 left to count in any measurement.',{x:(L+R)/2,y:100,class:'ts','text-anchor':'middle'},g);return}
+ let lo=Math.min(...est),hi=Math.max(...est);const pad=Math.max(200,(hi-lo)*0.05);lo=Math.max(0,Math.min(lo,age)-pad);hi=Math.max(hi,age)+pad;
+ const bins=40,c=new Array(bins).fill(0),w=(hi-lo)/bins;for(const a of est)c[Math.min(bins-1,Math.floor((a-lo)/w))]++;const mx=Math.max(...c),X=a=>L+(a-lo)/(hi-lo)*(R-L),Y=n=>B-n/mx*(B-T);
+ c.forEach((n,i)=>el('rect',{x:X(lo+i*w)+1,y:Y(n),width:(R-L)/bins-2,height:B-Y(n),fill:'var(--accent)','fill-opacity':.75},g));
+ el('line',{x1:L,y1:B,x2:R,y2:B,stroke:'var(--t)','stroke-width':.8},g);
+ const stepY=[100,200,500,1000,2000,5000,10000,20000].find(s=>(hi-lo)/s<=8)||50000;for(let a=Math.ceil(lo/stepY)*stepY;a<=hi;a+=stepY)txt(fmt(a),{x:X(a),y:B+15,class:'ts','text-anchor':'middle'},g);
+ txt('measured age (years)',{x:(L+R)/2,y:B+34,class:'ts','text-anchor':'middle'},g);
+ el('line',{x1:X(age),y1:T,x2:X(age),y2:B,stroke:ORANGE,'stroke-width':1.6,'stroke-dasharray':'4 3'},g);txt('true age',{x:X(age)+4,y:T+10,class:'ts'},g)}
+$('meas').onclick=measure;$('age').oninput=$('cnt').oninput=()=>{labels2();measure()};
+
+// ---------- 3. clocks for every timescale ----------
+const CLK=[{n:'Carbon-14',T:5730,d:'nitrogen-14 (escapes; compare with fresh carbon)',col:ORANGE},
+ {n:'Uranium-235 → lead-207',T:7.10e8,d:'lead-207',col:'#BA7517'},{n:'Potassium-40 → argon-40',T:1.266e9,d:'argon-40',col:'#378ADD',br:0.1041},
+ {n:'Uranium-238 → lead-206',T:4.47e9,d:'lead-206',col:'var(--accent)'},{n:'Rubidium-87 → strontium-87',T:4.923e10,d:'strontium-87',col:'#7F77DD'}];
+function drawClocks(){const g=$('clocks');g.innerHTML='';const L=46,R=670,T=14,B=196,lo=1,hi=11,X=y=>L+(Math.log10(y)-lo)/(hi-lo)*(R-L),Y=f=>B-f*(B-T);
+ [0,.5,1].forEach(f=>{el('line',{x1:L,y1:Y(f),x2:R,y2:Y(f),stroke:'var(--b)','stroke-width':.5},g);txt(Math.round(f*100)+'%',{x:L-4,y:Y(f)+4,class:'ts','text-anchor':'end'},g)});
+ const lab=['10','100','1,000','10,000','100,000','1 million','10 million','100 million','1 billion','10 billion','100 billion'];
+ for(let e=lo;e<=hi;e++){el('line',{x1:X(10**e),y1:B,x2:X(10**e),y2:B+4,stroke:'var(--t)'},g);if(e%1===0&&(e%2===1||e===hi))txt(lab[e-1],{x:X(10**e),y:B+16,class:'ts','text-anchor':'middle'},g)}
+ txt('age (years, each step is 10 times longer)',{x:(L+R)/2,y:B+34,class:'ts','text-anchor':'middle'},g);txt('share of the parent decayed',{x:L,y:T-3,class:'ts'},g);
+ // marks: age of the Earth
+ el('line',{x1:X(4.54e9),y1:T,x2:X(4.54e9),y2:B,stroke:'var(--text-secondary)','stroke-width':1,'stroke-dasharray':'2 3'},g);txt('Earth',{x:X(4.54e9)-3,y:Y(0.03),class:'ts','text-anchor':'end'},g);
+ CLK.forEach(c=>{const pts=[];for(let k=0;k<=300;k++){const y=10**(lo+(hi-lo)*k/300);pts.push(X(y).toFixed(1)+','+Y(1-2**(-y/c.T)).toFixed(1))}
+  el('polyline',{points:pts.join(' '),fill:'none',stroke:c.col,'stroke-width':2.2},g)});
+ // the rock clocks sit close together, so they are named in a legend below rather than on the chart
+ $('clkLegend').innerHTML=CLK.map(c=>'<span><i style="background:'+c.col+'"></i>'+c.n.split(' ')[0]+' (half-life '+yrs(c.T)+')</span>').join('')}
+let cur=3;
+CLK.slice(1).forEach((c,k)=>{const b=document.createElement('button');b.textContent=c.n;b.onclick=()=>{cur=k+1;rock()};$('clk').appendChild(b)});
+const ratioOf=v=>10**(-6+v/1000); // 0.000001 to 10, log scale
+let exactR=null; // a famous sample's exact ratio, used until the slider is moved
+function ageFrom(c,r){return c.T/LN2*Math.log(1+r/(c.br||1))}
+function rock(){const c=CLK[cur],r=exactR!==null?exactR:ratioOf(+$('ratio').value),t=ageFrom(c,r),dec=1-2**(-t/c.T);
+ [...$('clk').children].forEach((b,k)=>b.classList.toggle('on',k+1===cur));$('ratioLab').textContent=c.d.split(' ')[0].replace(/^./,m=>m.toUpperCase())+' ÷ '+c.n.split(' ')[0].toLowerCase();
+ $('ratiov').textContent=r<0.001?r.toExponential(2):r.toPrecision(3);$('aAge').textContent=yrs(t);$('aAge2').textContent='half-life '+yrs(c.T);$('aDec').textContent=(dec*100).toPrecision(3)+'%';
+ $('aNote').textContent=c.br?'Only 10.41% of potassium-40 atoms become argon-40, so age = (T / ln 2) · ln(1 + (Ar/K) ÷ 0.1041).':'Age = (T / ln 2) · ln(1 + daughter/parent).'}
+// Famous samples: the ratio a rock of that age would show (computed from the ages quoted in the cards)
+const FAM=[['Jack Hills zircon (4,404 million years)',3,4.404e9],['Meteorites: the age of the Earth (4.54 billion)',3,4.54e9],['Lucy\'s volcanic ash (3.2 million)',2,3.2e6]];
+FAM.forEach(([n,k,t])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>setSample(k,t);$('famous').appendChild(b)});
+function setSample(k,t){cur=k;const c=CLK[k],r=(2**(t/c.T)-1)*(c.br||1);$('ratio').value=Math.round((Math.log10(r)+6)*1000);exactR=r;rock()}
+$('ratio').oninput=()=>{exactR=null;rock()};
+CLK.slice(1).forEach((c,k)=>$('clk').children[k].addEventListener('click',()=>{exactR=null;rock()}));
+
+document.querySelectorAll('.try').forEach(b=>b.onclick=()=>{const k=b.dataset.try;
+ if(k==='c14'){$('age').value=12000;labels2();measure();$('dates').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(k==='earth'){setSample(3,4.54e9);$('clocks').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(k==='zircon'){setSample(3,4.404e9);$('clocks').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(k==='lucy'){setSample(2,3.2e6);$('clocks').scrollIntoView({behavior:'smooth',block:'center'})}});
+
+reset();labels2();measure();drawClocks();setSample(3,4.404e9);
+</script>
+</body>
+</html>

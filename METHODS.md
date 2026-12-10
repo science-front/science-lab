@@ -593,3 +593,46 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
   births or deaths. Real R₀ values vary by place and time; the disease buttons use the middle of the ranges in
   Wikipedia's Basic reproduction number table (measles 12–18 → 15; smallpox 3.5–6 → 4.75; COVID-19 ancestral 2.9;
   1918 flu 2; Ebola 2014 1.8; seasonal flu 1.3; chickenpox 10–12 → 11; polio 5–7 → 6).
+
+---
+
+## 13. Radioactive dating (`radioactive-dating`)
+
+### Model
+- **Section 1:** each atom gets a lifetime −ln(u)/ln 2 half-lives (u uniform on (0, 1)), i.e. exponential with
+  half-life 1. The animation advances 0.03 half-life per 40 ms frame and shows atoms whose lifetime has passed
+  (yellow flash for 0.12 half-life after decay). Drawn on a canvas (up to 10,000 atoms); colours are read from
+  the CSS variables each frame so dark mode works. The "share decayed in each half-life" card uses the counts
+  alive at whole half-lives: 1 − N(k+1)/N(k).
+- **Section 2:** a fresh sample would give n₀ carbon-14 atoms (slider, log scale 100 to 1,000,000). The count
+  left at age t is Binomial(n₀, p), p = 2^(−t/5730) (`binom()` as in § 10: exact geometric skips when n₀p < 30,
+  normal approximation otherwise). Estimate t̂ = 5730·log₂(n₀/n); n = 0 counts as "too old to date".
+  Delta-method spread: (5730/ln 2)·√((1 − p)/(n₀p)).
+- **Section 3:** t = (T/ln 2)·ln(1 + D/P), with D/P divided by the argon branching fraction 0.1041 for K–Ar.
+  The ratio slider is log scale, 10⁻⁶ to 10, 7,000 steps. The famous-sample buttons set the exact ratio for the
+  quoted age (kept until the slider is moved), so the displayed age is exact rather than slider-rounded.
+
+### Constants (Wikipedia, checked)
+- Carbon-14 5,730 years (the page also gives the current value 5,700 ± 30 and Libby's 5,568 used for
+  "conventional" ages). Practical limit about 50,000 years.
+- Potassium-40 1.266 × 10⁹ years; 89.59% decays to calcium-40, so 10.41% gives argon-40. Wikipedia's K–Ar
+  formula t = 1.808 × 10⁹ ln(9.607·Ar/K + 1) implies T = 1.253 × 10⁹; the page's own half-life gives 1.826 × 10⁹,
+  a 1% difference. We use 1.266 × 10⁹ throughout.
+- Uranium-238 4.47 × 10⁹; uranium-235 7.10 × 10⁸; rubidium-87 4.923 × 10¹⁰ years.
+- Examples: Jack Hills zircon 4,404 ± 8 Myr; age of Earth 4.54 ± 0.05 Gyr (Patterson 1956: 4.55 ± 0.07);
+  Lucy's bracketing ash 3.22 and 3.18 Myr (argon–argon); fluorine-18 109.7 min; americium-241 432.6 years.
+
+### Checks run
+- 100,000 lifetimes: left after 1 / 2 / 3 / 5 half-lives 0.4975 / 0.2485 / 0.1222 / 0.0308 (theory 0.5 / 0.25 / 0.125 /
+  0.03125); share decaying in half-life 1 / 2 / 3 / 5 / 7 = 0.5025 / 0.5005 / 0.5082 / 0.4910 / 0.5168 (memoryless);
+  mean lifetime over six runs 1.4406 (theory 1/ln 2 = 1.4427; single-run SE 0.0046).
+- Counting, 20,000 repeats: (age, n₀) = (12,000, 10⁴): mean 12,000, SD 149 vs 149; (12,000, 4 × 10⁴): 74 vs 75;
+  (30,000, 10⁶): 50 vs 50; (5,730, 10³): 5,732, 260 vs 261; (50,000, 10⁵): 50,016, 540 vs 537. The estimator's small
+  bias (from the log) is far below the spread.
+- Round trips age → ratio → age exact to 6 significant figures for U-238 (4.404 Gyr, ratio 0.9796), K–Ar (3.2 Myr,
+  Ar/K 1.825 × 10⁻⁴), U-235 and Rb-87 (1 Gyr).
+
+### Limitations
+- No calibration curve for carbon-14 (real ages need it), no contamination, no counting background.
+- Rock clocks assume no daughter at the start and a closed system; real methods use isochrons, concordia
+  (U–Pb) or step-heating (Ar–Ar) to avoid these assumptions.

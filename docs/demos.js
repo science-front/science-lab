@@ -30,6 +30,13 @@ window.LAB_DEMOS = [
     added: '2026-11-29'
   },
   {
+    slug: 'radioactive-dating',
+    title: "Radioactive dating: nature's clocks",
+    subject: 'Physics',
+    summary: 'Each atom decays at a random moment, yet together they keep perfect time. Watch atoms decay, carbon-date a sample, and read the age of the Earth from a crystal.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'hydrogen-atom',
     title: 'Hydrogen atom',
     subject: 'Chemistry',

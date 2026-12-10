@@ -11,6 +11,7 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 | Gravitational lensing | Physics | `docs/demos/gravitational-lensing/` |
 | Quantum eraser | Physics | `docs/demos/quantum-eraser/` |
 | Black hole up close | Physics | `docs/demos/black-hole/` |
+| Radioactive dating: nature's clocks | Physics | `docs/demos/radioactive-dating/` |
 | Hydrogen atom | Chemistry | `docs/demos/hydrogen-atom/` |
 | Common ancestry and the tree of life | Biology | `docs/demos/tree-of-life/` |
 | Natural selection and drift | Biology | `docs/demos/natural-selection/` |
