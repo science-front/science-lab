@@ -6,7 +6,7 @@
   --text-secondary: #5f5e5a;
   --text-muted: #888780;
   --text-warning: #854f0b;
-  --accent: #b7791f;
+  --accent: #1f6f5c; /* Science Front green */
   --bg-neutral: #efede6;
   --bg2: #ffffff;
   --t: #73726c;
@@ -24,7 +24,7 @@
     --text-secondary: #b4b2a9;
     --text-muted: #888780;
     --text-warning: #efb550;
-    --accent: #e3ab45;
+    --accent: #4fb393; /* lighter Science Front green, readable on dark backgrounds */
     --bg-neutral: #262624;
     --bg2: #1f1f1d;
     --t: #9c9a92;
