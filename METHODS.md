@@ -636,3 +636,50 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - No calibration curve for carbon-14 (real ages need it), no contamination, no counting background.
 - Rock clocks assume no daughter at the start and a closed system; real methods use isochrons, concordia
   (U–Pb) or step-heating (Ar–Ar) to avoid these assumptions.
+
+---
+
+## 14. Population growth (`population-growth`)
+
+### Model
+- **Section 1 (colony):** exact stochastic logistic birth–death process (Gillespie, `bdStep()`). Births b·N with
+  b = r + d, deaths d·N + r·N²/K with d = 0.1 per hour, so the mean drift is r·N(1 − N/K). N₀ = 4. r slider 0.3–2.1
+  per hour (2.1 ≈ E. coli's 20-minute division), K 100–2,000. Animation: tEnd/300 hours per 40 ms frame, where tEnd
+  is 1.35 × the deterministic time to 99% of K (at least 8 h). Dashed: N₀e^(rt) and K/(1 + (K/N₀ − 1)e^(−rt)).
+- **Drawing only:** cell radius DR·√(0.6/K) so K cells fill most of the dish; a daughter is put in a free cell of
+  a coarse occupancy grid (spacing 1.9 radii) next to its parent, else next to other random cells, else anywhere
+  free. Positions never feed back into the rates. Canvas colours are read from the CSS variables on every draw.
+- **Section 2:** pond of 32 × 32 squares filled outwards from the middle (distance + jitter order); covered share
+  2^(d − 30). Doubling time ln 2 / ln(1 + p/100) vs the rule of 70.
+- **Section 3:** years each billion was reached (UN via Wikipedia, World population: 1804, 1927, 1960, 1974, 1987,
+  1999, 2011, 2022). Average growth between milestones (b/a)^(1/years) − 1. What-if line 8 × (1 + g)^(year − 2022).
+  UN 2024 projection: peak about 10.3 billion around 2084 (Wikipedia, Projections of population growth); only the
+  peak point is drawn, joined to 2022 by a dotted line (a sketch, not the UN curve).
+- **Section 4:** Lotka–Volterra x′ = (α − f)x − βxy, y′ = δxy − (γ + f)y with α = 0.6, β = 0.03, γ = 0.65,
+  δ = 0.01625 per year (thousands; balance point 40, 20; small-swing period 2π/√(αγ) = 10.06 years). Trapping f
+  0–0.4. RK4, dt = 0.01 year, 80 years, sampled every 0.05 year; 40 years shown in the time chart, all 80 in the
+  phase loop. Cycle length = mean spacing of hare peaks; averages integrated (trapezoid) between first and last peak.
+
+### Checks run
+- Linear birth–death (K = 10⁹, r = 0.7, N₀ = 4, 12,000 runs): mean at 5 h 132.9 ± 0.7 vs 4e^3.5 = 132.46.
+- Logistic, K = 500, r = 0.7 (3,000 runs): mean 56.4 / 161.6 / 314.7 / 429.0 / 477.2 at t = 4 / 6 / 8 / 10 / 12 h
+  (SE 0.5–1.4). The deterministic logistic gives 58.5 / 174.9 / 342.8 / 449.2 / 486.4: the mean colony lags because
+  of early randomness. Random-start theory: each founder's line → W = 0 with chance d/b = 1/8, else Exp(mean b/r = 8/7)
+  (linear birth–death limit of N·e^(−rt)); averaging the logistic with N₀ replaced by ΣW (200,000 draws) gives
+  56.9 / 163.3 / 318.5 / 431.9 / 479.7, within 1–3 SE (the rest is fluctuation in the crowded phase). At 30 h: 499.2.
+- Rule of 70: exact 69.66 / 35.00 / 23.45 / 14.21 / 10.24 / 7.27 years at 1 / 2 / 3 / 5 / 7 / 10%; rule-of-70 error
+  +0.5 / 0 / −0.5 / −1.5 / −2.4 / −3.8%.
+- Lotka–Volterra: invariant δx − γ ln x + βy − α ln y drifted 1.4 × 10⁻¹¹ over 80 years from (70, 10). Whole-cycle
+  averages 39.997 / 20.000 (theory 40 / 20); with f = 0.3: 58.461 / 10.000 (theory 58.462 / 10). Period from
+  (41, 20): 10.07 years (theory 10.06; sampled at 0.05 year); from (70, 10): 10.7 years (large swings are slower).
+- Section 3: 1960–1974 2.08% a year, 2011–2022 1.22%; at 2.1% from 2022, 40.5 billion in 2100.
+
+### Facts on the page (Wikipedia, checked 2026-12-10)
+- E. coli "as little as 20 minutes" (Escherichia coli). Thomas Austin released "at least 13" wild rabbits in October
+  1859, fastest recorded mammal spread (Rabbits in Australia). D'Ancona's Adriatic catches and the Hudson's Bay
+  lynx–hare data (Lotka–Volterra equations). No cycle length is quoted for the real lynx data (not on those pages).
+
+### Limitations
+- Logistic crowding is a simple straight-line brake; real cultures have a lag phase, a death phase and nutrient
+  dynamics. Section 3 is milestones, not yearly data. Lotka–Volterra has neutral cycles (any start gives its own
+  loop, no damping), no prey limit and no noise; real lynx–hare cycles also depend on the hares' food.

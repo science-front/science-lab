@@ -17,6 +17,7 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 | Natural selection and drift | Biology | `docs/demos/natural-selection/` |
 | Everyone's common ancestor | Biology | `docs/demos/common-ancestor/` |
 | Epidemics: how outbreaks grow and stop | Biology | `docs/demos/epidemics/` |
+| Population growth: doubling, limits and cycles | Biology | `docs/demos/population-growth/` |
 | Fourier epicycles | Maths | `docs/demos/fourier-epicycles/` |
 | Galton board | Maths | `docs/demos/galton-board/` |
 | Chaos: the double pendulum | Maths | `docs/demos/chaos/` |

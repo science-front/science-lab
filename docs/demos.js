@@ -72,6 +72,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'population-growth',
+    title: 'Population growth: doubling, limits and cycles',
+    subject: 'Biology',
+    summary: 'Grow a colony of bacteria until the food runs out, see why doubling fools everyone, follow humanity to 8 billion, and watch predators and prey rise and fall in cycles.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'fourier-epicycles',
     title: 'Fourier epicycles',
     subject: 'Maths',

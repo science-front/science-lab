@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Population growth: doubling, limits and cycles</title>
+  <meta name="description" content="Grow a colony of bacteria until it runs out of food, see why doubling surprises everyone, follow the human population to 8 billion, and watch predators and prey chase each other in cycles.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:96px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 110px;font-size:12px}.row span{min-width:0;flex:0 0 80px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend i.dash{border-radius:0;height:0;width:16px;border-top:2px dashed currentColor;vertical-align:3px}
+.note{font-size:13px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{font-size:12px;padding:4px 10px}
+.chips button.on,.ctl button.on{border-color:var(--accent);color:var(--accent)}
+#dish{width:100%;max-width:340px;display:block;margin:0 auto;aspect-ratio:1}
+#pond{width:100%;max-width:300px;display:block;margin:0 auto}
+@media (max-width:620px){.wide{overflow-x:auto}.wide svg{min-width:560px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Biology</div>
+  <h1>Population growth: doubling, limits and cycles</h1>
+  <p class="lede">Put a few bacteria in a dish of food and come back tomorrow: there may be billions. Yet no population grows forever. Why does growth start explosive and then level off? Why do people keep underestimating doubling? And why do some animals boom and crash in regular cycles? Three simple equations answer all of these.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Growth makes growth</b><span>More bacteria means more bacteria dividing. A population that grows in proportion to its size doubles again and again: exponential growth.</span></div>
+    <div class="step"><b>2. Doubling fools us</b><span>Each doubling adds as much as all the doublings before it. The last few doublings are where almost everything happens.</span></div>
+    <div class="step"><b>3. Limits</b><span>Food and space run out. Growth slows as the population nears what its surroundings can support, the carrying capacity K: an S-shaped, logistic curve.</span></div>
+    <div class="step"><b>4. Eat and be eaten</b><span>A predator's food is another population. Predators and prey push each other up and down in endless cycles.</span></div>
+  </div>
+
+  <h2>1. Grow a colony</h2>
+  <div class="panel">
+    <div class="narr" id="narr1">Press Play: four bacteria are put in a dish of food.</div>
+    <div class="two">
+      <canvas id="dish" width="680" height="680" role="img" aria-label="A dish in which bacteria, drawn as dots, divide and fill the space"></canvas>
+      <svg id="grow" width="100%" viewBox="0 0 340 340" role="img" aria-label="Number of cells over time, with the exponential and logistic predictions dashed"></svg>
+    </div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>cells in the dish</span><span style="color:#D85A30"><i class="dash"></i><span style="color:var(--text-secondary)">exponential: no limit</span></span><span style="color:var(--text-secondary)"><i class="dash"></i>logistic: food runs out</span></div>
+    <div class="ctl">
+      <button id="play1">Play</button>
+      <button id="fresh1">Start again</button>
+      <button id="log1">Log scale</button>
+    </div>
+    <div class="row"><label>Growth rate r (per hour)</label><input type="range" id="r1" min="0.3" max="2.1" step="0.05" value="0.7"><span id="r1v"></span></div>
+    <div class="row"><label>Food for (K cells)</label><input type="range" id="k1" min="100" max="2000" step="100" value="800"><span id="k1v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Hour</div><div class="v" id="cT">0</div></div>
+      <div class="card"><div class="k">Cells</div><div class="v" id="cN">–</div></div>
+      <div class="card"><div class="k">Doubling time now</div><div class="v" id="cD">–</div><div class="k">ln 2 ÷ r(1 − N/K)</div></div>
+      <div class="card"><div class="k">New cells per hour</div><div class="v" id="cB">–</div><div class="k">r·N(1 − N/K), most at N = K/2</div></div>
+    </div>
+    <p class="note">Every cell divides and dies at random moments. Each cell dies at a rate of 0.1 per hour; the more crowded the dish, the more often cells die before dividing. Run it again with the same settings: every colony is a little different. All have the S-shape of the dashed logistic curve, but most run a little behind or ahead of it, because the first few divisions and deaths are pure luck.</p>
+  </div>
+
+  <h2>2. Why doubling fools us</h2>
+  <div class="panel">
+    <div class="narr" id="narr2"></div>
+    <p class="note" style="margin-top:0">A classic riddle: water lilies on a pond double in area every day, and cover the pond on day 30. On which day was it half covered?</p>
+    <svg id="pond" viewBox="0 0 320 320" role="img" aria-label="A pond divided into 1,024 squares; lily pads cover a doubling number of them"></svg>
+    <div class="ctl"><button id="play2">Play</button></div>
+    <div class="row"><label>Day</label><input type="range" id="d2" min="0" max="30" step="1" value="20"><span id="d2v"></span></div>
+    <h3 style="font-size:16px;margin:18px 0 4px">The rule of 70</h3>
+    <p class="note" style="margin-top:0">Anything that grows by a fixed percentage each year (people, money, prices, energy use) doubles in a fixed time. Divide 70 by the percentage to get the years.</p>
+    <div class="chips" id="pc"></div>
+    <div class="row"><label>Growth per year</label><input type="range" id="p2" min="0.5" max="15" step="0.5" value="2"><span id="p2v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Doubles every</div><div class="v" id="dEx">–</div><div class="k">exact: ln 2 ÷ ln(1 + p)</div></div>
+      <div class="card"><div class="k">Rule of 70</div><div class="v" id="d70">–</div><div class="k">70 ÷ percentage</div></div>
+      <div class="card"><div class="k">After 100 years</div><div class="v" id="d100">–</div><div class="k">times bigger</div></div>
+    </div>
+  </div>
+
+  <h2>3. Eight billion people</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">The dots show the year the world reached each billion people. Move the slider to see what would happen if growth from 2022 on stayed at one rate.</p>
+    <div class="ctl"><button id="log3">Log scale</button></div>
+    <div class="wide"><svg id="hum" width="100%" viewBox="0 0 680 260" role="img" aria-label="World population from 1800 to 2022, a what-if line to 2100, and the UN projection"></svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>year each billion was reached</span><span style="color:#D85A30"><i class="dash"></i><span style="color:var(--text-secondary)">what if growth stayed at the slider rate</span></span><span><i style="background:transparent;border:1.5px solid var(--text-secondary)"></i>UN projection (2024)</span></div>
+    <div class="row"><label>Growth from 2022 on</label><input type="range" id="g3" min="-1" max="2.5" step="0.1" value="2.1"><span id="g3v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Growth 1960–1974</div><div class="v" id="hA">–</div><div class="k">3 → 4 billion in 14 years</div></div>
+      <div class="card"><div class="k">Growth 2011–2022</div><div class="v" id="hB">–</div><div class="k">7 → 8 billion in 11 years</div></div>
+      <div class="card"><div class="k">In 2100 at the slider rate</div><div class="v" id="hC">–</div><div class="k">UN projection: peak of about 10.3 billion around 2084</div></div>
+    </div>
+    <div class="wide"><svg id="bil" width="100%" viewBox="0 0 680 150" role="img" aria-label="Years taken to add each billion people: 123, 33, 14, 13, 12, 12 and 11"></svg></div>
+    <p class="note">Since 1960 each extra billion has taken 11 to 14 years. In absolute numbers growth has been steady, but as a percentage of a bigger population it has roughly halved. Dates of each billion from Wikipedia's <a href="https://en.wikipedia.org/wiki/World_population" target="_blank" rel="noopener">World population</a> page; the projection is the United Nations' 2024 forecast, as reported on <a href="https://en.wikipedia.org/wiki/Projections_of_population_growth" target="_blank" rel="noopener">Projections of population growth</a>.</p>
+  </div>
+
+  <h2>4. Predators and prey</h2>
+  <div class="panel">
+    <div class="narr" id="narr4"></div>
+    <div class="two">
+      <svg id="lvT" width="100%" viewBox="0 0 340 340" role="img" aria-label="Hares and lynx over 40 years: both rise and fall in cycles, lynx lagging behind hares"></svg>
+      <svg id="lvP" width="100%" viewBox="0 0 340 340" role="img" aria-label="Lynx against hares: the populations go round a closed loop"></svg>
+    </div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>hares (thousands)</span><span><i style="background:#D85A30"></i>lynx (thousands)</span><span><i style="background:var(--text-secondary)"></i>balance point</span></div>
+    <div class="ctl"><button id="play4">Play</button></div>
+    <div class="row"><label>Hares at the start</label><input type="range" id="x4" min="5" max="120" step="5" value="70"><span id="x4v"></span></div>
+    <div class="row"><label>Lynx at the start</label><input type="range" id="y4" min="2" max="60" step="1" value="10"><span id="y4v"></span></div>
+    <div class="row"><label>Trapping (both kinds)</label><input type="range" id="f4" min="0" max="0.4" step="0.05" value="0"><span id="f4v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">One cycle takes</div><div class="v" id="lP">–</div><div class="k" id="lP2"></div></div>
+      <div class="card"><div class="k">Average hares</div><div class="v" id="lX">–</div><div class="k" id="lX2"></div></div>
+      <div class="card"><div class="k">Average lynx</div><div class="v" id="lY">–</div><div class="k" id="lY2"></div></div>
+    </div>
+    <p class="note">Hares breed when lynx are few; lynx thrive when hares are plenty. Start at the balance point (40 thousand hares, 20 thousand lynx) and nothing changes; start anywhere else and the populations go round a loop forever. Trapping removes a share of both kinds each year.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>A straight line on a log scale.</strong> In section 1, play a colony, then press <em>Log scale</em>. The early part is a straight line: the number multiplies by the same factor every hour. Then it bends over and goes flat.</li>
+    <li><strong>Fastest at half full.</strong> Watch "New cells per hour" in section 1. It climbs, peaks when the dish is about half full, then falls, even though there are more cells than ever.</li>
+    <li><strong>The last day.</strong> In section 2, move the slider to day 25. Only 3% of the pond is covered and it looks almost empty, yet it will be full in 5 days. Half covered is day 29.</li>
+    <li><strong>Money doubles too.</strong> Set growth to 7% a year: it doubles in about 10 years, and in 100 years it grows about 870-fold.</li>
+    <li><strong>Steady in billions.</strong> In section 3, press <em>Log scale</em>. A constant percentage rate would be a straight line; the real curve bends up until the 1960s and has been bending down since.</li>
+    <li><strong>Trapping helps the hares.</strong> In section 4, raise trapping. The average number of hares goes up and lynx go down, even though both are trapped equally. Vito Volterra used this to explain fish catches in the Adriatic.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p><strong>Exponential growth.</strong> If each individual has the same chance per hour of reproducing, the population grows in proportion to its size: N′ = r·N. The solution is N = N₀e<sup>rt</sup>, which doubles every ln 2 / r. With r = 0.7 per hour, that's about once an hour; after a day, a single cell would have become about 20 million.</p>
+  <p><strong>The logistic curve.</strong> In 1838 Pierre-François Verhulst added a brake: growth per individual falls in a straight line as the population fills up, N′ = r·N(1 − N/K). The solution is the S-shaped curve N = K / (1 + (K/N₀ − 1)e<sup>−rt</sup>). Near the start it is exponential; at N = K it stops. The total growth r·N(1 − N/K) is largest at N = K/2.</p>
+  <p><strong>Doubling and the rule of 70.</strong> Growing by p% a year multiplies by (1 + p/100) each year, so the doubling time is ln 2 / ln(1 + p/100). Because ln 2 ≈ 0.69 and ln(1 + x) ≈ x for small x, that is roughly 70 / p years. Each doubling adds as much as everything before it, which is why the end comes so suddenly.</p>
+  <p><strong>Predators and prey.</strong> Alfred Lotka (1925) and Vito Volterra (1926) wrote two linked equations. Hares grow at rate α and are eaten at a rate that depends on how often they meet lynx: x′ = αx − βxy. Lynx die at rate γ and multiply by eating hares: y′ = δxy − γy. There is one balance point (x = γ/δ, y = α/β), and every other start goes round a closed loop through it. Averaged over a whole cycle, the populations sit exactly at the balance point. Trapping both lowers α and raises γ, which moves the balance point to more hares and fewer lynx.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> is the same kind of growth in a real population. <span class="chip">Same maths</span> uses the same equations for something else.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Bacteria in the lab</h3>
+      <span class="tag method">Same effect</span>
+      <p>Bacteria grown in broth follow this S-shape: a lag while they adjust, exponential growth, then a stationary phase when food runs out. In good conditions E. coli can divide in as little as 20 minutes.</p>
+      <span class="src">Sources: <a href="https://en.wikipedia.org/wiki/Bacterial_growth" target="_blank" rel="noopener">Bacterial growth</a>, <a href="https://en.wikipedia.org/wiki/Escherichia_coli" target="_blank" rel="noopener">Escherichia coli</a> (Wikipedia)</span>
+      <button class="try" data-try="bacteria">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Fishing quotas</h3>
+      <span class="tag method">Same effect</span>
+      <p>A logistic population adds the most per year at half its carrying capacity. Fisheries used this as the "maximum sustainable yield". Real fish stocks are far less predictable, and relying on it has contributed to collapses.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Maximum_sustainable_yield" target="_blank" rel="noopener">Maximum sustainable yield (Wikipedia)</a></span>
+      <button class="try" data-try="yield">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Rabbits in Australia</h3>
+      <span class="tag method">Same effect</span>
+      <p>In October 1859 Thomas Austin released at least 13 wild rabbits on his property in Victoria, for hunting. With plenty of food and few predators, they spread faster than any mammal ever recorded.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Rabbits_in_Australia" target="_blank" rel="noopener">Rabbits in Australia (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Lynx and hares</h3>
+      <span class="tag method">Same effect</span>
+      <p>Fur-trading records of the Hudson's Bay Company show Canada lynx and snowshoe hare numbers rising and falling in regular cycles, the lynx following the hares. Predator–prey cycles are part of the story; the hares' own food supply matters too.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations" target="_blank" rel="noopener">Lotka–Volterra equations (Wikipedia)</a></span>
+      <button class="try" data-try="lynx">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Fish in the Adriatic</h3>
+      <span class="tag method">Same effect</span>
+      <p>During the First World War, fishing in the Adriatic Sea fell, and the share of predatory fish in the catch rose. Umberto D'Ancona noticed this, and his father-in-law Vito Volterra built the predator–prey equations to explain it.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Lotka%E2%80%93Volterra_equations" target="_blank" rel="noopener">Lotka–Volterra equations (Wikipedia)</a></span>
+      <button class="try" data-try="fishing">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Compound interest</h3>
+      <span class="tag">Same maths</span>
+      <p>Money earning a fixed interest rate grows exponentially, exactly like section 2. Bankers use the rule of 72 (or 70, or 69.3) to find how long it takes to double.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Rule_of_72" target="_blank" rel="noopener">Rule of 72 (Wikipedia)</a></span>
+      <button class="try" data-try="interest">Try it</button>
+    </div>
+  </div>
+  <p class="note">See also: <a href="../epidemics/">Epidemics: how outbreaks grow and stop</a>, where an infection grows exponentially until it runs out of people, and <a href="../natural-selection/">Natural selection and drift</a>.</p>
+
+  <h2>What the simulation does</h2>
+  <p>Section 1 follows every cell: each division and each death happens at a random moment, at rates chosen so that the average follows the logistic equation (the Gillespie method). Sections 2 and 3 are plain arithmetic on the growth formula and on the dates of each billion. Section 4 solves the Lotka–Volterra equations step by step. Real populations also have ages, seasons, migration, disease and many species at once, but these three models are the starting point of population ecology.</p>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Colony (section 1).</strong> With N cells, divisions happen at rate b·N with b = r + 0.1 per hour, and deaths at rate 0.1·N + r·N²/K. Births minus deaths average r·N(1 − N/K), the logistic equation. The time to the next event is drawn from an exponential distribution with the total rate; the event is a division or a death with chances in proportion to their rates. A dividing or dying cell is chosen at random. In the picture, cells are sized so that K of them fill most of the dish, and a new cell goes into a free spot next to its parent (or next to another cell if there is no room), so the colony spreads outwards; where cells sit does not change the rates.</li>
+      <li><strong>Dashed lines.</strong> Exponential: N₀e<sup>rt</sup>. Logistic: K / (1 + (K/N₀ − 1)e<sup>−rt</sup>), N₀ = 4.</li>
+      <li><strong>Pond and rule of 70 (section 2).</strong> On day d the lilies cover 2<sup>d − 30</sup> of the pond (1,024 squares, filled outwards from the middle). Doubling time ln 2 / ln(1 + p/100).</li>
+      <li><strong>People (section 3).</strong> Average growth between two milestones: (later / earlier)<sup>1/years</sup> − 1. The what-if line is 8 billion × (1 + g)<sup>year − 2022</sup>.</li>
+      <li><strong>Predators and prey (section 4).</strong> α = 0.6, β = 0.03, γ = 0.65, δ = 0.01625 per year (numbers in thousands); trapping f lowers α and raises γ by f. Runge–Kutta method with steps of 0.01 year, over 80 years. Cycle length is the average time between hare peaks; averages are taken over whole cycles.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>Colony without a limit (K = 10⁹, r = 0.7, 4 cells, 12,000 runs): after 5 hours, mean 132.9 cells, against the exact 4e<sup>3.5</sup> = 132.5 (standard error 0.7).</li>
+      <li>Colony with K = 500 (3,000 runs): mean 56.4, 161.6, 314.7, 429.0, 477.2 cells at hours 4, 6, 8, 10, 12. The plain logistic curve gives 58.5, 174.9, 342.8, 449.2, 486.4: the average colony lags behind it. Allowing for luck at the start (each founder's line dies out with chance 1/8, otherwise grows as if it started from a random amount, exponential with mean 8/7) gives 56.9, 163.3, 318.5, 431.9, 479.7, within 1 to 3 standard errors. At hour 30 the mean was 499.2 (K = 500).</li>
+      <li>Rule of 70: exact doubling times 69.7, 35.0, 23.4, 14.2, 10.2, 7.3 years at 1, 2, 3, 5, 7, 10%; the rule of 70 is within 2.5% up to 7%, and 4% off at 10%.</li>
+      <li>Predators and prey: the conserved quantity δx − γ ln x + βy − α ln y changed by 1.4 × 10⁻¹¹ over 80 years. Whole-cycle averages 40.00 hares and 20.00 lynx (theory γ/δ = 40, α/β = 20); with 30% trapping 58.46 and 10.00 (theory 58.46 and 10). Small swings cycle in 10.07 years (theory 2π/√(αγ) = 10.06); the default large swing takes 10.7 years.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#14-population-growth-population-growth">METHODS.md § 14</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function txt(t,a,p){const e=el('text',a,p);e.textContent=t;return e}
+const fmt=n=>Math.round(n).toLocaleString('en'),ORANGE='#D85A30',BLUE='#378ADD';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const LN2=Math.LN2;
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));for(const m of[1,2,2.5,5,10])if(m*p>=x)return m*p;return 10*p}
+const minutes=h=>h<1.5?Math.round(h*60)+' min':h.toFixed(1)+' h';
+
+// ---------- 1. colony: stochastic logistic birth–death (METHODS.md § 14) ----------
+const D1=0.1,N0=4; // death rate per hour; starting cells
+// One Gillespie step: returns [time to next event, true if it is a birth]. Births b·N, deaths d·N + r·N²/K.
+function bdStep(n,r,K){const B=(r+D1)*n,Dd=D1*n+r*n*n/K,tot=B+Dd;return[-Math.log(1-Math.random())/tot,Math.random()*tot<B]}
+const logistic=(t,r,K)=>K/(1+(K/N0-1)*Math.exp(-r*t));
+// Drawing only: cells are sized so K of them fill most of the dish, and a daughter goes into a free spot
+// next to a parent (a coarse occupancy grid), so the colony spreads outwards. Positions do not affect the rates.
+const CAP1=4000,CX=new Float32Array(CAP1),CY=new Float32Array(CAP1),DC=170,DR=160;
+let n1,t1,h1,r1,K1,tEnd1,play1=false,tm1=null,log1=false,CR,GS,GW,occ;
+function inDish(x,y){return(x-DC)**2+(y-DC)**2<(DR-CR-2)**2}
+const gidx=(x,y)=>Math.floor(y/GS)*GW+Math.floor(x/GS);
+function place(x,y){CX[n1]=x;CY[n1]=y;occ[gidx(x,y)]++;n1++}
+function addCell(px,py){for(let tries=0;tries<6;tries++){
+  for(let k=0;k<8;k++){const a=Math.random()*2*Math.PI,d=CR*(2+Math.random()*.6),x=px+d*Math.cos(a),y=py+d*Math.sin(a);if(inDish(x,y)&&!occ[gidx(x,y)]){place(x,y);return}}
+  const p=Math.floor(Math.random()*n1);px=CX[p];py=CY[p]}
+ let x,y,k=0;do{x=DC+(Math.random()*2-1)*DR;y=DC+(Math.random()*2-1)*DR;k++}while(!(inDish(x,y)&&(!occ[gidx(x,y)]||k>200)));place(x,y)}
+function fresh1(){r1=+$('r1').value;K1=+$('k1').value;n1=0;t1=0;CR=DR*Math.sqrt(0.6/K1);GS=CR*1.9;GW=Math.ceil(2*DC/GS)+1;occ=new Uint8Array(GW*GW);
+ for(let k=0;k<N0;k++)place(DC+(k%2-.5)*CR*2.2,DC+(k>>1)*CR*2.2-CR)
+ h1=[[0,n1]];const t99=Math.log(99*(K1-N0)/N0)/r1;tEnd1=Math.max(8,Math.ceil(t99*1.35/2)*2);draw1();narr1()}
+function advance1(T){while(n1>0){const[dt,birth]=bdStep(n1,r1,K1);if(t1+dt>T){t1=T;break}t1+=dt;
+  if(birth){if(n1<CAP1){const p=Math.floor(Math.random()*n1);addCell(CX[p],CY[p])}}
+  else{const k=Math.floor(Math.random()*n1);occ[gidx(CX[k],CY[k])]--;n1--;CX[k]=CX[n1];CY[k]=CY[n1]}}
+ if(n1===0)t1=T;h1.push([t1,n1])}
+function draw1(){const cv=$('dish'),c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,340,340);
+ c.beginPath();c.arc(DC,DC,DR,0,2*Math.PI);c.fillStyle=css('--bg-neutral');c.fill();c.lineWidth=1.5;c.strokeStyle=css('--border-strong');c.stroke();
+ c.fillStyle=css('--accent');c.globalAlpha=.85;c.beginPath();for(let i=0;i<n1;i++){c.moveTo(CX[i]+CR,CY[i]);c.arc(CX[i],CY[i],CR,0,2*Math.PI)}c.fill();c.globalAlpha=1;
+ const g=$('grow');g.innerHTML='';const L=44,R=330,T=14,B=290,maxT=Math.max(tEnd1,Math.ceil(t1)),X=t=>L+t/maxT*(R-L);let Y,top;
+ if(log1){top=Math.pow(10,Math.ceil(Math.log10(K1*1.6)));Y=n=>B-Math.log10(Math.max(n,1))/Math.log10(top)*(B-T);
+  for(let p=1;p<=top;p*=10){el('line',{x1:L,y1:Y(p),x2:R,y2:Y(p),stroke:'var(--b)','stroke-width':.5},g);txt(fmt(p),{x:L-4,y:Y(p)+4,class:'ts','text-anchor':'end'},g)}}
+ else{const st=niceStep(K1*1.3/4);top=Math.ceil(K1*1.25/st)*st;Y=n=>B-n/top*(B-T);
+  for(let v=0;v<=top+1e-9;v+=st){el('line',{x1:L,y1:Y(v),x2:R,y2:Y(v),stroke:'var(--b)','stroke-width':.5},g);txt(fmt(v),{x:L-4,y:Y(v)+4,class:'ts','text-anchor':'end'},g)}}
+ const ts=niceStep(maxT/6);for(let d=0;d<=maxT+1e-9;d+=ts)txt(+d.toFixed(1),{x:X(d),y:B+14,class:'ts','text-anchor':'middle'},g);
+ txt('hours',{x:(L+R)/2,y:B+32,class:'ts','text-anchor':'middle'},g);txt('cells',{x:L,y:T-3,class:'ts'},g);
+ const cp=el('clipPath',{id:'gc'},g);el('rect',{x:L,y:T,width:R-L,height:B-T},cp);
+ el('line',{x1:L,y1:Y(K1),x2:R,y2:Y(K1),stroke:'var(--text-secondary)','stroke-width':.8,'stroke-dasharray':'2 3'},g);txt('K',{x:R-4,y:Y(K1)-4,class:'ts','text-anchor':'end'},g);
+ const ex=[],lg=[];for(let k=0;k<=200;k++){const t=k/200*maxT;ex.push(X(t).toFixed(1)+','+Y(N0*Math.exp(r1*t)).toFixed(1));lg.push(X(t).toFixed(1)+','+Y(logistic(t,r1,K1)).toFixed(1))}
+ el('polyline',{points:ex.join(' '),fill:'none',stroke:ORANGE,'stroke-width':1.3,'stroke-dasharray':'4 3','clip-path':'url(#gc)'},g);
+ el('polyline',{points:lg.join(' '),fill:'none',stroke:'var(--text-secondary)','stroke-width':1.3,'stroke-dasharray':'4 3'},g);
+ el('polyline',{points:h1.map(h=>X(h[0]).toFixed(1)+','+Y(h[1]).toFixed(1)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2.2},g);
+ const gr=r1*(1-n1/K1);$('cT').textContent=t1.toFixed(1);$('cN').textContent=fmt(n1);
+ $('cD').textContent=n1>=0.98*K1?'not growing':minutes(LN2/gr);$('cB').textContent=fmt(Math.max(0,r1*n1*(1-n1/K1)))}
+function narr1(){const f=n1/K1,gr=r1*(1-f),h='<strong>Hour '+t1.toFixed(1)+'.</strong> ';let m;
+ if(t1===0)m='<strong>Hour 0.</strong> Four bacteria in a dish with food for about '+fmt(K1)+'. While food is plentiful, the number doubles every '+minutes(LN2/r1)+'.';
+ else if(n1===0)m=h+'Every cell died before dividing. That is rare with four cells; press Start again.';
+ else if(f<0.1)m=h+fmt(n1)+' cells. <strong>Exponential phase:</strong> food is plentiful, so the number doubles every '+minutes(LN2/r1)+'. Each doubling adds as many cells as were ever there before.';
+ else if(f<0.4)m=h+fmt(n1)+' cells. <strong>Crowding begins.</strong> Less food per cell, so each one divides less often: the colony now doubles every '+minutes(LN2/gr)+'.';
+ else if(f<0.6)m=h+fmt(n1)+' cells, about half full. The colony is adding cells <strong>faster than ever</strong> (about '+fmt(r1*n1*(1-f))+' per hour), even though each cell grows more slowly than at the start.';
+ else if(f<0.95)m=h+fmt(n1)+' cells. <strong>Slowing down:</strong> food is running out, so fewer cells are added each hour.';
+ else m=h+fmt(n1)+' cells. <strong>Plateau:</strong> the dish is full. Cells still divide and die, but births and deaths balance, so the number hovers around '+fmt(K1)+'.';
+ $('narr1').innerHTML=m}
+function stop1(){play1=false;$('play1').textContent='Play';clearTimeout(tm1)}
+function loop1(){if(!play1)return;advance1(t1+tEnd1/300);draw1();narr1();if(t1>=tEnd1||n1===0){stop1();return}tm1=setTimeout(loop1,40)}
+$('play1').onclick=()=>{if(play1){stop1();return}if(t1>=tEnd1||n1===0)fresh1();play1=true;$('play1').textContent='Pause';loop1()};
+$('fresh1').onclick=()=>{stop1();fresh1()};
+$('log1').onclick=()=>{log1=!log1;$('log1').classList.toggle('on',log1);draw1()};
+function labels1(){$('r1v').textContent=(+$('r1').value).toFixed(2);$('k1v').textContent=fmt(+$('k1').value)}
+$('r1').oninput=$('k1').oninput=()=>{labels1();stop1();fresh1()};
+
+// ---------- 2. doubling ----------
+const PG=32,order=[...Array(PG*PG).keys()].map(i=>[i,Math.hypot(i%PG-15.5,Math.floor(i/PG)-15.5)+Math.random()*2.5]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+let play2=false,tm2=null;
+function pond(){const d=+$('d2').value,share=Math.pow(2,d-30),cov=Math.round(share*PG*PG),on=new Uint8Array(PG*PG),g=$('pond');g.innerHTML='';
+ for(let k=0;k<cov;k++)on[order[k]]=1;
+ el('rect',{x:0,y:0,width:320,height:320,rx:10,fill:BLUE,'fill-opacity':.22},g);
+ for(let i=0;i<PG*PG;i++)if(on[i])el('rect',{x:(i%PG)*10+.5,y:Math.floor(i/PG)*10+.5,width:9,height:9,rx:3,fill:'var(--accent)'},g);
+ $('d2v').textContent='day '+d;const pc=share*100,ps=pc>=10?Math.round(pc)+'%':pc>=0.1?pc.toFixed(1)+'%':pc.toPrecision(2)+'%';let m;
+ if(d===30)m='<strong>Day 30: full.</strong> Yesterday it was only half covered. Half of all the growth happened in the last day.';
+ else if(d===29)m='<strong>Day 29: half covered.</strong> The answer to the riddle. One more doubling and the pond is full.';
+ else if(d>=25)m='<strong>Day '+d+': '+ps+' covered.</strong> Still looks mostly like open water, yet only '+(30-d)+' days are left until it is full.';
+ else if(cov===0)m='<strong>Day '+d+': '+ps+' of the pond.</strong> Less than one square. For most of the month nothing seems to happen. Press Play.';
+ else m='<strong>Day '+d+': '+ps+' covered.</strong> Each day the lilies double. '+(30-d)+' doublings to go.';
+ $('narr2').innerHTML=m}
+function stop2(){play2=false;$('play2').textContent='Play';clearTimeout(tm2)}
+function loop2(){if(!play2)return;const d=+$('d2').value;if(d>=30){stop2();return}$('d2').value=d+1;pond();tm2=setTimeout(loop2,550)}
+$('play2').onclick=()=>{if(play2){stop2();return}if(+$('d2').value>=30){$('d2').value=0;pond()}play2=true;$('play2').textContent='Pause';tm2=setTimeout(loop2,300)};
+$('d2').oninput=()=>{stop2();pond()};
+const PC=[[1,'1%'],[2,'2%'],[3.5,'3.5%'],[7,'7%'],[10,'10%']];
+PC.forEach(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$('p2').value=v;rule()};$('pc').appendChild(b)});
+const dblYears=p=>LN2/Math.log(1+p/100);
+function rule(){const p=+$('p2').value,ex=dblYears(p),m=Math.pow(1+p/100,100);$('p2v').textContent=p+'% a year';
+ [...$('pc').children].forEach((b,k)=>b.classList.toggle('on',PC[k][0]===p));
+ $('dEx').textContent=ex.toFixed(1)+' years';$('d70').textContent=(70/p).toFixed(1)+' years';
+ $('d100').textContent=m<1000?m.toPrecision(3).replace(/\.?0+$/,'')+'×':fmt(m)+'×'}
+$('p2').oninput=rule;
+
+// ---------- 3. people ----------
+// Year the world reached each billion (Wikipedia, World population; 8 billion on 15 Nov 2022, UN).
+const BIL=[[1804,1],[1927,2],[1960,3],[1974,4],[1987,5],[1999,6],[2011,7],[2022,8]];
+// UN 2024 projection (Wikipedia, Projections of population growth): peak about 10.3 billion around 2084.
+const UN=[[2022,8],[2084,10.3]];
+let log3=false;const rate=(a,b)=>Math.pow(b[1]/a[1],1/(b[0]-a[0]))-1;
+function hum(){const g=$('hum');g.innerHTML='';const gr=+$('g3').value/100,L=50,R=650,T=14,B=212,X=y=>L+(y-1800)/300*(R-L);let Y,top;
+ $('g3v').textContent=(gr>=0?'':'−')+Math.abs(gr*100).toFixed(1)+'% a year';
+ if(log3){const lo=0.5,hi=100;top=hi;Y=v=>B-Math.log(v/lo)/Math.log(hi/lo)*(B-T);[0.5,1,2,5,10,20,50,100].forEach(v=>{el('line',{x1:L,y1:Y(v),x2:R,y2:Y(v),stroke:'var(--b)','stroke-width':.5},g);txt(v,{x:L-4,y:Y(v)+4,class:'ts','text-anchor':'end'},g)})}
+ else{top=14;Y=v=>B-v/top*(B-T);for(let v=0;v<=top;v+=2){el('line',{x1:L,y1:Y(v),x2:R,y2:Y(v),stroke:'var(--b)','stroke-width':.5},g);txt(v,{x:L-4,y:Y(v)+4,class:'ts','text-anchor':'end'},g)}}
+ for(let y=1800;y<=2100;y+=50)txt(y,{x:X(y),y:B+16,class:'ts','text-anchor':'middle'},g);
+ txt('billion people',{x:L,y:T-3,class:'ts'},g);
+ const cp=el('clipPath',{id:'hc'},g);el('rect',{x:L,y:T,width:R-L,height:B-T},cp);
+ const wf=[];for(let y=2022;y<=2100;y+=1)wf.push(X(y).toFixed(1)+','+Y(8*Math.pow(1+gr,y-2022)).toFixed(1));
+ el('polyline',{points:wf.join(' '),fill:'none',stroke:ORANGE,'stroke-width':1.8,'stroke-dasharray':'5 3','clip-path':'url(#hc)'},g);
+ const p2100=8*Math.pow(1+gr,78);if(p2100>top)txt('→ '+(p2100>=100?fmt(p2100):p2100.toFixed(0))+' billion by 2100',{x:R-4,y:T+12,class:'ts','text-anchor':'end'},g);
+ el('polyline',{points:UN.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '),fill:'none',stroke:'var(--text-secondary)','stroke-width':1.2,'stroke-dasharray':'2 3'},g);
+ UN.slice(1).forEach(p=>el('circle',{cx:X(p[0]),cy:Y(p[1]),r:4,fill:'var(--card)',stroke:'var(--text-secondary)','stroke-width':1.5},g));
+ txt('UN: peak ≈ 10.3 bn',{x:X(2084),y:Y(10.3)-9,class:'ts','text-anchor':'middle'},g);
+ el('polyline',{points:BIL.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':1.5},g);
+ BIL.forEach(p=>{const c=el('circle',{cx:X(p[0]),cy:Y(p[1]),r:4,fill:'var(--accent)'},g);el('title',{},c).textContent=p[1]+' billion in '+p[0]});
+ txt('1 bn, 1804',{x:X(1804)+6,y:Y(1)-8,class:'ts'},g);txt('8 bn, 2022',{x:X(2022)-8,y:Y(8)-8,class:'ts','text-anchor':'end'},g);
+ $('hA').textContent=(rate(BIL[2],BIL[3])*100).toFixed(1)+'% a year';$('hB').textContent=(rate(BIL[6],BIL[7])*100).toFixed(1)+'% a year';
+ $('hC').textContent=(p2100>=100?fmt(p2100):p2100.toFixed(1))+' billion'}
+function bil(){const g=$('bil');g.innerHTML='';const L=50,R=670,T=36,B=118,n=BIL.length-1,w=(R-L)/n,mx=125;
+ txt('years to add each billion',{x:L,y:12,class:'ts'},g);
+ for(let k=0;k<n;k++){const yrs=BIL[k+1][0]-BIL[k][0],h=yrs/mx*(B-T),x=L+k*w+8;
+  el('rect',{x,y:B-h,width:w-16,height:h,fill:'var(--accent)','fill-opacity':.75,rx:3},g);
+  txt(yrs,{x:x+(w-16)/2,y:B-h-4,class:'ts','text-anchor':'middle'},g);
+  txt(BIL[k][1]+'→'+BIL[k+1][1]+' bn',{x:x+(w-16)/2,y:B+15,class:'ts','text-anchor':'middle'},g);
+  txt(BIL[k+1][0],{x:x+(w-16)/2,y:B+29,class:'ts','text-anchor':'middle'},g)}}
+$('g3').oninput=hum;$('log3').onclick=()=>{log3=!log3;$('log3').classList.toggle('on',log3);hum()};
+
+// ---------- 4. Lotka–Volterra ----------
+const LA=0.6,LB=0.03,LG=0.65,LD=0.01625,LT=80,LS=40,LDT=0.01; // per year; populations in thousands
+function lv(x0,y0,f){const a=LA-f,c=LG+f,F=(x,y)=>[a*x-LB*x*y,LD*x*y-c*y];let x=x0,y=y0;const out=[[0,x,y]];
+ for(let k=1;k<=Math.round(LT/LDT);k++){const[a1,b1]=F(x,y),[a2,b2]=F(x+LDT/2*a1,y+LDT/2*b1),[a3,b3]=F(x+LDT/2*a2,y+LDT/2*b2),[a4,b4]=F(x+LDT*a3,y+LDT*b3);
+  x+=LDT/6*(a1+2*a2+2*a3+a4);y+=LDT/6*(b1+2*b2+2*b3+b4);if(k%5===0)out.push([k*LDT,x,y])}return out}
+// whole-cycle statistics from hare peaks
+function cycles(tr){const pk=[];for(let k=1;k<tr.length-1;k++)if(tr[k][1]>tr[k-1][1]&&tr[k][1]>=tr[k+1][1])pk.push(k);
+ if(pk.length<2)return null;const i0=pk[0],i1=pk[pk.length-1];let sx=0,sy=0;
+ for(let k=i0;k<i1;k++){const dt=tr[k+1][0]-tr[k][0];sx+=dt*(tr[k][1]+tr[k+1][1])/2;sy+=dt*(tr[k][2]+tr[k+1][2])/2}
+ const span=tr[i1][0]-tr[i0][0];return{period:span/(pk.length-1),mx:sx/span,my:sy/span}}
+let tr4,i4=0,play4=false,tm4=null,f4=0;
+function calc4(){f4=+$('f4').value;tr4=lv(+$('x4').value,+$('y4').value,f4);$('x4v').textContent=$('x4').value+' thousand';$('y4v').textContent=$('y4').value+' thousand';
+ $('f4v').textContent=Math.round(f4*100)+'% a year';const a=LA-f4,c=LG+f4,ex=c/LD,ey=a/LB,cy=cycles(tr4),th=2*Math.PI/Math.sqrt(a*c);
+ const flat=tr4.every(p=>Math.abs(p[1]-ex)<0.05&&Math.abs(p[2]-ey)<0.05);
+ $('lP').textContent=flat?'no cycle':cy?cy.period.toFixed(1)+' years':'–';$('lP2').textContent='small swings: 2π/√(αγ) = '+th.toFixed(1)+' years';
+ $('lX').textContent=(flat?ex:cy?cy.mx:NaN).toFixed(1)+' thousand';$('lX2').textContent='balance point γ/δ = '+ex.toFixed(1);
+ $('lY').textContent=(flat?ey:cy?cy.my:NaN).toFixed(1)+' thousand';$('lY2').textContent='balance point α/β = '+ey.toFixed(1);draw4()}
+function draw4(){const sh=tr4.filter(p=>p[0]<=LS+1e-9),a=LA-f4,c=LG+f4,ex=c/LD,ey=a/LB;
+ let mx=0;sh.forEach(p=>mx=Math.max(mx,p[1],p[2]));const st=niceStep(mx*1.1/5),top=Math.ceil(mx*1.05/st)*st;
+ const g=$('lvT');g.innerHTML='';const L=40,R=330,T=14,B=290,X=t=>L+t/LS*(R-L),Y=v=>B-v/top*(B-T);
+ for(let v=0;v<=top+1e-9;v+=st){el('line',{x1:L,y1:Y(v),x2:R,y2:Y(v),stroke:'var(--b)','stroke-width':.5},g);txt(fmt(v),{x:L-4,y:Y(v)+4,class:'ts','text-anchor':'end'},g)}
+ for(let t=0;t<=LS;t+=10)txt(t,{x:X(t),y:B+14,class:'ts','text-anchor':'middle'},g);txt('years',{x:(L+R)/2,y:B+32,class:'ts','text-anchor':'middle'},g);txt('thousands',{x:L,y:T-3,class:'ts'},g);
+ el('polyline',{points:sh.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2},g);
+ el('polyline',{points:sh.map(p=>X(p[0]).toFixed(1)+','+Y(p[2]).toFixed(1)).join(' '),fill:'none',stroke:ORANGE,'stroke-width':2},g);
+ const cur=sh[Math.min(i4,sh.length-1)];
+ if(play4||i4>0){el('line',{x1:X(cur[0]),y1:T,x2:X(cur[0]),y2:B,stroke:'var(--text-secondary)','stroke-width':.8,'stroke-dasharray':'2 3'},g);
+  el('circle',{cx:X(cur[0]),cy:Y(cur[1]),r:4.5,fill:'var(--accent)'},g);el('circle',{cx:X(cur[0]),cy:Y(cur[2]),r:4.5,fill:ORANGE},g)}
+ const p=$('lvP');p.innerHTML='';let mxx=0,mxy=0;tr4.forEach(q=>{mxx=Math.max(mxx,q[1]);mxy=Math.max(mxy,q[2])});mxx=Math.max(mxx,ex);mxy=Math.max(mxy,ey);
+ const sx=niceStep(mxx*1.1/5),tx=Math.ceil(mxx*1.05/sx)*sx,sy=niceStep(mxy*1.1/5),ty=Math.ceil(mxy*1.05/sy)*sy,PX=v=>L+v/tx*(R-L),PY=v=>B-v/ty*(B-T);
+ for(let v=0;v<=ty+1e-9;v+=sy){el('line',{x1:L,y1:PY(v),x2:R,y2:PY(v),stroke:'var(--b)','stroke-width':.5},p);txt(fmt(v),{x:L-4,y:PY(v)+4,class:'ts','text-anchor':'end'},p)}
+ for(let v=0;v<=tx+1e-9;v+=sx)txt(fmt(v),{x:PX(v),y:B+14,class:'ts','text-anchor':'middle'},p);
+ txt('hares (thousands)',{x:(L+R)/2,y:B+32,class:'ts','text-anchor':'middle'},p);txt('lynx (thousands)',{x:L,y:T-3,class:'ts'},p);
+ el('polyline',{points:tr4.map(q=>PX(q[1]).toFixed(1)+','+PY(q[2]).toFixed(1)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':1.8},p);
+ el('circle',{cx:PX(ex),cy:PY(ey),r:4,fill:'var(--text-secondary)'},p);
+ if(play4||i4>0)el('circle',{cx:PX(cur[1]),cy:PY(cur[2]),r:5.5,fill:ORANGE,stroke:'var(--card)','stroke-width':1.5},p);
+ narr4(cur,a,c)}
+function narr4(cur,a,c){const[t,x,y]=cur,dx=a*x-LB*x*y,dy=LD*x*y-c*y,h=(play4||i4>0)?'<strong>Year '+t.toFixed(0)+'.</strong> ':'',e=0.02;let m;
+ if(Math.abs(dx)<e&&Math.abs(dy)<e)m=h+'At the balance point: hares are born exactly as fast as lynx eat them, and lynx are born exactly as fast as they die. Nothing changes.';
+ else if(dx>=0&&dy<0)m=h+'<strong>Hares recover.</strong> Lynx are few and hungry, so more hares are born than eaten, while lynx numbers keep falling.';
+ else if(dx>=0)m=h+'<strong>Lynx feast.</strong> Hares are plentiful, so lynx raise more young. Both populations are growing.';
+ else if(dy>=0)m=h+'<strong>Hares crash.</strong> There are now so many lynx that hares are eaten faster than they are born.';
+ else m=h+'<strong>Lynx starve.</strong> With hares scarce, lynx die faster than they breed. Soon the hares can recover, and the cycle starts again.';
+ if(!h)m='Press Play to follow the cycle year by year. '+m;$('narr4').innerHTML=m}
+function stop4(){play4=false;$('play4').textContent='Play';clearTimeout(tm4)}
+function loop4(){if(!play4)return;i4+=2;const n=Math.round(LS/(LDT*5));if(i4>n){i4=n;stop4();draw4();return}draw4();tm4=setTimeout(loop4,40)}
+$('play4').onclick=()=>{if(play4){stop4();return}if(i4>=Math.round(LS/(LDT*5)))i4=0;play4=true;$('play4').textContent='Pause';loop4()};
+$('x4').oninput=$('y4').oninput=$('f4').oninput=()=>{stop4();i4=0;calc4()};
+
+// "Try it" buttons on the cards
+const go=id=>$(id).scrollIntoView({behavior:'smooth',block:'center'});
+document.querySelectorAll('.try').forEach(b=>b.onclick=()=>{const k=b.dataset.try;
+ if(k==='bacteria'){$('r1').value=2.1;$('k1').value=2000;labels1();stop1();fresh1();go('dish');$('play1').click()}
+ if(k==='yield'){$('r1').value=0.7;$('k1').value=1000;labels1();stop1();fresh1();go('grow');$('play1').click()}
+ if(k==='interest'){$('p2').value=7;rule();go('p2')}
+ if(k==='lynx'){stop4();$('x4').value=70;$('y4').value=10;$('f4').value=0;i4=0;calc4();go('lvT');$('play4').click()}
+ if(k==='fishing'){stop4();$('x4').value=70;$('y4').value=10;$('f4').value=0.3;i4=0;calc4();go('lvP')}});
+
+// redraw canvas colours when the light/dark scheme changes
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw1());
+labels1();fresh1();pond();rule();hum();bil();calc4();
+</script>
+</body>
+</html>
