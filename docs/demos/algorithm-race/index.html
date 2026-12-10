@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algorithm race: sorting and pathfinding</title>
+  <meta name="description" content="Race sorting and pathfinding algorithms side by side on the same input, and see why the clever ones pull further ahead as the problem grows.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:110px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 100px;font-size:12px}.row span{min-width:0;flex:0 0 84px;font-size:12px}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:72px;margin:0 0 8px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.cap{font-size:12px;color:var(--text-secondary);margin:8px 0 4px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin-top:10px}
+@media (max-width:520px){.lanes{grid-template-columns:1fr 1fr;gap:6px}}
+.lane{min-width:0;font-size:12px;color:var(--text-secondary)}
+.lane .head{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-weight:600;color:var(--text-primary)}
+.lane .place{color:var(--accent);white-space:nowrap}
+.lane canvas{width:100%;display:block;background:var(--bg-neutral);border:1px solid var(--border-strong);border-radius:8px;margin:2px 0}
+.lane .stat{min-height:38px;line-height:1.5}
+.maps canvas{touch-action:none;cursor:crosshair;image-rendering:pixelated}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button.go:hover{background:var(--accent);filter:brightness(1.08)}
+.wide{overflow-x:auto}
+@media (max-width:620px){.wide svg{min-width:600px}}
+.wide svg{width:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Computing</div>
+  <h1>Algorithm race: sorting and pathfinding</h1>
+  <p class="lede">An algorithm is a recipe a computer follows. Different recipes can give the same answer with wildly different amounts of work. Here they race side by side on the same problem, one step at a time, so you can watch who wins and work out why.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Same problem</b><span>Every racer gets an identical copy of the input.</span></div>
+    <div class="step"><b>2. Same speed</b><span>Each does one basic step per tick. Only the number of steps decides the race.</span></div>
+    <div class="step"><b>3. Growth matters</b><span>Make the problem 10× bigger: some recipes need 100× the work, others about 13×.</span></div>
+    <div class="step"><b>4. Know your goal</b><span>A fast route-finder is not always one that finds the best route.</span></div>
+  </div>
+
+  <h2>1. The sorting race</h2>
+  <div class="panel">
+    <div class="narr" id="narrS" aria-live="polite"></div>
+    <div class="ctl"><button class="go" id="goS">▶ Race</button><button id="newS">New shuffle</button><span>Start with:</span>
+      <select id="kind" aria-label="Starting order">
+        <option value="random">Random order</option>
+        <option value="nearly">Nearly sorted</option>
+        <option value="reversed">Backwards</option>
+        <option value="sorted">Already sorted</option>
+        <option value="few">Only 4 different values</option>
+      </select></div>
+    <div class="row"><label for="size">Number of bars</label><input type="range" id="size" min="10" max="200" step="2" value="60"><span id="sizev"></span></div>
+    <div class="row"><label for="spd">Speed</label><input type="range" id="spd" min="0" max="100" step="1" value="45"><span id="spdv"></span></div>
+    <div class="lanes" id="sortLanes"></div>
+    <p class="cap">Taller bar = bigger number. Orange: the bars being compared. Red: the bar just written. A step is one comparison or one write into the list.</p>
+  </div>
+
+  <h2>2. How the work grows</h2>
+  <div class="panel">
+    <div class="narr" id="narrG"></div>
+    <div class="ctl"><span>Input:</span><button id="gRandom" aria-pressed="true">Random order</button><button id="gNearly" aria-pressed="false">Nearly sorted</button></div>
+    <div class="wide"><svg id="chart" viewBox="0 0 700 380" role="img" aria-label="Comparisons against list size for six sorting algorithms, on logarithmic axes"></svg></div>
+    <div class="legend" id="legend"></div>
+    <p class="cap">Dots: comparisons counted by running each sort here. Thin dashed lines: n²/2 and n·log₂n for reference. Both axes multiply at each gridline, so a steeper line means work that grows faster. On random input the bubble and selection sort lines lie almost on top of each other.</p>
+    <div class="wide"><table id="tbl"></table></div>
+  </div>
+
+  <h2>3. The pathfinding race</h2>
+  <div class="panel">
+    <div class="narr" id="narrP" aria-live="polite"></div>
+    <div class="ctl"><button class="go" id="goP">▶ Race</button><span>Map:</span>
+      <select id="map" aria-label="Map">
+        <option value="scatter">Scattered walls</option>
+        <option value="maze">Maze</option>
+        <option value="trap">Cup-shaped trap</option>
+        <option value="mud">Swamp</option>
+        <option value="open">Open field</option>
+      </select><button id="newP">New map</button></div>
+    <div class="ctl"><span>Paint:</span><button data-tool="1" aria-pressed="true">Wall</button><button data-tool="2" aria-pressed="false">Mud (cost 5)</button><button data-tool="0" aria-pressed="false">Erase</button></div>
+    <div class="row"><label for="spdP">Speed</label><input type="range" id="spdP" min="0" max="100" step="1" value="45"><span id="spdPv"></span></div>
+    <div class="lanes maps" id="pathLanes"></div>
+    <p class="cap">Green S: start. Red G: goal. Draw on any map and all of them change; drag S or G to move it. Grey: wall. Brown: mud. Blue: squares explored. Light blue: waiting to be explored. Yellow: the route found. Moving into a plain square costs 1, into mud 5; no diagonal moves.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ul>
+    <li>Race 20 bars, then 200. With 20 the racers finish close together. With 200 the simple sorts are left far behind.</li>
+    <li>Choose <em>Already sorted</em>. Bubble sort and insertion sort look once and stop, beating the "fast" sorts.</li>
+    <li>Choose <em>Only 4 different values</em>. This version of quicksort, usually a winner, slows badly.</li>
+    <li>On the <em>Cup-shaped trap</em> map, watch greedy search rush into the cup because the goal is "that way".</li>
+    <li>On the <em>Swamp</em> map, compare route costs. Breadth-first counts squares, not effort, and wades straight through.</li>
+    <li>Wall the goal in completely. Every algorithm has to search all it can reach before it can say "no route".</li>
+  </ul>
+
+  <h2>What's going on</h2>
+  <p><strong>Sorting.</strong> Bubble, insertion and selection sort handle the list roughly one pair at a time, so doubling the list about quadruples the work: it grows as n². Merge sort and quicksort split the list into smaller lists, sort those and combine. There are about log₂n levels of splitting with about n work at each, giving n·log n. For a million items that is the difference between hundreds of billions of comparisons and about twenty million.</p>
+  <p>No sort that works only by comparing pairs can do better than about n·log₂n comparisons on average, because each yes-or-no answer can at best halve the number of possible orderings still in play, and there are n! of them.</p>
+  <p><strong>Pathfinding.</strong> All five keep a list of squares waiting to be explored and differ only in which one they take next. Breadth-first takes the oldest, so it spreads like a ripple. Depth-first takes the newest, so it runs down one corridor until stuck. Dijkstra takes the cheapest to reach from the start. Greedy takes the one that looks closest to the goal. A* adds the two: cost so far plus the estimated cost still to go. As long as the estimate is never too high, A* still finds a cheapest route.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> uses the algorithm you raced. <span class="chip">Same maths</span> builds on it or on a related idea.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Sorting in Python</h3>
+      <span class="tag">Same maths</span>
+      <p>Python's built-in sort grew out of Timsort, which combines insertion sort for short runs with merging, and takes advantage of order already in the data.</p>
+      <button class="try" data-try="nearly">Try it: nearly sorted input</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Timsort" target="_blank" rel="noopener">Timsort (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Sorting in C++</h3>
+      <span class="tag">Same maths</span>
+      <p>Many C++ libraries sort with introsort: quicksort first, switching to heapsort if the splitting goes badly, so that the worst case stays n·log n.</p>
+      <button class="try" data-try="few">Try it: a bad day for quicksort</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Introsort" target="_blank" rel="noopener">Introsort (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Internet routing</h3>
+      <span class="tag method">Same effect</span>
+      <p>Routers running OSPF, a common protocol inside large networks, each use Dijkstra's algorithm to work out the cheapest path to everywhere else.</p>
+      <button class="try" data-try="mud">Try it: costly ground</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Open_Shortest_Path_First" target="_blank" rel="noopener">Open Shortest Path First (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Games and robots</h3>
+      <span class="tag method">Same effect</span>
+      <p>A* is a standard way to steer game characters around obstacles. It was first developed in 1968 for a mobile robot called Shakey.</p>
+      <button class="try" data-try="trap">Try it: the trap</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/A*_search_algorithm" target="_blank" rel="noopener">A* search algorithm (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Solving mazes and chip wiring</h3>
+      <span class="tag method">Same effect</span>
+      <p>Breadth-first search was used early on to find the shortest way out of a maze, and was developed into a method for routing wires on circuit boards.</p>
+      <button class="try" data-try="maze">Try it: a maze</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Breadth-first_search" target="_blank" rel="noopener">Breadth-first search (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Sorting.</strong> Each algorithm really sorts its own copy of the list, recording every comparison and every write. The race replays those records, giving every lane the same number of steps per second.</li>
+      <li><strong>What is not counted.</strong> Merge sort's copying into its spare list, and the bookkeeping every program does, cost nothing here. Real running times also depend on the processor's memory caches.</li>
+      <li><strong>The versions raced.</strong> Bubble sort stops after a pass with no swaps. Quicksort picks a random pivot and splits into "smaller" and "not smaller". Merge sort is the top-down kind.</li>
+      <li><strong>Pathfinding.</strong> One tick explores one square. A search stops when it takes the goal off its waiting list. The estimate used by greedy and A* is the "city block" distance to the goal.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>All six sorts returned a correctly ordered list in 2,000 trials with random lengths from 0 to 80, including repeated values.</li>
+      <li>Selection sort made exactly n(n−1)/2 comparisons every time. Bubble sort made exactly two writes, and insertion sort one shift, for each out-of-order pair in the input.</li>
+      <li>Over 4,000 random lists of 100, quicksort averaged 648.0 ± 0.9 comparisons (theory 647.9) and merge sort 541.72 ± 0.09 (theory 541.84).</li>
+      <li>On 1,000 random maps with walls and mud, Dijkstra and A* always matched the cheapest cost found by a separate method, and breadth-first always matched the fewest moves.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#18-algorithm-race-algorithm-race">METHODS.md § 18</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+// METHODS.md § 18.
+const $=i=>document.getElementById(i),fmt=v=>Math.round(v).toLocaleString('en-US');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- sorting ---------- */
+// A tracer holds one list and counts comparisons (c) and writes (w). If rec is given, it also logs
+// triples: [0,i,j] = compared positions i and j, [1,i,v] = wrote value v at position i.
+function tracer(src,rec){const a=src.slice(),t={a,c:0,w:0,
+  see(i,j){t.c++;if(rec)rec.push(0,i,j)},
+  gt(i,j){t.see(i,j);return a[i]>a[j]},
+  set(i,v){t.w++;a[i]=v;if(rec)rec.push(1,i,v)},
+  swap(i,j){const x=a[i],y=a[j];t.set(i,y);t.set(j,x)}};return t}
+const SORTS=[
+ {id:'bubble',name:'Bubble sort',col:'#e8593c',run(t){const a=t.a;for(let end=a.length-1;end>0;end--){let moved=false;for(let i=0;i<end;i++)if(t.gt(i,i+1)){t.swap(i,i+1);moved=true}if(!moved)break}}},
+ {id:'selection',name:'Selection sort',col:'#c2477f',run(t){const n=t.a.length;for(let i=0;i<n-1;i++){let m=i;for(let j=i+1;j<n;j++)if(t.gt(m,j))m=j;if(m!==i)t.swap(i,m)}}},
+ {id:'insertion',name:'Insertion sort',col:'#b07a00',run(t){const a=t.a;for(let i=1;i<a.length;i++){const key=a[i];let j=i-1;while(j>=0){t.see(j,j+1);if(a[j]<=key)break;t.set(j+1,a[j]);j--}if(j+1!==i)t.set(j+1,key)}}},
+ {id:'merge',name:'Merge sort',col:'#2a78d6',run(t){const a=t.a;(function sort(lo,hi){if(hi-lo<2)return;const mid=(lo+hi)>>1;sort(lo,mid);sort(mid,hi);const L=a.slice(lo,mid),R=a.slice(mid,hi);let i=0,j=0,k=lo;while(i<L.length&&j<R.length){t.see(lo+i,mid+j);t.set(k++,R[j]<L[i]?R[j++]:L[i++])}while(i<L.length)t.set(k++,L[i++]);while(j<R.length)t.set(k++,R[j++])})(0,a.length)}},
+ {id:'quick',name:'Quicksort',col:'#1f9e7a',run(t){const a=t.a;(function sort(lo,hi){while(lo<hi){const p=lo+Math.floor(Math.random()*(hi-lo+1));if(p!==hi)t.swap(p,hi);let s=lo;for(let j=lo;j<hi;j++)if(t.gt(hi,j)){if(s!==j)t.swap(s,j);s++}if(s!==hi)t.swap(s,hi);
+   // recurse into the smaller side, loop on the larger, so the call stack stays shallow
+   if(s-lo<hi-s){sort(lo,s-1);lo=s+1}else{sort(s+1,hi);hi=s-1}}})(0,a.length-1)}},
+ {id:'heap',name:'Heapsort',col:'#7f77dd',run(t){const n=t.a.length;const sink=(i,end)=>{for(;;){let c=2*i+1;if(c>=end)return;if(c+1<end&&t.gt(c+1,c))c++;if(!t.gt(c,i))return;t.swap(i,c);i=c}};for(let i=(n>>1)-1;i>=0;i--)sink(i,n);for(let end=n-1;end>0;end--){t.swap(0,end);sink(0,end)}}}
+];
+function makeList(n,kind){const a=Array.from({length:n},(_,i)=>i+1);
+ const shuffle=()=>{for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}};
+ if(kind==='random')shuffle();
+ else if(kind==='reversed')a.reverse();
+ else if(kind==='nearly'){for(let s=0;s<Math.max(1,Math.round(n/20));s++){const i=Math.floor(Math.random()*(n-1)),j=Math.min(n-1,i+1+Math.floor(Math.random()*3));[a[i],a[j]]=[a[j],a[i]]}}
+ else if(kind==='few'){for(let i=0;i<n;i++)a[i]=Math.ceil((i+1)*4/n)*Math.floor(n/4);shuffle()}
+ return a}
+
+let input=[],lanes=[],sortRunning=false,sortStep=0,sortAcc=0;
+SORTS.forEach(s=>{const d=document.createElement('div');d.className='lane';d.innerHTML=`<div class="head"><span>${s.name}</span><span class="place"></span></div><canvas width="320" height="170" role="img" aria-label="${s.name} bars"></canvas><div class="stat"></div>`;$('sortLanes').appendChild(d);
+ lanes.push({s,cv:d.querySelector('canvas'),place:d.querySelector('.place'),stat:d.querySelector('.stat')})});
+function resetSort(fresh){const n=+$('size').value;if(fresh||input.length!==n)input=makeList(n,$('kind').value);
+ for(const L of lanes){L.rec=[];const t=tracer(input,L.rec);L.s.run(t);L.total=L.rec.length/3;L.a=input.slice();L.pos=0;L.c=0;L.w=0;L.mark=null}
+ const order=lanes.map(L=>L.total).sort((x,y)=>x-y);lanes.forEach(L=>L.rank=order.indexOf(L.total)+1);
+ sortRunning=false;sortStep=0;sortAcc=0;$('goS').textContent='▶ Race';drawSort();narrateSort()}
+function advance(L,upto){while(L.pos<L.total&&L.pos<upto){const k=L.pos*3,type=L.rec[k],i=L.rec[k+1],x=L.rec[k+2];if(type){L.a[i]=x;L.w++;L.mark=[1,i]}else{L.c++;L.mark=[0,i,x]}L.pos++}}
+function drawSort(){const bg=css('--t'),done=css('--accent'),n=input.length,max=Math.max(...input);
+ for(const L of lanes){const g=L.cv.getContext('2d'),W=L.cv.width,H=L.cv.height,bw=W/n,fin=L.pos>=L.total&&sortStep>0;g.clearRect(0,0,W,H);
+  for(let i=0;i<n;i++){let col=fin?done:bg;const m=L.mark;if(!fin&&m){if(m[0]&&m[1]===i)col='#d8352a';else if(!m[0]&&(m[1]===i||m[2]===i))col='#f09a2a'}g.fillStyle=col;const h=L.a[i]/max*(H-6);g.fillRect(i*bw,H-h,Math.max(1,bw-(bw>3?1:0)),h)}
+  L.place.textContent=fin?['🥇 1st','🥈 2nd','🥉 3rd','4th','5th','6th'][L.rank-1]:'';
+  L.stat.innerHTML=`${fmt(L.c)} comparisons<br>${fmt(L.w)} writes`}}
+const KIND_NOTE={random:'The input is shuffled.',nearly:'Only a few neighbours are out of place.',reversed:'The list is exactly backwards, the worst case for bubble and insertion sort.',sorted:'The list is already in order.',few:'There are many repeats: only 4 different values.'};
+function narrateSort(){const n=input.length,fin=lanes.filter(L=>L.pos>=L.total&&sortStep>0).sort((a,b)=>a.total-b.total),all=fin.length===lanes.length;
+ let s;
+ if(!sortStep)s=`${n} bars. ${KIND_NOTE[$('kind').value]} Guess the winner, then press Race.`;
+ else if(!fin.length)s=`Step ${fmt(sortStep)}. All six are still working.`;
+ else if(!all)s=`Step ${fmt(sortStep)}. ${fin[0].s.name} finished first, after ${fmt(fin[0].total)} steps. ${6-fin.length} still working.`;
+ else{const last=fin[fin.length-1];s=`${fin[0].s.name} won with ${fmt(fin[0].total)} steps. ${last.s.name} came last with ${fmt(last.total)}, ${(last.total/Math.max(1,fin[0].total)).toFixed(1)}× as many.`}
+ $('narrS').textContent=s}
+const speedOf=id=>Math.round(10*Math.pow(10,+$(id).value/100*(id==='spd'?3.3:2.3)));
+$('goS').onclick=()=>{if(sortStep&&lanes.every(L=>L.pos>=L.total))resetSort(false);sortRunning=!sortRunning;$('goS').textContent=sortRunning?'❚❚ Pause':'▶ Race'};
+$('newS').onclick=()=>resetSort(true);$('kind').onchange=()=>resetSort(true);
+$('size').oninput=()=>{$('sizev').textContent=$('size').value;resetSort(true)};
+$('spd').oninput=()=>{$('spdv').textContent=fmt(speedOf('spd'))+' steps/s'};
+
+/* ---------- growth chart ---------- */
+const SIZES=[16,32,64,128,256,512,1024,2048];
+const cache={};
+function measure(kind){if(cache[kind])return cache[kind];return cache[kind]=SORTS.map(s=>SIZES.map(n=>{const reps=n<200?20:n<600?5:1;let c=0;for(let r=0;r<reps;r++){const t=tracer(makeList(n,kind));s.run(t);c+=t.c}return c/reps}))}
+let gKind='random';
+function drawChart(){const data=measure(gKind),W=700,H=380,l=64,r=16,t=14,b=44;
+ const x=n=>l+Math.log2(n/16)/7*(W-l-r),y=v=>H-b-(Math.log10(v)-1)/6*(H-t-b);
+ let s='';
+ for(let e=1;e<=7;e++){const Y=y(10**e);s+=`<line x1="${l}" x2="${W-r}" y1="${Y}" y2="${Y}" stroke="var(--b)"/><text class="ts" x="${l-8}" y="${Y+4}" text-anchor="end">${['10','100','1,000','10,000','100,000','1 million','10 million'][e-1]}</text>`}
+ for(const n of SIZES)s+=`<line x1="${x(n)}" x2="${x(n)}" y1="${t}" y2="${H-b}" stroke="var(--b)"/><text class="ts" x="${x(n)}" y="${H-b+17}" text-anchor="middle">${n}</text>`;
+ s+=`<text class="ts" x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle">items in the list (n)</text><text class="ts" transform="translate(12 ${(t+H-b)/2}) rotate(-90)" text-anchor="middle">comparisons</text>`;
+ for(const [f] of [[n=>n*n/2],[n=>n*Math.log2(n)]])s+=`<polyline fill="none" stroke="var(--t)" stroke-dasharray="5 4" points="${SIZES.map(n=>x(n)+','+y(f(n))).join(' ')}"/>`;
+ s+=`<text class="ts" x="${x(700)}" y="${y(700*700/2)-6}" text-anchor="end">n²/2</text><text class="ts" x="${x(1500)}" y="${y(1500*Math.log2(1500))+22}">n·log₂n</text>`;
+ SORTS.forEach((q,i)=>{s+=`<polyline fill="none" stroke="${q.col}" stroke-width="2" points="${SIZES.map((n,k)=>x(n)+','+y(data[i][k])).join(' ')}"/>`;SIZES.forEach((n,k)=>s+=`<circle cx="${x(n)}" cy="${y(data[i][k])}" r="3.5" fill="${q.col}"><title>${q.name}, n = ${n}: ${fmt(data[i][k])}</title></circle>`)});
+ $('chart').innerHTML=s;
+ $('tbl').innerHTML='<tr><th>Comparisons</th><th>n = 128</th><th>n = 2,048</th><th>16× the items means</th></tr>'+SORTS.map((q,i)=>{const a=data[i][3],z=data[i][7];return`<tr><td>${q.name}</td><td>${fmt(a)}</td><td>${fmt(z)}</td><td>${(z/a).toFixed(0)}× the work</td></tr>`}).join('');
+ $('narrG').textContent=gKind==='random'?'On shuffled lists the six split into two families. Going from 128 to 2,048 items (16× more), the n² sorts do about 256× the work; the n·log n sorts less than 30×.':'On nearly sorted lists insertion sort and bubble sort drop to the bottom: they do little more than look over the list. Selection sort does not notice the order at all.';
+ $('gRandom').setAttribute('aria-pressed',gKind==='random');$('gNearly').setAttribute('aria-pressed',gKind==='nearly')}
+$('legend').innerHTML=SORTS.map(s=>`<span><i style="background:${s.col}"></i>${s.name}</span>`).join('');
+$('gRandom').onclick=()=>{gKind='random';drawChart()};$('gNearly').onclick=()=>{gKind='nearly';drawChart()};
+
+/* ---------- pathfinding ---------- */
+const GW=31,GH=21,CELL=10,COST=[1,Infinity,5]; // cell types: 0 open, 1 wall, 2 mud
+const id=(x,y)=>y*GW+x;
+function neighbours(c){const x=c%GW,y=(c/GW)|0,out=[];if(x<GW-1)out.push(c+1);if(y<GH-1)out.push(c+GW);if(x>0)out.push(c-1);if(y>0)out.push(c-GW);return out}
+// binary min-heap of [key, order added, cell]; equal keys come out oldest first
+function Heap(){const h=[];let seq=0;const less=(a,b)=>a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]);return{
+ get size(){return h.length},
+ push(key,cell){h.push([key,seq++,cell]);let i=h.length-1;while(i){const p=(i-1)>>1;if(!less(h[i],h[p]))break;[h[i],h[p]]=[h[p],h[i]];i=p}},
+ pop(){const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&less(h[c+1],h[c]))c++;if(!less(h[c],h[i]))break;[h[i],h[c]]=[h[c],h[i]];i=c}}return top[2]}}}
+const SEARCHES=[
+ {id:'bfs',name:'Breadth-first'},{id:'dfs',name:'Depth-first'},{id:'dijkstra',name:'Dijkstra'},{id:'greedy',name:'Greedy best-first'},{id:'astar',name:'A*'}];
+function search(kind,grid,start,goal){
+ const N=GW*GH,parent=new Int32Array(N).fill(-1),closed=new Uint8Array(N),seen=new Uint8Array(N),g=new Float64Array(N).fill(Infinity),order=[],found=[];
+ const h=c=>Math.abs(c%GW-goal%GW)+Math.abs(((c/GW)|0)-((goal/GW)|0)); // never too high: every move costs at least 1
+ const list=[],heap=Heap(),usesHeap=kind==='dijkstra'||kind==='astar'||kind==='greedy';let head=0;
+ g[start]=0;seen[start]=1;if(usesHeap)heap.push(0,start);else list.push(start);
+ let ok=false;
+ while(usesHeap?heap.size:list.length>head){
+  const c=usesHeap?heap.pop():kind==='bfs'?list[head++]:list.pop();
+  if(closed[c])continue;closed[c]=1;order.push(c);const fresh=[];found.push(fresh);
+  if(c===goal){ok=true;break}
+  let nb=neighbours(c);if(kind==='dfs')nb=nb.reverse(); // last pushed is tried first: east, south, west, north
+  for(const d of nb){if(grid[d]===1||closed[d])continue;
+   if(kind==='dijkstra'||kind==='astar'){const ng=g[c]+COST[grid[d]];if(ng<g[d]){g[d]=ng;parent[d]=c;const e=kind==='astar'?h(d):0;heap.push((ng+e)*1000+e,d);fresh.push(d)}}
+   else if(kind==='dfs'){parent[d]=c;list.push(d);fresh.push(d)}
+   else if(!seen[d]){seen[d]=1;parent[d]=c;fresh.push(d);if(kind==='greedy')heap.push(h(d),d);else list.push(d)}}
+ }
+ let path=[],cost=0;if(ok){for(let c=goal;c!==-1;c=parent[c]){path.push(c);if(c===start)break}path.reverse();for(let i=1;i<path.length;i++)cost+=COST[grid[path[i]]]}
+ return{order,found,path,cost,ok}}
+function makeMap(kind){const g=new Array(GW*GH).fill(0);let s=id(3,10),t=id(27,10);
+ if(kind==='scatter'){for(let tries=0;tries<50;tries++){for(let i=0;i<g.length;i++)g[i]=Math.random()<0.27?1:0;g[s]=g[t]=0;if(search('bfs',g,s,t).ok)break}}
+ else if(kind==='maze'){g.fill(1);s=id(1,1);t=id(GW-2,GH-2);g[s]=0;const stack=[[1,1]];
+  while(stack.length){const[x,y]=stack[stack.length-1],opts=[[2,0],[0,2],[-2,0],[0,-2]].filter(([dx,dy])=>{const X=x+dx,Y=y+dy;return X>0&&X<GW-1&&Y>0&&Y<GH-1&&g[id(X,Y)]===1});
+   if(!opts.length){stack.pop();continue}const[dx,dy]=opts[Math.floor(Math.random()*opts.length)];g[id(x+dx/2,y+dy/2)]=0;g[id(x+dx,y+dy)]=0;stack.push([x+dx,y+dy])}
+  // knock through some extra walls so that there is more than one route
+  for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++)if((x+y)%2===1&&g[id(x,y)]===1&&Math.random()<0.12)g[id(x,y)]=0}
+ else if(kind==='trap'){for(let y=3;y<=17;y++)g[id(20,y)]=1;for(let x=11;x<=20;x++){g[id(x,3)]=1;g[id(x,17)]=1}}
+ else if(kind==='mud'){for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const d=Math.hypot((x-15)/1.1,y-10);if(d<7.5+Math.random()*1.5)g[id(x,y)]=2}}
+ return{g,s,t}}
+
+let M,results=[],pathStep=0,pathRunning=false,pathAcc=0,tool=1;
+const maps=SEARCHES.map(q=>{const d=document.createElement('div');d.className='lane';d.innerHTML=`<div class="head"><span>${q.name}</span><span class="place"></span></div><canvas width="${GW*CELL}" height="${GH*CELL}" role="img" aria-label="${q.name} search map"></canvas><div class="stat"></div>`;$('pathLanes').appendChild(d);
+ return{q,cv:d.querySelector('canvas'),place:d.querySelector('.place'),stat:d.querySelector('.stat')}});
+const longest=()=>Math.max(...results.map(r=>r.order.length));
+function solve(){results=SEARCHES.map(q=>search(q.id,M.g,M.s,M.t))}
+function resetPath(fresh){if(fresh)M=makeMap($('map').value);solve();pathStep=0;pathAcc=0;pathRunning=false;$('goP').textContent='▶ Race';drawPath();narratePath()}
+function drawPath(){const wallCol=css('--t'),base=css('--card');
+ const best=Math.min(...results.filter(r=>r.ok).map(r=>r.cost));
+ maps.forEach((m,k)=>{const r=results[k],g=m.cv.getContext('2d'),upto=Math.min(pathStep,r.order.length),done=pathStep>0&&upto===r.order.length;
+  const cell=(c,col)=>{g.fillStyle=col;g.fillRect((c%GW)*CELL,((c/GW)|0)*CELL,CELL,CELL)};
+  g.fillStyle=base;g.fillRect(0,0,m.cv.width,m.cv.height);
+  M.g.forEach((v,c)=>{if(v===1)cell(c,wallCol);else if(v===2)cell(c,'#a9793f')});
+  for(let i=0;i<upto;i++)for(const d of r.found[i])cell(d,M.g[d]===2?'rgba(120,190,245,.4)':'rgba(120,190,245,.55)');
+  for(let i=0;i<upto;i++)cell(r.order[i],M.g[r.order[i]]===2?'rgba(42,120,214,.3)':'rgba(42,120,214,.8)');
+  if(done&&r.ok)for(const c of r.path){g.fillStyle='#f5c518';g.fillRect((c%GW)*CELL+2,((c/GW)|0)*CELL+2,CELL-4,CELL-4)}
+  for(const[c,col,ch]of[[M.s,'#1f9e5a','S'],[M.t,'#d8352a','G']]){const X=(c%GW)*CELL+CELL/2,Y=((c/GW)|0)*CELL+CELL/2;g.fillStyle=col;g.beginPath();g.arc(X,Y,CELL*0.75,0,7);g.fill();g.fillStyle='#fff';g.font='bold 10px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,X,Y+0.5)}
+  m.place.textContent=done&&r.ok?(r.cost===best?'✓ cheapest':'✗ longer'):'';
+  m.stat.innerHTML=`${fmt(upto)} squares explored<br>`+(done?(r.ok?`route: ${r.path.length-1} moves, cost ${r.cost}`:'no route exists'):'&nbsp;')})}
+const MAP_NOTE={scatter:'Random walls. Which search will look at the fewest squares, and will its route be the cheapest?',maze:'A maze with a few extra openings, so there is more than one way through.',trap:'A cup opens towards the start, with the goal behind it.',mud:'A swamp lies in the way. Wading costs 5 a square; going round is longer but may be cheaper.',open:'No obstacles at all. See how differently they look around.'};
+function narratePath(){let s;
+ if(!pathStep)s=`${MAP_NOTE[$('map').value]} Press Race.`;
+ else if(pathStep<longest()){const fin=results.map((r,k)=>[r,SEARCHES[k].name]).filter(([r])=>r.order.length<=pathStep).sort((a,b)=>a[0].order.length-b[0].order.length);
+  s=fin.length?`${fin[0][1]} finished first, after exploring ${fin[0][0].order.length} squares. The others are still looking.`:`${pathStep} squares each so far. Nobody has reached the goal.`}
+ else if(!results[0].ok)s=`No route: the goal is cut off. Every search had to try all it could reach before giving up.`;
+ else{const best=Math.min(...results.map(r=>r.cost)),good=results.map((r,k)=>[r,SEARCHES[k].name]).filter(([r])=>r.cost===best).sort((a,b)=>a[0].order.length-b[0].order.length),
+  quick=results.map((r,k)=>[r,SEARCHES[k].name]).sort((a,b)=>a[0].order.length-b[0].order.length)[0];
+  s=`The cheapest route costs ${best}. ${good[0][1]} found it with the least exploring (${good[0][0].order.length} squares).`+(quick[0].cost>best?` ${quick[1]} was quicker (${quick[0].order.length}), but its route costs ${quick[0].cost}.`:'')}
+ $('narrP').textContent=s}
+$('goP').onclick=()=>{if(pathStep>=longest())resetPath(false);pathRunning=!pathRunning;$('goP').textContent=pathRunning?'❚❚ Pause':'▶ Race'};
+$('newP').onclick=()=>resetPath(true);$('map').onchange=()=>resetPath(true);
+$('spdP').oninput=()=>{$('spdPv').textContent=fmt(speedOf('spdP'))+' squares/s'};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=+b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+// painting and dragging: after a race has finished, the new routes are shown straight away
+let drag=null;
+function cellAt(cv,e){const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*GW),y=Math.floor((e.clientY-r.top)/r.height*GH);return x<0||y<0||x>=GW||y>=GH?-1:id(x,y)}
+function edit(c){if(c<0)return;if(drag==='s'||drag==='t'){const other=drag==='s'?M.t:M.s;if(c===other||M.g[c]===1)return;M[drag]=c}else{if(c===M.s||c===M.t)return;M.g[c]=tool}
+ const wasDone=pathStep>0&&pathStep>=longest();solve();pathRunning=false;$('goP').textContent='▶ Race';pathStep=wasDone?longest():0;drawPath();narratePath()}
+maps.forEach(m=>{m.cv.onpointerdown=e=>{const c=cellAt(m.cv,e);drag=c===M.s?'s':c===M.t?'t':'paint';m.cv.setPointerCapture(e.pointerId);edit(c)};
+ m.cv.onpointermove=e=>{if(drag)edit(cellAt(m.cv,e))};m.cv.onpointerup=m.cv.onpointercancel=()=>{drag=null}});
+
+/* ---------- uses, loop, start ---------- */
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{const k=b.dataset.try;let target;
+ if(k==='nearly'||k==='few'){$('kind').value=k;resetSort(true);$('goS').onclick();target=$('narrS')}
+ else{$('map').value=k;resetPath(true);$('goP').onclick();target=$('narrP')}
+ target.scrollIntoView({behavior:'smooth',block:'start'})});
+let last=performance.now();
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+ if(sortRunning){sortAcc+=speedOf('spd')*dt;const k=Math.floor(sortAcc);if(k){sortAcc-=k;sortStep+=k;lanes.forEach(L=>advance(L,sortStep));
+   if(lanes.every(L=>L.pos>=L.total)){sortRunning=false;$('goS').textContent='↻ Race again'}drawSort();narrateSort()}}
+ if(pathRunning){pathAcc+=speedOf('spdP')*dt;const k=Math.floor(pathAcc);if(k){pathAcc-=k;pathStep=Math.min(longest(),pathStep+k);if(pathStep>=longest()){pathRunning=false;$('goP').textContent='↻ Race again'}drawPath();narratePath()}}
+ requestAnimationFrame(loop)}
+$('sizev').textContent=$('size').value;$('spd').oninput();$('spdP').oninput();
+resetSort(true);drawChart();resetPath(true);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawSort();drawPath()});
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

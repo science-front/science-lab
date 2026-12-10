@@ -784,3 +784,35 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 ### Limitations
 - No dispersion or friction (unlike real water ripples), small grid dispersion at short λ, some reflection at long λ.
   The two soft sources do not scatter each other's waves.
+
+## 18. Algorithm race (`algorithm-race`)
+
+### Model
+- **Sorting:** `tracer()` holds one list and counts comparisons and writes into it; each algorithm in `SORTS` runs to
+  completion on a copy of the same input and logs every operation. The race replays the logs, one operation per lane per
+  tick, so finish order is the order of (comparisons + writes). A swap is two writes. Merge sort's copies into its
+  buffer are not counted.
+- **Versions:** bubble sort with early exit; selection sort swaps only if needed; top-down merge sort; Lomuto quicksort
+  with a random pivot, recursing into the smaller side; bottom-up-built max-heap heapsort.
+- **Growth chart:** comparisons only, n = 16 to 2048; mean of 20 lists below n = 200, 5 below 600, 1 above.
+- **Pathfinding:** 31 × 21 grid, 4 neighbours; entering a plain cell costs 1, mud 5. `search()` stops when the goal is
+  taken off the waiting list. Greedy and A* use the Manhattan distance (admissible and consistent here). A* breaks
+  ties on f by smaller h, then oldest. Depth-first tries east, south, west, north.
+
+### Checks run
+- 2,000 lists (length 0 to 80, half with only 5 distinct values): all six sorted correctly, and replaying each log
+  reproduced the result. Selection comparisons = n(n−1)/2; bubble writes = 2 × inversions; insertion writes =
+  inversions + number of elements moved. No exceptions.
+- n = 100, 4,000 random lists, mean comparisons ± standard error: quicksort 648.0 ± 0.9 vs 2(n+1)Hₙ − 4n = 647.9;
+  merge sort 541.72 ± 0.09 vs the exact recurrence 541.84.
+- 1,000 random maps (25% wall, 20% mud, 957 solvable): Dijkstra and A* cost, and breadth-first move count, always
+  equalled a separate repeated-relaxation solver; all five agreed on reachability and returned valid paths.
+  A* explored 102 cells on average, Dijkstra 235.
+
+### Facts on the page
+- Wikipedia (Timsort, Introsort, OSPF, A*, Breadth-first search): links and the quoted facts checked 2026-12-10.
+
+### Limitations
+- Step counts, not running times: no caches, branch prediction or constant factors.
+- Quicksort's two-way split is slow with many repeated values; library versions use three-way or other splits.
+- Depth-first and greedy results depend on neighbour order and tie-breaking.

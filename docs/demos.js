@@ -119,5 +119,12 @@ window.LAB_DEMOS = [
     subject: 'Maths',
     summary: 'Start several double pendulums a millionth of a degree apart and watch them move as one, then suddenly go completely different ways.',
     added: '2026-11-29'
+  },
+  {
+    slug: 'algorithm-race',
+    title: 'Algorithm race: sorting and pathfinding',
+    subject: 'Computing',
+    summary: 'Race sorting algorithms and route-finders side by side on the same problem, and see why the clever ones pull further ahead as it grows.',
+    added: '2026-12-10'
   }
 ];

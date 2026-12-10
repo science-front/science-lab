@@ -1,6 +1,6 @@
 # Science Lab
 
-Interactive physics, chemistry and maths experiments that run in the browser.
+Interactive physics, chemistry, biology, maths and computing experiments that run in the browser.
 Part of [Science Front](https://science-front.github.io/). Live at https://science-front.github.io/science-lab/
 
 ## Demos
@@ -24,6 +24,7 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 | Fourier epicycles | Maths | `docs/demos/fourier-epicycles/` |
 | Galton board | Maths | `docs/demos/galton-board/` |
 | Chaos: the double pendulum | Maths | `docs/demos/chaos/` |
+| Algorithm race: sorting and pathfinding | Computing | `docs/demos/algorithm-race/` |
 
 ## Layout
 
