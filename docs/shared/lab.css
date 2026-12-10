@@ -60,6 +60,16 @@ input[type="range"] { accent-color: var(--accent); }
 svg .ts { font-size: 12px; fill: var(--text-secondary); font-family: inherit; }
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 @media (max-width: 520px) { .panel { padding: 12px 10px; } }
+/* "Where it's used" cards: real uses of each demo's idea, with an honesty tag and a source */
+.uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 0; }
+.use { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.use h3 { font-size: 16px; font-weight: 600; margin: 0; color: var(--text-primary); }
+.use p { font-size: 14px; margin: 0; flex: 1; }
+.use .tag { align-self: flex-start; font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-secondary); background: var(--bg-neutral); }
+.use .tag.method { border-color: var(--accent); color: var(--accent); background: transparent; }
+.use .src { font-size: 12px; color: var(--text-muted); }
+.use .try { align-self: flex-start; font-size: 12px; padding: 4px 10px; }
+.uses-key { font-size: 13px; margin: 4px 0 0; }
 /* Fold-out "How it's computed" box at the bottom of each demo */
 details.how { margin: 28px 0 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 0 16px; }
 details.how > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--text-primary); list-style-position: inside; }

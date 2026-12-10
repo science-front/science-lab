@@ -100,6 +100,49 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
   <p>Think of the drawing as a point travelling once around the shape. Joseph Fourier's idea (1807) is that any such repeating motion is a sum of simple circular motions: one circle that turns once per loop, one that turns twice, three times, and so on, in both directions. The <strong>Fourier transform</strong> works out how big each circle must be and where it starts.</p>
   <p>The circles always trace a closed loop, because they come back to where they started after one turn. An open drawing, like a spiral, is first turned into a loop by adding a joining part, which is drawn see-through so the result looks like your original stroke. A drawing made of several separate strokes, like a signature, works the same way: one see-through line runs from the end of each stroke to the start of the next, and a last one runs back to the very first stroke, so the whole drawing becomes one loop. A single tap makes a dot. Joining with a straight line adds two sharp corners. Going back along the drawing has no corners, but the loop becomes twice as long, so the circles have more to draw. Which works better depends on the shape: for the wave, going back wins; for the long spiral, the straight line wins. Try both and watch the error card.</p>
   <p>Smooth shapes need very few circles. Sharp corners, like the square's, need many small fast circles, which is why the error falls more slowly for them. The same maths compresses music (MP3) and photos (JPEG): keep the big circles, drop the tiny ones.</p>
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="tag" style="border:1px solid var(--accent);color:var(--accent);border-radius:6px;padding:1px 7px;font-size:12px">Same method</span> does exactly what this demo does: describes an outline with spinning circles. <span style="border:1px solid var(--border);background:var(--bg-neutral);border-radius:6px;padding:1px 7px;font-size:12px">Same maths</span> uses the Fourier transform on another kind of signal.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Photos and music</h3>
+      <span class="tag">Same maths</span>
+      <p>A JPEG stores each 8 × 8 block of a photo as a sum of wave patterns and throws away the weakest ones; MP3 does the same with slices of sound. It's this demo's trick: keep the big circles, drop the tiny ones.</p>
+      <button class="try" data-try="1pct">Try it: keep only enough for 1% error</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/JPEG" target="_blank" rel="noopener">JPEG (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>MRI scanners</h3>
+      <span class="tag">Same maths</span>
+      <p>An MRI scanner doesn't take a picture directly. It records the body's signal one pattern of stripes at a time (called k-space), and a Fourier transform turns those measurements into the image doctors see.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/K-space_(magnetic_resonance_imaging)" target="_blank" rel="noopener">k-space in MRI (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Wi-Fi, 4G and 5G</h3>
+      <span class="tag">Same maths</span>
+      <p>Data is spread across hundreds of closely spaced frequencies sent at the same moment (OFDM). Phones and routers use the fast Fourier transform, thousands of times a second, to build these signals and pull them apart again.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Orthogonal_frequency-division_multiplexing" target="_blank" rel="noopener">OFDM (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Seeing molecules</h3>
+      <span class="tag">Same maths</span>
+      <p>X-rays scattered by a crystal make a pattern of spots. Each spot is one Fourier term of the molecule, and adding them up rebuilds its shape. This is how the structures of penicillin, insulin and thousands of proteins were found.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/X-ray_crystallography" target="_blank" rel="noopener">X-ray crystallography (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Recognising shapes</h3>
+      <span class="tag method">Same method</span>
+      <p>Computers describe an outline, such as a leaf, a handwritten letter or a cell, with exactly these circles. The biggest few make a compact "fingerprint" that can be compared whatever the size or rotation. Biologists use it to compare leaves, shells and teeth.</p>
+      <button class="try" data-try="draw">Try it: draw a letter</button>
+      <span class="src">Source: <a href="https://doi.org/10.1016/0146-664X(82)90034-X" target="_blank" rel="noopener">Kuhl &amp; Giardina (1982), the original method</a></span>
+    </div>
+    <div class="use">
+      <h3>Ptolemy's planets</h3>
+      <span class="tag method">Same method</span>
+      <p>Around 150 AD, Ptolemy predicted where the planets would be using circles riding on circles. With enough of them you can match almost any repeating motion, which is why his model worked for 1,400 years even though it put the Earth at the centre.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Deferent_and_epicycle" target="_blank" rel="noopener">Deferent and epicycle (Wikipedia)</a></span>
+    </div>
+  </div>
+
   <h2>What the simulation does</h2>
   <p>The outline (including any see-through joins) is resampled into 512 evenly spaced points, treated as complex numbers z, and put through a discrete Fourier transform, c<sub>k</sub> = (1/512) Σ z<sub>j</sub> e<sup>−2πikj/512</sup>. The circles are sorted by radius |c<sub>k</sub>|, and the first N of them are chained tip to tail. With all 512 circles the drawing is reproduced exactly at those points.</p>
 
@@ -294,6 +337,11 @@ $('open').onclick=()=>$('file').click();
 $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;f.text().then(txt=>{try{openData(JSON.parse(txt),'from '+f.name)}catch(e){$('saveInfo').textContent='That file isn\'t a saved Fourier drawing.'}});$('file').value=''};
 function fromHash(){const m=location.hash.match(/^#d=([A-Za-z0-9_-]+)$/);if(!m)return false;try{openData(unpack(m[1]),'from a shared link');return true}catch(e){$('saveInfo').textContent='That link doesn\'t contain a valid drawing.';return false}}
 window.addEventListener('hashchange',fromHash);
+// "Try it" buttons on the Where it's used cards
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{
+ if(b.dataset.try==='1pct'){if(!coef.length)setShape('heart');const n=needs.length?needs[0][1]:12;$('k').value=n;$('k').oninput()}
+ else if(b.dataset.try==='draw'){setShape('draw')}
+ $('stage').scrollIntoView({behavior:'smooth',block:'center'})});
 if(!fromHash())setShape('heart');requestAnimationFrame(loop);
 </script>
 </body>
