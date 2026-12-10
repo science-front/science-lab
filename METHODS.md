@@ -824,3 +824,38 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - Step counts, not running times: no caches, branch prediction or constant factors.
 - Quicksort's two-way split is slow with many repeated values; library versions use three-way or other splits.
 - Depth-first and greedy results depend on neighbour order and tie-breaking.
+
+## 19. Seasons and eclipses (`seasons-eclipses`)
+
+### Model
+- **Sunlight (`sunDay()`):** sin δ = sin ε sin λ; half-day H = acos(−tan φ tan δ), clamped; daily mean
+  Q = (S/π)(a/r)²(H sin φ sin δ + cos φ cos δ sin H), S = 1361 W/m². λ against date from Kepler's equation
+  (`lamAt()`), with the March equinox fixed at day 78.6 of a 365-day calendar.
+- **Eclipses (`moons()`):** mean new and full moons (Meeus, *Astronomical Algorithms*, ch. 49 mean terms);
+  F = 160.7108° + 390.67050284°·k; β = i sin F. Solar if |β| < 1.55°, umbral lunar < 1.00°, penumbral < 1.58°.
+- **Precession:** pole on a circle of radius 23.4393° about the ecliptic pole, 50.29″/yr. Star positions J2000.
+  Sun's longitude at perihelion 282.94° + 1.7192°/century. Constellation limits are approximate IAU boundary
+  crossings of the ecliptic. Makar Sankranti: Lahiri ayanamsa 23.857° at 2000, 1.3969°/century.
+- **Section 4:** midsummer (λ = 90°) Q at 65° N; global annual mean S/4/√(1−e²). The "11,000" and "22,000 years
+  ago" presets are rounded orbital values from background knowledge.
+
+### Checks run
+- Eclipses 2026–2028 vs published predictions (from background knowledge): 6 of 6 solar within 1 day; all lunar
+  found; 2027-02-20 classed umbral (really penumbral), 2028-01-12 penumbral (really partial).
+- Means 2000–2999 per year: solar 2.411, umbral lunar 1.541, penumbral 0.917 (NASA five-millennium canon, from
+  memory: about 2.38, 1.54, 0.87).
+- Season lengths 92.757, 93.648, 89.843, 88.994 d. Global annual mean, numerical vs formula: 340.297 vs 340.297
+  (e = 0.0167), 340.680 vs 340.676 (e = 0.05).
+- Daily Q: 477.9 (65° N, June), 436.7 (equator, March), 524.2 (north pole, June) W/m².
+- Closest pole approach: Thuban 2830 BC 0.20°, Polaris 2100 0.46°, Vega 13,790 4.8°.
+
+### Facts on the page
+- Hipparchus, Hays–Imbrie–Shackleton 1976, saros, 1919 eclipse, Mars: from background knowledge, not re-read
+  against the sources. The six Wikipedia links returned HTTP 200 on 2026-12-10.
+
+### Limitations
+- Mean Moon (no anomaly terms), so borderline eclipses can be misclassified and dates are off by up to a day.
+  Eclipse visibility by place is not computed.
+- Day length ignores refraction and the Sun's size (real days are a few minutes longer).
+- Section 3 holds tilt, eccentricity, ecliptic and precession rate fixed and ignores proper motion, so far dates are
+  approximate. Section 4 takes the orbit values as inputs; it does not compute their history.

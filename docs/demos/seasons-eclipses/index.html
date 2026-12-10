@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seasons and eclipses: the tilted Earth</title>
+  <meta name="description" content="Tilt the Earth and see the seasons change, tilt the Moon's orbit and see eclipses come and go, then wind time forward through the 26,000-year wobble: new pole stars and wandering solstices.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:110px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 100px;font-size:12px}.row span{min-width:0;flex:0 0 90px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:620px){.two{grid-template-columns:minmax(0,1fr)}.wide{overflow-x:auto}.wide svg{min-width:560px}}
+svg text.ts{font-size:12px;fill:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);margin:8px 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{font-size:12px;padding:4px 10px}
+h3.sub{font-size:15px;margin:18px 0 4px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Astronomy</div>
+  <h1>Seasons and eclipses: the tilted Earth</h1>
+  <p class="lede">Two small tilts explain a lot of the sky. The Earth's axis leans by 23.4°, and that gives us seasons. The Moon's orbit leans by 5°, and that's why we don't get an eclipse every month. And neither stays put: the Earth wobbles like a spinning top, so slowly that one turn takes about 26,000 years. Change the tilts, then wind the clock forward and back.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A leaning axis</b><span>The axis keeps pointing the same way as we circle the Sun, so each half of the Earth leans towards it for part of the year.</span></div>
+    <div class="step"><b>2. A leaning Moon</b><span>The Moon usually passes a little above or below the Sun, or the Earth's shadow. Eclipses need it to be nearly in line.</span></div>
+    <div class="step"><b>3. A slow wobble</b><span>The axis traces a circle on the sky. This is precession: the pole star changes, and so do the stars behind each season.</span></div>
+    <div class="step"><b>4. Longer rhythms</b><span>The tilt and the shape of the orbit change too, over tens of thousands of years, and help time the ice ages.</span></div>
+  </div>
+
+  <h2>1. Tilt the Earth: the seasons</h2>
+  <div class="panel">
+    <div class="narr" id="n1"></div>
+    <div class="row"><label for="tilt">Tilt of the axis</label><input type="range" id="tilt" min="0" max="90" step="0.1" value="23.4"><span id="tiltv"></span></div>
+    <div class="row"><label for="lat">Your latitude</label><input type="range" id="lat" min="-90" max="90" step="1" value="13"><span id="latv"></span></div>
+    <div class="row"><label for="day">Date</label><input type="range" id="day" min="0" max="364" step="1" value="171"><span id="dayv"></span></div>
+    <div class="chips" id="p1"></div>
+    <div class="two">
+      <svg id="globe" width="100%" viewBox="0 0 320 280" role="img" aria-label="The Earth seen side-on with sunlight from the left, showing day and night and your circle of latitude"></svg>
+      <svg id="year" width="100%" viewBox="0 0 340 280" role="img" aria-label="Hours of daylight and sunlight energy through the year at your latitude"></svg>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k">Daylight</div><div class="v" id="cDay">–</div></div>
+      <div class="card"><div class="k">Sun's height at noon</div><div class="v" id="cAlt">–</div></div>
+      <div class="card"><div class="k">Sunlight per m² over 24 hours</div><div class="v" id="cQ">–</div><div class="k">average, above the air</div></div>
+      <div class="card"><div class="k">Distance to the Sun</div><div class="v" id="cR">–</div></div>
+    </div>
+    <p class="note">Distance is not what makes the seasons: the Earth is closest to the Sun in early January, in the middle of the northern winter. Set the tilt to 0° and the seasons all but vanish, even though the distance still changes.</p>
+  </div>
+
+  <h2>2. Tilt the Moon's orbit: eclipses</h2>
+  <div class="panel">
+    <div class="narr" id="n2"></div>
+    <div class="row"><label for="inc">Tilt of the Moon's orbit</label><input type="range" id="inc" min="0" max="10" step="0.05" value="5.15"><span id="incv"></span></div>
+    <div class="row"><label for="yr">Year</label><input type="range" id="yr" min="2000" max="2060" step="1" value="2026"><span id="yrv"></span></div>
+    <div class="wide"><svg id="moon" width="100%" viewBox="0 0 680 250" role="img" aria-label="How far the Moon passes above or below the line at each new and full moon of the year"></svg></div>
+    <div class="legend"><span><i style="background:#D85A30"></i>new moon: solar eclipse</span><span><i style="background:#378ADD"></i>full moon: lunar eclipse</span><span><i style="background:#9DC3EC"></i>faint (penumbral) lunar eclipse</span><span><i style="background:var(--b)"></i>no eclipse</span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Solar eclipses this year</div><div class="v" id="eS">–</div><div class="k">somewhere on Earth</div></div>
+      <div class="card"><div class="k">Lunar eclipses this year</div><div class="v" id="eL">–</div><div class="k" id="eL2"></div></div>
+      <div class="card"><div class="k">Average per year, 2000–2999</div><div class="v" id="eA">–</div><div class="k">solar, lunar (not faint)</div></div>
+    </div>
+    <h3 class="sub">Eclipse seasons slide through the calendar</h3>
+    <p class="note">Each row is a year. Eclipses come in two short "seasons", about half a year apart, when the Sun is near a point where the Moon's orbit crosses ours. Those crossing points turn backwards once every 18.6 years, so the seasons arrive about 19 days earlier each year.</p>
+    <div class="wide"><svg id="drift" width="100%" viewBox="0 0 680 300" role="img" aria-label="Eclipse dates for 20 years, forming slanted stripes"></svg></div>
+  </div>
+
+  <h2>3. The 26,000-year wobble: precession</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">The Earth bulges at the equator, and the Sun and Moon pull on that bulge, trying to straighten the axis. A spinning body doesn't just straighten up: its axis swings round in a circle instead, as a leaning top does. One lap takes about 25,800 years at today's rate (you will also see "26,000"). The tilt stays about the same; only the direction of the lean changes.</p>
+    <div class="narr" id="n3"></div>
+    <div class="row"><label for="when">Year</label><input type="range" id="when" min="-13000" max="15000" step="1" value="2026"><span id="whenv"></span></div>
+    <div class="chips" id="p3"></div>
+    <div class="two">
+      <svg id="sky" width="100%" viewBox="0 0 340 340" role="img" aria-label="The circle traced by the north celestial pole among the stars"></svg>
+      <svg id="orbit" width="100%" viewBox="0 0 340 340" role="img" aria-label="The Earth's orbit seen from above, with the solstices, equinoxes and the closest point to the Sun"></svg>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k">Nearest bright pole star</div><div class="v" id="wStar">–</div><div class="k" id="wStar2"></div></div>
+      <div class="card"><div class="k">Sun is in front of … at the June solstice</div><div class="v" id="wJun">–</div></div>
+      <div class="card"><div class="k">… at the March equinox</div><div class="v" id="wMar">–</div></div>
+      <div class="card"><div class="k">Earth is closest to the Sun</div><div class="v" id="wPeri">–</div></div>
+      <div class="card"><div class="k">Northern spring / summer / autumn / winter</div><div class="v" id="wLen">–</div><div class="k">days</div></div>
+    </div>
+
+    <h3 class="sub">What "the solstice moves" means</h3>
+    <p class="note">The June solstice is the moment the north pole leans most towards the Sun. It moves in two ways, and stays put in a third:</p>
+    <ul class="note">
+      <li><strong>Against the stars</strong> it slides backwards, about 1° every 72 years. Around 2,000 years ago the June solstice Sun stood in Gemini; today it is just inside Taurus.</li>
+      <li><strong>Around the orbit</strong> it moves relative to the closest point to the Sun, completing a lap in about 21,000 years (shorter than 26,000 because the orbit itself slowly turns the other way). In about 11,700 the Earth will be closest to the Sun in June.</li>
+      <li><strong>In our calendar</strong> it stays near 21 June, on purpose. The Gregorian calendar follows the year from solstice to solstice (365.2422 days), not the year measured against the stars (365.2564 days). The difference is about 20 minutes a year.</li>
+    </ul>
+
+    <h3 class="sub">Makar Sankranti: a calendar that follows the stars</h3>
+    <p class="note">Many Indian calendars measure the Sun against the stars (the <em>sidereal</em> zodiac). Makar Sankranti marks the Sun entering Makara (Capricorn). Around the year 285, by the common Lahiri convention, that happened at the December solstice. The two have since drifted apart by about <span id="ayan"></span>, so the festival now falls around 14 January although the days started lengthening on about 21 December.</p>
+    <div class="card" style="margin-top:8px"><div class="k">In the year chosen above, Makar Sankranti falls about</div><div class="v" id="makar">–</div></div>
+  </div>
+
+  <h2>4. Longer rhythms and the ice ages</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Precession is one of three slow changes named after Milutin Milanković, who worked out how they move sunlight around the globe. The <strong>tilt</strong> swings between about 22.1° and 24.5° every 41,000 years. The <strong>shape of the orbit</strong> goes from nearly circular to slightly oval and back, mainly over about 100,000 and 405,000 years. And <strong>precession</strong> decides which season falls closest to the Sun. Ice sheets care most about summer sunlight in the far north: a cool summer fails to melt last winter's snow.</p>
+    <div class="row"><label for="mTilt">Tilt</label><input type="range" id="mTilt" min="22.1" max="24.5" step="0.05" value="23.45"><span id="mTiltv"></span></div>
+    <div class="row"><label for="mEcc">How oval the orbit is</label><input type="range" id="mEcc" min="0" max="0.058" step="0.0005" value="0.0165"><span id="mEccv"></span></div>
+    <div class="row"><label for="mPeri">Closest to the Sun in</label><input type="range" id="mPeri" min="0" max="359" step="1" value="283"><span id="mPeriv"></span></div>
+    <div class="chips" id="p4"></div>
+    <div class="wide"><svg id="mil" width="100%" viewBox="0 0 680 230" role="img" aria-label="Daily sunlight through the year at 65 degrees north, compared with today"></svg></div>
+    <div class="cards">
+      <div class="card"><div class="k">Midsummer sunlight at 65° north</div><div class="v" id="mQ">–</div><div class="k" id="mQ2"></div></div>
+      <div class="card"><div class="k">Whole Earth, whole year</div><div class="v" id="mG">–</div><div class="k">hardly changes</div></div>
+    </div>
+    <p class="note">The surprise: the total for the whole Earth barely moves. What changes is <em>where</em> and <em>when</em> the sunlight arrives. Sunlight is only the pacemaker; ice, oceans and carbon dioxide amplify the push. There is also a small 18.6-year nodding of the axis, called nutation, driven by the same turning Moon orbit as in section 2.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>No tilt.</strong> In section 1, set the tilt to 0°. Daylight is 12 hours everywhere, all year.</li>
+    <li><strong>Midnight Sun.</strong> Set latitude 70° and slide the date to late June. The Sun never sets. Now try −70°.</li>
+    <li><strong>An eclipse every month.</strong> In section 2, set the Moon's tilt to 0°. Then raise it slowly and watch the eclipses drop away.</li>
+    <li><strong>Pyramid builders' pole star.</strong> In section 3, press "2800 BC". Polaris is nowhere near the pole; Thuban is.</li>
+    <li><strong>Vega at the top.</strong> Wind forward to about the year 13,700, and note which month the Earth is closest to the Sun.</li>
+    <li><strong>A hot northern summer.</strong> In section 4, press "11,000 years ago" and compare the midsummer sunlight with today's.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p><strong>Why tilt matters so much.</strong> A summer Sun is higher, so each square metre catches more light, and it is up for longer. Both follow from one angle, the Sun's <em>declination</em> δ: how far north or south of the equator it stands. sin δ = sin(tilt) · sin λ, where λ is the Sun's position along its yearly path, measured from the March equinox.</p>
+  <p><strong>Why eclipses are rare.</strong> The Moon looks only half a degree wide, but its orbit carries it up to 5° from the Sun's path. A solar eclipse needs new moon within about 1.5° of the line; a lunar eclipse needs full moon within about 1° of it (1.6° for the faint kind).</p>
+  <p><strong>Why three kinds of year.</strong> Equinox to equinox is 365.2422 days. Back to the same star takes 20 minutes longer, because the equinox has moved to meet the Sun. Closest approach to closest approach takes 25 minutes longer than the first, because the orbit is slowly turning.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> is the tilts and cycles themselves. <span class="chip">Same maths</span> uses the same calculation for something else.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Reading ice ages from the sea floor</h3>
+      <span class="tag method">Same effect</span>
+      <p>In 1976, Hays, Imbrie and Shackleton found the orbit's rhythms, near 23,000, 41,000 and 100,000 years, recorded in cores of ocean sediment.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Milankovitch_cycles" target="_blank" rel="noopener">Milankovitch cycles (Wikipedia)</a></span>
+      <button class="try" data-try="mil">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Finding precession</h3>
+      <span class="tag method">Same effect</span>
+      <p>Around 130 BC, Hipparchus compared star positions with older records and found that the equinoxes had shifted.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Axial_precession" target="_blank" rel="noopener">Axial precession (Wikipedia)</a></span>
+      <button class="try" data-try="hip">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Predicting eclipses</h3>
+      <span class="tag method">Same effect</span>
+      <p>Eclipses repeat after about 18 years and 11 days, a period called the saros, used for prediction since ancient times.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Saros_(astronomy)" target="_blank" rel="noopener">Saros (Wikipedia)</a></span>
+      <button class="try" data-try="saros">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Testing Einstein</h3>
+      <span class="tag method">Same effect</span>
+      <p>The 1919 total solar eclipse let astronomers photograph stars next to the Sun and see their light bent by its gravity.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Eddington_experiment" target="_blank" rel="noopener">Eddington experiment (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Solar panels and buildings</h3>
+      <span class="tag">Same maths</span>
+      <p>The Sun's declination and height decide how to tilt a panel and how far a roof overhang should reach to shade a window in summer.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Solar_irradiance" target="_blank" rel="noopener">Solar irradiance (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Mars's ice</h3>
+      <span class="tag">Same maths</span>
+      <p>Mars's tilt has varied far more than the Earth's, and layers in its polar ice are studied as a record of those swings.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Climate_of_Mars" target="_blank" rel="noopener">Climate of Mars (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Sunlight (sections 1 and 4).</strong> Declination from sin δ = sin ε · sin λ. Half the day length, H, from cos H = −tan φ · tan δ. Average sunlight over 24 hours = (1361/π) · (a/r)² · (H sin φ sin δ + cos φ cos δ sin H). The date and distance come from Kepler's equation.</li>
+      <li><strong>Eclipses (section 2).</strong> For every new and full moon, the Moon's distance from the line is taken as tilt × sin F, with F its average angle from the crossing point. Limits: 1.55° solar, 1.00° lunar, 1.58° faint lunar.</li>
+      <li><strong>Precession (section 3).</strong> The pole circles at 23.44° radius, 50.29″ a year. The closest point to the Sun advances 1.72° a century against the equinox. The tilt and the shape of the orbit are held at today's values.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>Eclipses, 2026–2028, against published predictions: every solar eclipse found within 1 day (6 of 6), and all lunar ones found, but two borderline ones are put in the wrong class (20 February 2027 is faint, not partial; 12 January 2028 is partial, not faint). Averages over 2000–2999: 2.41 solar, 1.54 lunar and 0.92 faint lunar per year.</li>
+      <li>Seasons from Kepler's equation: 92.76, 93.65, 89.84 and 88.99 days (northern spring to winter), the known lengths. Averaging the sunlight formula over the whole globe and year gives 340.30 W/m², matching 1361/4/√(1−e²).</li>
+      <li>Pole stars: Thuban closest around 2830 BC (0.2°), Polaris around 2100 (0.46°), Vega around 13,800 (4.8°). Closest approach to the Sun met the December solstice around 1250 and will meet the June solstice around 11,700.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#19-seasons-and-eclipses-seasons-eclipses">METHODS.md § 19</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>. See also <a href="../gravitational-lensing/">gravitational lensing</a>.</footer>
+</div>
+<script>
+// Models, numbers and checks: METHODS.md § 19
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function txt(t,a,p){const e=el('text',a,p);e.textContent=t;return e}
+const line=(g,x1,y1,x2,y2,stroke,w,dash)=>el('line',{x1,y1,x2,y2,stroke,'stroke-width':w||1,'stroke-dasharray':dash||'none'},g);
+const poly=(g,pts,stroke,w,dash)=>el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke,'stroke-width':w||2,'stroke-dasharray':dash||'none'},g);
+const D=Math.PI/180,mod=(a,m)=>((a%m)+m)%m,fmt=n=>Math.round(n).toLocaleString('en'),ORANGE='#D85A30',BLUE='#378ADD',SUN='#EF9F27';
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
+function dateName(d){d=mod(Math.floor(d),365);let m=0;while(d>=ML[m]){d-=ML[m];m++}return (d+1)+' '+MONTHS[m]}
+const chips=(id,list)=>list.forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;$(id).appendChild(b)});
+
+// ---------- orbit and sunlight ----------
+const S0=1361,TROP=365.2422,MAR=78.6; // MAR: day of year (0 = 1 January) of the March equinox
+const NOW={eps:23.44,e:0.0167,peri:282.9}; // peri: the Sun's longitude when the Earth is closest to it
+// days from closest approach to the moment the Sun is at longitude lam (Kepler)
+function tFromPeri(lam,e,peri){const v=mod(lam-peri,360)*D,E=2*Math.atan2(Math.sqrt(1-e)*Math.sin(v/2),Math.sqrt(1+e)*Math.cos(v/2));
+ return mod((E-e*Math.sin(E))/(2*Math.PI),1)*TROP}
+// days after the March equinox when the Sun reaches longitude lam
+const daysFromMar=(lam,e,peri)=>mod(tFromPeri(lam,e,peri)-tFromPeri(0,e,peri),TROP);
+// inverse: Sun's longitude a number of days after the March equinox
+function lamAt(days,e,peri){const t=mod(tFromPeri(0,e,peri)+days,TROP),M=2*Math.PI*t/TROP;let E=M;for(let k=0;k<8;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+ return mod(peri+2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2))/D,360)}
+const dist=(lam,e,peri)=>(1-e*e)/(1+e*Math.cos((lam-peri)*D)); // in units of the average distance
+function sunDay(lat,lam,eps,e,peri){const dec=Math.asin(Math.sin(eps*D)*Math.sin(lam*D)),f=lat*D,c=-Math.tan(f)*Math.tan(dec),H=Math.acos(Math.max(-1,Math.min(1,c))),r=dist(lam,e,peri);
+ return {dec:dec/D,hours:24*H/Math.PI,noon:90-Math.abs(lat-dec/D),r,Q:Math.max(0,S0/Math.PI/(r*r)*(H*Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.sin(H)))}}
+
+// ---------- 1. seasons ----------
+const latName=l=>l===0?'equator':Math.abs(l)+'° '+(l>0?'north':'south');
+function seasons(){const eps=+$('tilt').value,lat=+$('lat').value,day=+$('day').value,lam=lamAt(day-MAR,NOW.e,NOW.peri),s=sunDay(lat,lam,eps,NOW.e,NOW.peri);
+ $('tiltv').textContent=eps.toFixed(1)+'°';$('latv').textContent=latName(lat);$('dayv').textContent=dateName(day);
+ const h=Math.floor(s.hours),m=Math.round((s.hours-h)*60);$('cDay').textContent=s.hours>=24?'Sun never sets':s.hours<=0?'Sun never rises':(m===60?(h+1)+' h 0 min':h+' h '+m+' min');
+ $('cAlt').textContent=s.noon>0?s.noon.toFixed(0)+'° above the horizon':'below the horizon';$('cQ').textContent=fmt(s.Q)+' W';$('cR').textContent=(s.r*149.6).toFixed(1)+' million km';
+ const yr=[];for(let d=0;d<365;d+=3)yr.push(sunDay(lat,lamAt(d-MAR,NOW.e,NOW.peri),eps,NOW.e,NOW.peri));
+ const hs=yr.map(x=>x.hours),swing=Math.max(...hs)-Math.min(...hs),lean=s.dec>1?'north':s.dec<-1?'south':null;
+ $('n1').innerHTML='<strong>'+dateName(day)+', '+latName(lat)+'.</strong> '+(eps<0.5?'With no tilt, neither half of the Earth ever leans towards the Sun: every day is like every other.':(lean?'The '+lean+'ern half leans towards the Sun, which stands '+Math.abs(s.dec).toFixed(1)+'° '+lean+' of the equator.':'Neither pole leans towards the Sun: day and night are about equal everywhere.')+' Over the year, daylight here varies by '+swing.toFixed(1)+' hours.');
+ // globe: sunlight from the left; the axis is drawn leaning by the Sun's declination (the part of the tilt facing the Sun)
+ const g=$('globe');g.innerHTML='';const cx=180,cy=140,R=95,d=s.dec*D,f=lat*D;
+ [-60,-20,20,60].forEach(o=>{line(g,8,cy+o,62,cy+o,SUN,2);el('path',{d:'M62 '+(cy+o-4)+'l8 4-8 4z',fill:SUN},g)});txt('sunlight',{x:8,y:cy-72,class:'ts'},g);
+ el('circle',{cx,cy,r:R,fill:'#85B7EB'},g);el('path',{d:'M'+cx+' '+(cy-R)+'A'+R+' '+R+' 0 0 1 '+cx+' '+(cy+R)+'Z',fill:'#042C53','fill-opacity':.72},g);
+ const ax=[-Math.sin(d),-Math.cos(d)],eq=[Math.cos(d),-Math.sin(d)];
+ const chord=(la,col,w,dash)=>{const c=Math.cos(la),z=Math.sin(la)*R;line(g,cx+ax[0]*z-eq[0]*c*R,cy+ax[1]*z-eq[1]*c*R,cx+ax[0]*z+eq[0]*c*R,cy+ax[1]*z+eq[1]*c*R,col,w,dash)};
+ line(g,cx-ax[0]*(R+22),cy-ax[1]*(R+22),cx+ax[0]*(R+22),cy+ax[1]*(R+22),'var(--text-primary)',1.5);txt('N',{x:cx+ax[0]*(R+32),y:cy+ax[1]*(R+32)+4,class:'ts','text-anchor':'middle'},g);
+ chord(0,'#ffffff',1,'4 3');chord(f,ORANGE,3);txt('orange line: your latitude',{x:cx,y:274,class:'ts','text-anchor':'middle'},g);
+ // year charts
+ const y=$('year');y.innerHTML='';const L=40,Rr=332,X=k=>L+k/365*(Rr-L);
+ const chart=(T,B,max,vals,col,label,fmtv)=>{[0,.5,1].forEach(q=>{const yy=B-q*(B-T);line(y,L,yy,Rr,yy,'var(--b)',.5);txt(fmtv(q*max),{x:L-4,y:yy+4,class:'ts','text-anchor':'end'},y)});
+  poly(y,vals.map((v,i)=>[X(i*3),B-v/max*(B-T)]),col,2);txt(label,{x:L,y:T-6,class:'ts'},y);line(y,X(day),T,X(day),B,'var(--text-primary)',1,'3 3')};
+ chart(18,114,24,hs,'var(--accent)','daylight (hours)',v=>v);
+ chart(150,250,600,yr.map(x=>Math.min(600,x.Q)),ORANGE,'sunlight (W/m², 24 h average)',v=>v);
+ ['Jan','Apr','Jul','Oct'].forEach((n,i)=>txt(n,{x:X([0,90,181,273][i]),y:266,class:'ts'},y))}
+['tilt','lat','day'].forEach(i=>$(i).oninput=seasons);
+const set=(o,f)=>{for(const k in o)$(k).value=o[k];f()};
+chips('p1',[['June solstice',()=>set({day:171},seasons)],['December solstice',()=>set({day:354},seasons)],['No tilt',()=>set({tilt:0},seasons)],['Real tilt',()=>set({tilt:23.4},seasons)],['Like Uranus, nearly on its side',()=>set({tilt:90},seasons)]]);
+
+// ---------- 2. eclipses (mean new and full moons) ----------
+const LIM={sun:1.55,umbra:1.00,pen:1.58};
+const yearStart=y=>Date.UTC(y,0,1)/864e5+2440587.5; // Julian day of 1 January
+function moons(year,inc){const a=yearStart(year),b=yearStart(year+1),out=[];
+ for(let i=Math.floor((a-2451550.1)/29.530589*2)-1;;i++){const k=i/2,jd=2451550.09766+29.530588861*k+0.00015437*(k/1236.85)**2;
+  if(jd<a)continue;if(jd>=b)break;const F=160.7108+390.67050284*k,beta=inc*Math.sin(F*D),full=mod(i,2)===1,x=Math.abs(beta);
+  out.push({d:jd-a,jd,beta,full,type:full?(x<LIM.umbra?'umbra':x<LIM.pen?'pen':null):(x<LIM.sun?'sun':null)})}
+ return out}
+const COL={sun:ORANGE,umbra:BLUE,pen:'#9DC3EC'};
+const avgCache={};
+function average(inc){if(!avgCache[inc]){let s=0,l=0;for(let y=2000;y<3000;y++)for(const m of moons(y,inc)){if(m.type==='sun')s++;if(m.type==='umbra')l++}avgCache[inc]=[s/1000,l/1000]}return avgCache[inc]}
+function eclipses(){const inc=+$('inc').value,year=+$('yr').value,ms=moons(year,inc);$('incv').textContent=inc.toFixed(2)+'°';$('yrv').textContent=year;
+ const c={sun:0,umbra:0,pen:0};ms.forEach(m=>{if(m.type)c[m.type]++});
+ $('eS').textContent=c.sun;$('eL').textContent=c.umbra+c.pen;$('eL2').textContent=c.pen?'including '+c.pen+' faint':'';
+ const av=average(inc);$('eA').textContent=av[0].toFixed(2)+', '+av[1].toFixed(2);
+ const list=ms.filter(m=>m.type&&m.type!=='pen').map(m=>(m.full?'lunar':'solar')+' '+dateName(m.d-(m.d>59&&new Date(Date.UTC(year,1,29)).getUTCDate()===29?1:0)));
+ $('n2').innerHTML='<strong>'+year+', Moon\'s orbit tilted '+inc.toFixed(2)+'°.</strong> '+(inc<0.9?'The Moon is almost always in line, so nearly every new and full moon brings an eclipse.':list.length>8?'Plenty of eclipses.':list.length?'About '+list.join(', ')+'. The other months, the Moon passes above or below.':'No eclipses except possibly faint ones: the Moon misses every time.');
+ const g=$('moon');g.innerHTML='';const L=46,R=670,T=14,B=214,mid=(T+B)/2,lim=Math.max(5.5,inc+.4),X=d=>L+d/366*(R-L),Y=b=>mid-b/lim*(mid-T);
+ el('rect',{x:L,y:Y(LIM.sun),width:R-L,height:Y(-LIM.sun)-Y(LIM.sun),fill:SUN,'fill-opacity':.14},g);txt('eclipse zone',{x:R-4,y:Y(LIM.sun)+13,class:'ts','text-anchor':'end'},g);
+ line(g,L,mid,R,mid,'var(--t)',1);[-5,0,5].forEach(v=>txt(v+'°',{x:L-4,y:Y(v)+4,class:'ts','text-anchor':'end'},g));
+ const pts=[];for(let d=0;d<=366;d+=2){const k=(yearStart(year)+d-2451550.09766)/29.530588861;pts.push([X(d),Y(inc*Math.sin((160.7108+390.67050284*k)*D))])}poly(g,pts,'var(--b)',1);
+ ms.forEach(m=>el('circle',{cx:X(m.d),cy:Y(m.beta),r:m.type?6:4,fill:COL[m.type]||'var(--b)',stroke:m.full?BLUE:ORANGE,'stroke-width':1.5},g));
+ MONTHS.forEach((n,i)=>txt(n.slice(0,3),{x:X(ML.slice(0,i).reduce((a,b)=>a+b,0)+15),y:232,class:'ts','text-anchor':'middle'},g));txt('Moon above or below the line',{x:L,y:T-3,class:'ts'},g);
+ const h=$('drift');h.innerHTML='';const y0=Math.min(year,2041);
+ for(let r=0;r<20;r++){const y=y0+r,yy=18+r*13.4;txt(y,{x:L-6,y:yy+4,class:'ts','text-anchor':'end'},h);line(h,L,yy,R,yy,'var(--b)',.4);
+  moons(y,inc).forEach(m=>{if(m.type)el('circle',{cx:X(m.d),cy:yy,r:m.type==='pen'?3:4.5,fill:COL[m.type]},h)})}
+ MONTHS.forEach((n,i)=>txt(n.slice(0,3),{x:X(ML.slice(0,i).reduce((a,b)=>a+b,0)+15),y:294,class:'ts','text-anchor':'middle'},h))}
+['inc','yr'].forEach(i=>$(i).oninput=eclipses);
+
+// ---------- 3. precession ----------
+const OB=23.4393,RATE=50.29/3600; // degrees of precession per year
+// J2000 right ascension (hours) and declination (degrees)
+const STARS=[['Polaris',2.5303,89.264],['Vega',18.6156,38.784],['Thuban',14.0731,64.376],['Kochab',14.8451,74.156],['Errai',23.6558,77.632],['Alderamin',21.3097,62.586],['Deneb',20.6905,45.280]];
+function toEcl(ra,dec){const a=ra*15*D,d=dec*D,e=OB*D,b=Math.asin(Math.sin(d)*Math.cos(e)-Math.cos(d)*Math.sin(e)*Math.sin(a)),l=Math.atan2(Math.sin(a)*Math.cos(e)+Math.tan(d)*Math.sin(e),Math.cos(a));return [mod(l/D,360),b/D]}
+const ECL=STARS.map(s=>[s[0],...toEcl(s[1],s[2])]);
+const poleLon=y=>90-RATE*(y-2000);
+function sep(l1,b1,l2,b2){return Math.acos(Math.min(1,Math.sin(b1*D)*Math.sin(b2*D)+Math.cos(b1*D)*Math.cos(b2*D)*Math.cos((l1-l2)*D)))/D}
+const poleDist=(i,y)=>sep(ECL[i][1],ECL[i][2],poleLon(y),90-OB);
+// constellation boundaries along the Sun's path (J2000 longitude where each begins)
+const CON=[[29.0,'Aries'],[53.5,'Taurus'],[90.4,'Gemini'],[118.3,'Cancer'],[138.2,'Leo'],[174.2,'Virgo'],[218.0,'Libra'],[241.0,'Scorpius'],[247.7,'Ophiuchus'],[266.3,'Sagittarius'],[299.7,'Capricornus'],[327.5,'Aquarius'],[351.6,'Pisces']];
+const constAt=l=>{l=mod(l,360);let n='Pisces';for(const [s,c] of CON)if(l>=s)n=c;return n};
+const periAt=y=>mod(282.94+0.017192*(y-2000),360);
+const yearName=y=>{const a=Math.abs(y),s=a>9999?fmt(a):String(a);return y<0?s+' BC':s};
+// days after 1 January: the calendar is kept in step with the March equinox
+const calDay=(lam,y)=>MAR+daysFromMar(lam,NOW.e,periAt(y));
+const SIDEREAL0=23.857; // Lahiri ayanamsa at 2000, degrees
+const makarLon=y=>mod(270+SIDEREAL0+0.013969*(y-2000),360);
+function precession(){const y=+$('when').value;$('whenv').textContent=yearName(y);
+ const ds=ECL.map((s,i)=>[poleDist(i,y),s[0]]).sort((a,b)=>a[0]-b[0]),[best,name]=ds[0];
+ $('wStar').textContent=best<8?name:'none close';$('wStar2').textContent=name+' is '+best.toFixed(1)+'° from the pole';
+ const eq=-0.013969*(y-2000),peri=periAt(y);
+ $('wJun').textContent=constAt(eq+90);$('wMar').textContent=constAt(eq);
+ const pd=calDay(peri,y);$('wPeri').textContent='about '+dateName(pd);
+ const len=[0,90,180,270].map(l=>mod(daysFromMar(mod(l+90,360),NOW.e,peri)-daysFromMar(l,NOW.e,peri),TROP));$('wLen').textContent=len.map(v=>v.toFixed(1)).join(' / ');
+ $('makar').textContent=dateName(calDay(makarLon(y),y));$('ayan').textContent=Math.round(SIDEREAL0+0.013969*26)+'°';
+ $('n3').innerHTML='<strong>'+yearName(y)+'.</strong> '+(best<2?name+' marks north almost exactly.':best<8?name+' is the nearest thing to a pole star, '+best.toFixed(0)+'° off.':'No bright star marks north. Sailors would have to estimate it from the star patterns.')+' The Earth is closest to the Sun around '+dateName(pd)+'.';
+ // sky: looking at the north ecliptic pole; radius = angle from it
+ const g=$('sky');g.innerHTML='';const c=170,k=2.9,P=(l,b)=>{const r=(90-b)*k,a=(l+180)*D;return [c+r*Math.cos(a),c-r*Math.sin(a)]};
+ el('rect',{x:0,y:0,width:340,height:340,rx:8,fill:'#0b1424'},g);
+ el('circle',{cx:c,cy:c,r:OB*k,fill:'none',stroke:'#9FB4D8','stroke-width':1,'stroke-dasharray':'4 3'},g);
+ const label=(t,a)=>{const e=txt(t,a,g);e.style.fill='#dfe6f5';return e};
+ for(let t=-8000;t<=12000;t+=4000){const [px,py]=P(poleLon(t),90-OB);el('circle',{cx:px,cy:py,r:2,fill:'#9FB4D8'},g);const e=label(yearName(t),{x:c+(px-c)*.68,y:c+(py-c)*.68+4,class:'ts','text-anchor':'middle'});e.style.fontSize='10px';e.style.fill='#9FB4D8'}
+ ECL.forEach(([n,l,b])=>{const [px,py]=P(l,b);if(px<4||px>336||py<4||py>336)return;el('circle',{cx:px,cy:py,r:n==='Vega'||n==='Deneb'?4:3,fill:'#fff'},g);label(n,{x:px+(px>280||n==='Alderamin'?-6:6),y:py+(n==='Kochab'?14:-5),class:'ts','text-anchor':px>280||n==='Alderamin'?'end':'start'})});
+ const [px,py]=P(poleLon(y),90-OB);line(g,c,c,px,py,ORANGE,1.2);el('circle',{cx:px,cy:py,r:7,fill:'none',stroke:ORANGE,'stroke-width':2.5},g);label('orange ring: the north pole of the sky',{x:170,y:332,class:'ts','text-anchor':'middle'});
+ // orbit from above (shape exaggerated); the Earth's direction from the Sun is the Sun's longitude + 180
+ const o=$('orbit');o.innerHTML='';const R=112,ex=0.15,pos=l=>{const r=R*(1-ex*ex)/(1+ex*Math.cos((l-peri)*D)),a=(l+180+eq)*D;return [c+r*Math.cos(a),c-r*Math.sin(a)]};
+ const pts=[];for(let l=0;l<=360;l+=4)pts.push(pos(l));poly(o,pts,'var(--t)',1);el('circle',{cx:c,cy:c,r:11,fill:SUN},o);
+ [[0,'Mar equinox'],[90,'Jun solstice'],[180,'Sep equinox'],[270,'Dec solstice']].forEach(([l,n])=>{const [x,yy]=pos(l);el('circle',{cx:x,cy:yy,r:l===90?7:5,fill:l===90?ORANGE:'var(--accent)'},o);
+  const dx=x-c,dy=yy-c,h=Math.hypot(dx,dy);const side=Math.abs(dx)>60;txt(n,{x:side?Math.max(40,Math.min(300,x)):c+dx*(1+22/h),y:side?yy-12:c+dy*(1+22/h)+4,class:'ts','text-anchor':'middle'},o)});
+ const [qx,qy]=pos(peri);el('circle',{cx:qx,cy:qy,r:10,fill:'none',stroke:BLUE,'stroke-width':2},o);
+ txt('blue ring: closest to the Sun (oval exaggerated)',{x:170,y:334,class:'ts','text-anchor':'middle'},o)}
+$('when').oninput=precession;
+chips('p3',[['9200 BC',()=>set({when:-9200},precession)],['2800 BC: Thuban',()=>set({when:-2800},precession)],['130 BC: Hipparchus',()=>set({when:-130},precession)],['Today',()=>set({when:2026},precession)],['13,700: Vega',()=>set({when:13700},precession)]]);
+
+// ---------- 4. Milankovitch ----------
+const MPERI=l=>dateName(MAR+daysFromMar(l,+$('mEcc').value,l));
+const global=e=>S0/4/Math.sqrt(1-e*e);
+function milan(){const eps=+$('mTilt').value,e=+$('mEcc').value,peri=+$('mPeri').value;
+ $('mTiltv').textContent=eps.toFixed(2)+'°';$('mEccv').textContent=e.toFixed(4);$('mPeriv').textContent=MPERI(peri);
+ const q=sunDay(65,90,eps,e,peri).Q,q0=sunDay(65,90,NOW.eps,NOW.e,NOW.peri).Q;
+ $('mQ').textContent=fmt(q)+' W/m²';$('mQ2').textContent=Math.abs(q-q0)<0.5?'same as today':(q>q0?'+':'−')+fmt(Math.abs(q-q0))+' compared with today';
+ $('mG').textContent=global(e).toFixed(1)+' W/m²';
+ const g=$('mil');g.innerHTML='';const L=46,R=670,T=18,B=196,X=d=>L+d/365*(R-L),Y=v=>B-v/600*(B-T);
+ [0,200,400,600].forEach(v=>{line(g,L,Y(v),R,Y(v),'var(--b)',.5);txt(v,{x:L-4,y:Y(v)+4,class:'ts','text-anchor':'end'},g)});
+ const curve=(ep,ec,pe)=>{const p=[];for(let d=0;d<=365;d+=3)p.push([X(d),Y(sunDay(65,lamAt(d-MAR,ec,pe),ep,ec,pe).Q)]);return p};
+ poly(g,curve(NOW.eps,NOW.e,NOW.peri),'var(--t)',1.5,'4 3');poly(g,curve(eps,e,peri),ORANGE,2.2);
+ MONTHS.forEach((n,i)=>txt(n.slice(0,3),{x:X(ML.slice(0,i).reduce((a,b)=>a+b,0)+15),y:214,class:'ts','text-anchor':'middle'},g));
+ txt('sunlight at 65° north (W/m²): orange = your settings, dashed = today',{x:L,y:T-6,class:'ts'},g)}
+['mTilt','mEcc','mPeri'].forEach(i=>$(i).oninput=milan);
+chips('p4',[['Today',()=>set({mTilt:23.45,mEcc:0.0165,mPeri:283},milan)],['11,000 years ago',()=>set({mTilt:24.2,mEcc:0.0195,mPeri:95},milan)],['22,000 years ago (ice at its peak)',()=>set({mTilt:22.95,mEcc:0.019,mPeri:294},milan)],['A very oval orbit, June closest',()=>set({mEcc:0.05,mPeri:90},milan)]]);
+
+const go=id=>$(id).scrollIntoView({behavior:'smooth',block:'center'});
+document.querySelectorAll('.try').forEach(b=>b.onclick=()=>{const k=b.dataset.try;
+ if(k==='mil'){set({mTilt:24.2,mEcc:0.0195,mPeri:95},milan);go('mil')}
+ if(k==='hip'){set({when:-130},precession);go('sky')}
+ if(k==='saros'){set({inc:5.15,yr:2009},eclipses);go('drift')}});
+
+seasons();eclipses();precession();milan();
+</script>
+</body>
+</html>

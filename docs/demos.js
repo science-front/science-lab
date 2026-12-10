@@ -51,6 +51,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'seasons-eclipses',
+    title: 'Seasons and eclipses: the tilted Earth',
+    subject: 'Astronomy',
+    summary: 'Tilt the Earth and the Moon\'s orbit to make seasons and eclipses, then wind through the 26,000-year wobble: new pole stars, wandering solstices and the rhythm of the ice ages.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'hydrogen-atom',
     title: 'Hydrogen atom',
     subject: 'Chemistry',
