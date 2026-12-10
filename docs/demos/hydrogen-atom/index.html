@@ -95,6 +95,49 @@ select{min-width:70px}
   <h2>What's going on</h2>
   <p>The electron is described by a wavefunction ψ. Where |ψ|² is large, a measurement is likely to find the electron. Solving Schrödinger's equation for hydrogen gives a set of allowed shapes, labelled by three numbers: <strong>n</strong> (the shell, which sets the energy), <strong>l</strong> (the shape: s, p, d, f) and <strong>m</strong> (its orientation). The shapes have n − 1 nodes in total: l of them are flat planes or cones through the nucleus, and the rest are spheres.</p>
   <p>These are the same s, p, d and f orbitals that explain the periodic table and chemical bonds. In bigger atoms the shapes are similar, though the energies shift.</p>
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> relies on exactly this: atoms giving out or absorbing light at their own exact colours. <span class="chip">Same principle</span> uses energy levels or orbitals in a different material.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>What stars are made of</h3>
+      <span class="tag method">Same effect</span>
+      <p>Every element has its own set of colours. Splitting starlight into a spectrum shows hydrogen's lines (and the others), which is how we know stars are mostly hydrogen.</p>
+      <button class="try" data-try="balmer">Try it: hydrogen's visible lines</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Astronomical_spectroscopy" target="_blank" rel="noopener">Astronomical spectroscopy (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The expanding universe</h3>
+      <span class="tag method">Same effect</span>
+      <p>In distant galaxies the same hydrogen lines show up shifted to redder colours. The bigger the shift, the faster the galaxy is moving away: the evidence that the universe is expanding.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Redshift" target="_blank" rel="noopener">Redshift (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The red glow of nebulae</h3>
+      <span class="tag method">Same effect</span>
+      <p>The pink-red of nebulae in space photos is hydrogen's 656 nm line, from electrons dropping from n = 3 to n = 2. Solar telescopes use filters at exactly this colour to watch flares on the Sun.</p>
+      <button class="try" data-try="halpha">Try it: drop from 3 to 2</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/H-alpha" target="_blank" rel="noopener">Hydrogen-alpha (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>LEDs and lasers</h3>
+      <span class="tag">Same principle</span>
+      <p>An LED's colour is set by the energy gap its electrons drop across: the same idea as a jump between levels here, but in a solid material instead of a single atom.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Light-emitting_diode" target="_blank" rel="noopener">Light-emitting diode (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Chemical bonds and medicines</h3>
+      <span class="tag">Same principle</span>
+      <p>Molecules form when orbitals like these overlap. Chemists calculate molecular orbitals to predict how molecules bond and react, for example when designing new medicines and materials.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Molecular_orbital" target="_blank" rel="noopener">Molecular orbital (Wikipedia)</a></span>
+    </div>
+  </div>
+  <script>
+  document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{
+   if(b.dataset.try==='balmer'){document.querySelector('#ser [data-s="2"]').click()}
+   else{$('up').value=3;$('lo').value=2;jump()}
+   document.getElementById('lev').scrollIntoView({behavior:'smooth',block:'center'})});
+  </script>
+
   <h2>What the simulation does</h2>
   <p>It uses the exact solution: ψ = R<sub>nl</sub>(r) · Y<sub>lm</sub>(θ, φ), where R contains a Laguerre polynomial and Y is a real spherical harmonic. Each measurement picks a distance from the exact radial probability and a direction from |Y|², so the dots follow quantum mechanics' predictions. Wavelengths come from the Rydberg formula for hydrogen.</p>
 

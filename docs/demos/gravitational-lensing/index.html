@@ -141,6 +141,50 @@ svg text.th{font-size:13px;font-weight:600;fill:var(--text-primary)}
   <p>In Einstein's general relativity, mass curves spacetime, and light follows the straightest possible path through that curved spacetime. Near a heavy object the path bends toward it. Your eye and your telescope assume light travels in straight lines, so a bent ray makes the source appear somewhere it isn't.</p>
   <p>Three things matter: you (the observer), the lens (the mass doing the bending), and the source behind it. Lensing only happens when all three are nearly in a line. The <strong>Einstein radius</strong> θ<sub>E</sub> sets the scale. Light from a source exactly behind the lens reaches you from every direction at that angle, forming a ring. If the source is a little off-centre you see two images: a bright one outside the ring on the source's side, and a fainter one inside the ring on the opposite side. Lensing never creates light. It changes how big an image looks while keeping its surface brightness the same, so stretched images are brighter overall.</p>
   <p>Astronomers use this to weigh galaxy clusters (including the dark matter in them), to magnify galaxies too far away to see otherwise, and to discover planets around distant stars through microlensing.</p>
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> relies on exactly this: mass bending light on its way to us.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Weighing dark matter</h3>
+      <span class="tag method">Same effect</span>
+      <p>How much light bends reveals how much mass a galaxy cluster holds, including invisible dark matter. In the Bullet Cluster, lensing showed most of the mass isn't where the glowing gas is.</p>
+      <button class="try" data-try="cluster">Try it: galaxy cluster</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Bullet_Cluster" target="_blank" rel="noopener">Bullet Cluster (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Nature's zoom lens</h3>
+      <span class="tag method">Same effect</span>
+      <p>Galaxy clusters magnify galaxies far behind them. Webb's first deep image (SMACS 0723) is full of stretched arcs: galaxies seen as they were more than 13 billion years ago.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/SMACS_J0723.3-7327" target="_blank" rel="noopener">SMACS 0723 (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Finding planets</h3>
+      <span class="tag method">Same effect</span>
+      <p>When a star with a planet drifts in front of a distant star, the brightening curve gets an extra blip. Many exoplanets have been found this way, and NASA's Roman telescope will search for many more.</p>
+      <button class="try" data-try="micro">Try it: a star passing in front</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Gravitational_microlensing" target="_blank" rel="noopener">Gravitational microlensing (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Timing the universe</h3>
+      <span class="tag method">Same effect</span>
+      <p>Light taking different paths around a lens arrives at different times. Supernova Refsdal was seen four times, then reappeared a fifth time a year later, as predicted. Delays like this help measure how fast the universe is expanding.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/SN_Refsdal" target="_blank" rel="noopener">SN Refsdal (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Proving Einstein right</h3>
+      <span class="tag method">Same effect</span>
+      <p>In 1919, Eddington's eclipse expedition measured starlight bending past the Sun by about 1.75″, Einstein's prediction and twice Newton's. It made Einstein world-famous overnight.</p>
+      <button class="try" data-try="sun">Try it: the Sun in the calculator</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Eddington_experiment" target="_blank" rel="noopener">Eddington experiment (Wikipedia)</a></span>
+    </div>
+  </div>
+  <script>
+  document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{const t=b.dataset.try;
+   if(t==='cluster'){setScenario('cluster');document.getElementById('side').scrollIntoView({behavior:'smooth',block:'center'})}
+   else if(t==='micro'){setScenario('micro');document.getElementById('lensed').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{if(!anim)$('pass').click()},600)}
+   else if(t==='sun'){document.querySelector('#presets [data-p=sun]').click();document.getElementById('aE').scrollIntoView({behavior:'smooth',block:'center'})}});
+  </script>
+
   <h2>What the simulation does</h2>
   <p>For every pixel in the telescope view it traces a light ray back past a point mass using the lens equation β = θ − θ<sub>E</sub>²/θ, and copies the colour from that spot in the unlensed picture. That's the standard thin-lens model for weak gravity. The real angular size of the view is worked out from the scenario's mass and distances.</p>
 

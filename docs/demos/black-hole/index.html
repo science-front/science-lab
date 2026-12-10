@@ -88,6 +88,39 @@ canvas.view{width:100%;aspect-ratio:1/1;border-radius:8px;background:#000;displa
     <p class="note">Shadow diameter = 2√27 · GM/c² ÷ distance. The Event Horizon Telescope photographed M87*'s shadow in 2019 (measured ring about 42 µas across) and Sagittarius A*, at the centre of our galaxy, in 2022 (about 52 µas). Their light comes from hot gas around the black hole rather than background stars, but the dark centre is the same shadow. A µas is a millionth of an arcsecond: like seeing a doughnut on the Moon from Earth.</p>
   </div>
 
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> relies on exactly this: light bending in a black hole's strong gravity. <span class="chip">Same theory</span> uses Einstein's general relativity, the theory behind this demo, for something else.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Photographing black holes</h3>
+      <span class="tag method">Same effect</span>
+      <p>The Event Horizon Telescope links radio dishes around the world into one Earth-sized telescope. Its 2019 image of M87* shows the dark shadow ringed by light, the size general relativity predicts.</p>
+      <button class="try" data-try="shadow">Try it: see the shadow</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Event_Horizon_Telescope" target="_blank" rel="noopener">Event Horizon Telescope (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Hearing black holes merge</h3>
+      <span class="tag">Same theory</span>
+      <p>In 2015 LIGO detected gravitational waves from two black holes spiralling into each other 1.3 billion light years away, using the same Einstein equations that bend the light here.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/First_observation_of_gravitational_waves" target="_blank" rel="noopener">First observation of gravitational waves (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>GPS on your phone</h3>
+      <span class="tag">Same theory</span>
+      <p>Clocks tick slightly faster higher up, where gravity is weaker. Overall, GPS satellite clocks gain about 38 microseconds a day from relativity; without correcting for it, positions would drift by around 10 km a day.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Gravitational_time_dilation" target="_blank" rel="noopener">Gravitational time dilation (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Our galaxy's black hole</h3>
+      <span class="tag">Same theory</span>
+      <p>Reinhard Genzel and Andrea Ghez tracked stars racing around an invisible, extremely heavy object at the Milky Way's centre for decades, showing it is a supermassive black hole. Nobel Prize 2020.</p>
+      <span class="src">Source: <a href="https://www.nobelprize.org/prizes/physics/2020/press-release/" target="_blank" rel="noopener">Nobel Prize in Physics 2020 (NobelPrize.org)</a></span>
+    </div>
+  </div>
+  <script>
+  document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{document.getElementById('bh').scrollIntoView({behavior:'smooth',block:'center'})});
+  </script>
+
   <h2>What the simulation does</h2>
   <p>Light around a non-spinning black hole follows the exact orbit equation from general relativity, d²u/dφ² = 3(GM/c²)u² − u, where u = 1/r. Section 1 integrates that equation step by step for each ray. Section 2 works out, for every pixel, how far the light bends on its way to you (the same equation, solved as an integral), and looks up which part of the distant sky it came from. It doesn't include the black hole's spin, or glowing gas around it.</p>
 

@@ -242,6 +242,47 @@ setup();requestAnimationFrame(loop);
   <p>Fringes need the waves from both slits to overlap on the screen. With narrow slits and a distant screen they overlap almost completely, so with the detector on you get two identical wide humps on top of each other: the blue-and-red mix. With wide slits and a close screen each slit makes its own stripe, but then the waves don't overlap, so there are no fringes even with the detector off. The landing spot already tells you which slit the particle used.</p>
   <p>The "Regime" card shows which case you're in: d·a/λL well below 1 is the far field (fringes, overlapping humps), and above about 5 is the near field (separate stripes, no fringes). Physicists call this trade-off between knowing the path and seeing interference <em>complementarity</em>.</p>
 
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> relies on exactly this: waves spreading through openings and interfering. <span class="chip">Same principle</span> uses interference in a different set-up.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>How DNA's shape was found</h3>
+      <span class="tag method">Same effect</span>
+      <p>Rosalind Franklin's 1952 X-ray image, Photo 51, is a diffraction pattern: X-rays spreading from the regularly spaced parts of DNA. The spacing of its bands revealed the double helix, just as the fringe spacing here reveals the slit spacing (Δy = λL/d).</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Photo_51" target="_blank" rel="noopener">Photo 51 (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Spectrometers</h3>
+      <span class="tag method">Same effect</span>
+      <p>A diffraction grating is thousands of slits side by side. Each colour's bright fringe lands at a different angle, so white light fans out into a spectrum. Used everywhere from telescopes to medical labs.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Diffraction_grating" target="_blank" rel="noopener">Diffraction grating (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Measuring tiny particles</h3>
+      <span class="tag method">Same effect</span>
+      <p>Shine a laser through a powder or a spray and measure how wide the diffraction pattern is: smaller particles spread light wider, just as narrower slits make a wider hump here. Used for cement, medicines and paint.</p>
+      <button class="try" data-try="narrow">Try it: make the slits narrower</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Laser_diffraction_analysis" target="_blank" rel="noopener">Laser diffraction analysis (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Gravitational-wave detectors</h3>
+      <span class="tag">Same principle</span>
+      <p>LIGO splits a laser into two 4 km arms and brings the beams back together. Like light from two slits, they interfere, and a passing gravitational wave shifts the fringes by a tiny amount.</p>
+      <span class="src">Source: <a href="https://www.ligo.caltech.edu/page/what-is-interferometer" target="_blank" rel="noopener">What is an interferometer? (LIGO, Caltech)</a></span>
+    </div>
+    <div class="use">
+      <h3>Electron microscopes</h3>
+      <span class="tag method">Same effect</span>
+      <p>Electrons diffract like light (the double slit works with single electrons too). Electron diffraction shows how atoms are arranged in crystals and is used to study new materials.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Electron_diffraction" target="_blank" rel="noopener">Electron diffraction (Wikipedia)</a></span>
+    </div>
+  </div>
+  <script>
+  document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{
+   if(b.dataset.try==='narrow'){document.querySelector('[data-p=far]').click();$('a').value=0.05;$('a').dispatchEvent(new Event('input'));$('k').click()}
+   document.getElementById('a').scrollIntoView({behavior:'smooth',block:'center'})});
+  </script>
+
   <h2>What the simulation does</h2>
   <p>For each slit it works out the wave arriving at every point on the screen, using the standard Fresnel diffraction formula. That is accurate both close to the slits and far away. With the detector off, the two waves are added before squaring, so they can cancel. With it on, each particle's slit is known, so only that slit's wave counts. Each particle's landing spot is drawn at random from the result, |ψ|².</p>
   <p>This is a model, not a real quantum experiment. A normal computer can't hold a superposition, so the randomness comes from the browser's random-number generator and "collapse" is a switch between formulas. The bands themselves are real physics: single-photon and single-electron versions of this experiment show exactly this build-up.</p>

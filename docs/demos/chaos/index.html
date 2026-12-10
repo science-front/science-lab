@@ -68,6 +68,45 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
   </ol>
   <h2>Why it matters</h2>
   <p>This is <strong>sensitive dependence on initial conditions</strong>, popularly called the butterfly effect. Nothing here is random: the same start always gives the same motion. But any tiny uncertainty grows exponentially, so long-term prediction is impossible in practice. The weather is chaotic in the same way, which is why forecasts beyond about two weeks aren't reliable, however good the computers get.</p>
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same method</span> does exactly what this demo does: run the same system from slightly different starts and compare. <span class="chip">Same maths</span> is chaos (tiny differences growing exponentially) in another system.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Weather forecasts</h3>
+      <span class="tag method">Same method</span>
+      <p>Forecasters run their weather model dozens of times from slightly different starting points (an "ensemble"), like the pendulums here. When the runs stay together the forecast is confident; when they split, it isn't.</p>
+      <button class="try" data-try="ens">Try it: 6 pendulums</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Ensemble_forecasting" target="_blank" rel="noopener">Ensemble forecasting (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The butterfly effect</h3>
+      <span class="tag">Same maths</span>
+      <p>In 1961 Edward Lorenz re-ran a weather model with one number rounded from six digits to three, and got a completely different forecast weeks later. That discovery gave chaos its famous nickname.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Butterfly_effect" target="_blank" rel="noopener">Butterfly effect (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Spacecraft on little fuel</h3>
+      <span class="tag">Same maths</span>
+      <p>Near points where the pulls of two bodies balance, orbits are chaotic: a tiny push sends a spacecraft on very different paths. Missions such as Genesis used this to travel with very little fuel.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Interplanetary_Transport_Network" target="_blank" rel="noopener">Interplanetary Transport Network (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The solar system's future</h3>
+      <span class="tag">Same maths</span>
+      <p>The planets' orbits are chaotic over very long times: tiny uncertainties grow by a factor of about 10 every 10 million years, so exact positions can't be predicted more than a few tens of millions of years ahead.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Stability_of_the_Solar_System" target="_blank" rel="noopener">Stability of the Solar System (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Mixing</h3>
+      <span class="tag">Same maths</span>
+      <p>Stirring along chaotic paths stretches and folds a fluid over and over, mixing paints, foods and chemicals far faster than smooth stirring.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Chaotic_mixing" target="_blank" rel="noopener">Chaotic mixing (Wikipedia)</a></span>
+    </div>
+  </div>
+  <script>
+  document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{$('np').value=6;$('ang').value=120;restart();if(!playing)$('play').click();document.getElementById('pend').scrollIntoView({behavior:'smooth',block:'center'})});
+  </script>
+
   <h2>What the simulation does</h2>
   <p>Two equal masses on light rods 1 m long, under normal gravity (9.81 m/s²) with no friction. It solves the exact equations of motion with the 4th-order Runge–Kutta method using steps of 0.5 ms. The energy card checks the accuracy: energy should stay constant, so a tiny change there means the calculation is trustworthy. The gap is the distance between the first two pendulums in angle and angular speed together. "Gap doubles every" is worked out from the slope of the straight part of the graph, and "Prediction fails" is when the gap reaches 0.5.</p>
 

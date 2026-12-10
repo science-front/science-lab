@@ -57,6 +57,45 @@ canvas#board{width:100%;aspect-ratio:5/4;border-radius:8px;background:var(--bg2)
   <h2>The maths</h2>
   <p>A ball that bounces right k times out of n lands in bin k. The chance is C(n, k) · p<sup>k</sup> · (1 − p)<sup>n−k</sup>, where C(n, k) counts the different paths to that bin: that's Pascal's triangle. The average bin is n·p and the spread is σ = √(n·p·(1 − p)). Francis Galton built the first board in 1873.</p>
 
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same method</span> works exactly like the board: many small random left-or-right steps. <span class="chip">Same maths</span> uses the bell curve that those steps produce.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Error bars</h3>
+      <span class="tag">Same maths</span>
+      <p>Every measurement is nudged by many small random errors added together, so repeated measurements pile up into a bell curve. That's why scientific results are quoted as an average ± a spread.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Observational_error" target="_blank" rel="noopener">Observational error (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Opinion polls</h3>
+      <span class="tag">Same maths</span>
+      <p>Each person asked is like one ball. With 1,000 people, the result usually lands within about ±3 percentage points of the true value: the poll's "margin of error", read straight off the bell curve.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Margin_of_error" target="_blank" rel="noopener">Margin of error (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Factory quality control</h3>
+      <span class="tag">Same maths</span>
+      <p>Factories measure parts and track how far they stray from the target size. "Six Sigma" aims for so little spread that only a few parts per million are faulty.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Six_Sigma" target="_blank" rel="noopener">Six Sigma (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Ink spreading in water</h3>
+      <span class="tag method">Same method</span>
+      <p>A molecule in a liquid is knocked left and right at random, billions of times a second, like a ball bouncing down the pegs. That's why a drop of ink spreads into a bell-shaped cloud (Brownian motion).</p>
+      <button class="try" data-try="many">Try it: 20 rows, 10,000 balls</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Brownian_motion" target="_blank" rel="noopener">Brownian motion (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>A/B testing</h3>
+      <span class="tag">Same maths</span>
+      <p>Websites and apps show two versions to different people and compare the results. The bell curve tells them whether a difference is real or just random scatter.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/A/B_testing" target="_blank" rel="noopener">A/B testing (Wikipedia)</a></span>
+    </div>
+  </div>
+  <script>
+  document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{$('rows').value=20;$('p').value=0.5;reset();instant(10000);document.getElementById('board').scrollIntoView({behavior:'smooth',block:'center'})});
+  </script>
+
   <details class="how">
     <summary>How it's computed</summary>
     <h3>The steps</h3>

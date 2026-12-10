@@ -109,6 +109,41 @@ svg text.th{font-size:13px;font-weight:600;fill:var(--text-primary)}
   <p>No. The screen pattern was fixed before you chose, and it never changes: it's always the smooth hump. Nothing you do in the partner lab moves a single dot. What changes is how you <em>sort</em> the dots afterwards. Measuring the partners at 45° splits the photons into two groups whose patterns happen to be fringes and anti-fringes. You can only see the fringes once you have the partner results, which travel no faster than light, so no message can be sent this way.</p>
   <p>The quantum part is real: the two photons are entangled, and which groups exist depends on which question you ask the partner. A classical "tag" written on a label couldn't do this.</p>
 
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> relies on exactly this: entangled photons and the choice of measurement angle. <span class="chip">Same principle</span> is the same physics in a different machine.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Unbreakable keys</h3>
+      <span class="tag method">Same effect</span>
+      <p>In BB84 quantum key distribution, sender and receiver each choose a polarizer angle at random, like φ here. Measuring at the "wrong" angle scrambles the result, so an eavesdropper can't copy the key without being noticed.</p>
+      <button class="try" data-try="45">Try it: measure at 45°</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/BB84" target="_blank" rel="noopener">BB84 (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Quantum satellite</h3>
+      <span class="tag method">Same effect</span>
+      <p>In 2017 China's Micius satellite sent entangled photon pairs to two ground stations 1,200 km apart. The partners stayed linked across that distance, just like the pairs in this demo.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Quantum_Experiments_at_Space_Scale" target="_blank" rel="noopener">Quantum Experiments at Space Scale (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Quantum computers</h3>
+      <span class="tag">Same principle</span>
+      <p>A quantum computer only works while its parts can interfere. Any stray "which-path" record left in the surroundings (decoherence) wipes the interference out, exactly as the tags do here. That's why qubits are so hard to keep stable.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Quantum_decoherence" target="_blank" rel="noopener">Quantum decoherence (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Nobel Prize 2022</h3>
+      <span class="tag method">Same effect</span>
+      <p>Alain Aspect, John Clauser and Anton Zeilinger won the physics prize for experiments with entangled photons, the kind of pairs used here, showing that quantum correlations are real and can be put to use.</p>
+      <span class="src">Source: <a href="https://www.nobelprize.org/prizes/physics/2022/press-release/" target="_blank" rel="noopener">Nobel Prize in Physics 2022 (NobelPrize.org)</a></span>
+    </div>
+  </div>
+  <script>
+  document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{
+   if(b.dataset.try==='45'){if(!measured)setAngle(45)}
+   document.getElementById('ang').scrollIntoView({behavior:'smooth',block:'center'})});
+  </script>
+
   <h2>What the simulation does</h2>
   <p>The pair is described by ψ<sub>left</sub>(y)·|H⟩ + ψ<sub>right</sub>(y)·|V⟩. Each screen position is drawn from the total probability |ψ<sub>left</sub>|² + |ψ<sub>right</sub>|². When you measure, each partner gives result A with probability |cos φ·ψ<sub>left</sub> + sin φ·ψ<sub>right</sub>|² divided by that total, using the photon's recorded position. That's exactly what quantum mechanics predicts for the pair, in either order. Settings: 633 nm light, slits 0.3 mm apart and 0.1 mm wide, screen 1 m away. This version is based on real experiments with polarization-tagged photons.</p>
   <p class="note">See also: <a href="../double-slit/">Double-slit experiment</a>.</p>

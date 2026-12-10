@@ -70,6 +70,8 @@ svg .ts { font-size: 12px; fill: var(--text-secondary); font-family: inherit; }
 .use .src { font-size: 12px; color: var(--text-muted); }
 .use .try { align-self: flex-start; font-size: 12px; padding: 4px 10px; }
 .uses-key { font-size: 13px; margin: 4px 0 0; }
+.chip { font-size: 12px; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-neutral); color: var(--text-secondary); white-space: nowrap; }
+.chip.method { border-color: var(--accent); color: var(--accent); background: transparent; }
 /* Fold-out "How it's computed" box at the bottom of each demo */
 details.how { margin: 28px 0 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 0 16px; }
 details.how > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--text-primary); list-style-position: inside; }
