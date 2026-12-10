@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Common ancestry and the tree of life</title>
+  <meta name="description" content="Evolve DNA down a family tree of species, then rebuild the tree from the DNA alone. Then use real ape DNA to date when humans, chimps, gorillas and orangutans shared ancestors.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:90px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 110px;font-size:12px}.row span{min-width:0;flex:0 0 76px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.trees{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:620px){.trees{grid-template-columns:minmax(0,1fr)}}
+.trees figure{margin:0}.trees figcaption{font-size:13px;color:var(--text-secondary);text-align:center;margin-top:2px}
+svg text.ts{font-size:12px;fill:var(--text-secondary)}
+svg text.tl{font-size:13px;fill:var(--text-primary)}
+.dna{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;white-space:pre;background:var(--bg-neutral);border-radius:8px;padding:10px 12px;margin:8px 0}
+.dna .n{color:var(--text-secondary)}.dna .d{background:rgba(232,89,60,.22);color:var(--text-primary);border-radius:2px}
+.dna .A{color:#1D9E75}.dna .C{color:#378ADD}.dna .G{color:#BA7517}.dna .T{color:#D4537E}
+table.mx{border-collapse:collapse;font-size:13px;margin:6px 0}
+table.mx th,table.mx td{border:1px solid var(--border);padding:4px 8px;text-align:right}
+table.mx th{background:var(--bg-neutral);font-weight:600;color:var(--text-primary)}
+.scroll{overflow-x:auto}
+.note{font-size:13px;margin:6px 0 0}
+.ok{color:var(--accent);font-weight:600}.bad{color:#D85A30;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Biology</div>
+  <h1>Common ancestry and the tree of life</h1>
+  <p class="lede">When a species splits in two, both new species inherit the same DNA, and from then on each collects its own random copying mistakes (mutations). The longer ago two species split, the more their DNA differs. Run that forwards to evolve a family of species, then backwards to rebuild their family tree from DNA alone.</p>
+
+  <h2>1. Evolve a family of species</h2>
+  <div class="panel">
+    <div class="ctl">
+      <button id="newTree">New family tree</button>
+      <button id="reEvolve">Evolve the DNA again</button>
+      <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="jc" checked>Correct for repeated mutations</label>
+    </div>
+    <div class="row"><label>Number of species</label><input type="range" id="ns" min="4" max="8" step="1" value="6"><span id="nsv"></span></div>
+    <div class="row"><label>DNA letters compared</label><input type="range" id="len" min="0" max="100" step="1" value="60"><span id="lenv"></span></div>
+    <div class="row"><label>Mutation rate</label><input type="range" id="mu" min="0" max="100" step="1" value="40"><span id="muv"></span></div>
+    <div class="trees">
+      <figure><svg id="tTrue" width="100%" viewBox="0 0 340 260" role="img" aria-label="The true family tree"></svg><figcaption>What really happened (hidden from the scientist)</figcaption></figure>
+      <figure><svg id="tRebuilt" width="100%" viewBox="0 0 340 260" role="img" aria-label="The family tree rebuilt from DNA"></svg><figcaption>Rebuilt from today's DNA only</figcaption></figure>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k">Tree rebuilt correctly?</div><div class="v" id="cMatch">–</div></div>
+      <div class="card"><div class="k">Branching points matched</div><div class="v" id="cClades">–</div></div>
+      <div class="card"><div class="k">Average dating error</div><div class="v" id="cDate">–</div></div>
+      <div class="card"><div class="k">Most different pair</div><div class="v" id="cMax">–</div></div>
+    </div>
+    <h3 style="font-size:15px;margin:16px 0 2px">Today's DNA (first 60 letters)</h3>
+    <div class="dna" id="dna"></div>
+    <p class="note" style="margin-top:0">Highlighted letters differ from Species A. Each species carries thousands more letters than shown.</p>
+    <h3 style="font-size:15px;margin:14px 0 2px">How different is each pair?</h3>
+    <div class="scroll"><table class="mx" id="mx"></table></div>
+    <p class="note" id="mxNote"></p>
+  </div>
+
+  <h2>2. Our own family: the great apes</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Real data from Chen &amp; Li (2001), who sequenced the same 53 stretches of DNA (24,234 letters) in a human, a chimpanzee, a gorilla and an orangutan, and counted the letters that differ.</p>
+    <div class="scroll"><table class="mx" id="apeMx"></table></div>
+    <svg id="tApes" width="100%" viewBox="0 0 680 230" role="img" aria-label="Great ape family tree built from DNA differences"></svg>
+    <div class="row"><label>Orangutan split (from fossils)</label><input type="range" id="cal" min="12" max="16" step="0.5" value="14"><span id="calv"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Human–chimp common ancestor</div><div class="v" id="aHC">–</div><div class="k" id="aHC2"></div></div>
+      <div class="card"><div class="k">Gorilla branch splits off</div><div class="v" id="aG">–</div><div class="k" id="aG2"></div></div>
+      <div class="card"><div class="k">DNA letters shared with chimps</div><div class="v">98.8%</div><div class="k">in these stretches</div></div>
+    </div>
+    <p class="note">The DNA differences alone give the shape of the tree: humans and chimps are each other's closest relatives, gorillas next, orangutans further out. Turning differences into <em>years</em> needs one date from fossils. Chen &amp; Li used an orangutan split of 12 to 16 million years ago; slide it to see how the other dates move. Old World monkeys such as the macaque differ from us at roughly 7% of their DNA and split from the apes around 25 million years ago (<a href="https://en.wikipedia.org/wiki/Rhesus_macaque" target="_blank" rel="noopener">source</a>).</p>
+  </div>
+
+  <h2>What's going on</h2>
+  <p><strong>Humans didn't evolve from chimpanzees or monkeys.</strong> Humans and chimpanzees are cousins: both descend from one ancestral population that lived roughly 5 to 7 million years ago. Further back, we share an ancestor with gorillas, then orangutans, then monkeys. That's what a family tree of species means, and it's what both the simulation and the real ape data show.</p>
+  <p>Mutations are copying mistakes that happen at a fairly steady average rate. After two species split, each lineage collects its own mutations, so their DNA drifts apart roughly in proportion to time. This is the <strong>molecular clock</strong>. It's noisy, because mutations are random, which is why comparing more DNA letters gives a more reliable tree and more accurate dates. Try lowering "DNA letters compared" and watch the rebuilt tree start making mistakes.</p>
+  <p>If the mutation rate is very high, some letters change twice or change back, so simply counting differences undercounts the true number of changes. Scientists correct for this (the "Jukes–Cantor" correction). Untick "Correct for repeated mutations" at a high mutation rate to see the dates come out too young.</p>
+  <p>Real genomes add one more twist. Chen &amp; Li found that 42% of their 53 DNA stretches, taken one at a time, give a different tree from the species tree, because the ancestral population was large and varied (incomplete lineage sorting). Combine all the stretches and the human–chimp grouping comes out clearly. The evidence that these species share ancestors doesn't rest on DNA alone: fossils, anatomy and direct observations of evolution all point the same way.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same method</span> builds family trees or dates splits from DNA differences, as this demo does.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Tracking virus outbreaks</h3>
+      <span class="tag method">Same method</span>
+      <p>During COVID-19, flu and Ebola outbreaks, scientists sequenced virus samples and built family trees from their mutations to see where new variants came from and how they spread, often within days.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Nextstrain" target="_blank" rel="noopener">Nextstrain (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Dating our own evolution</h3>
+      <span class="tag method">Same method</span>
+      <p>The molecular clock, calibrated with fossils, dates when lineages split: humans and chimps, birds and dinosaurs, flowering plants. It's exactly the calculation in section 2.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Molecular_clock" target="_blank" rel="noopener">Molecular clock (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Identifying species from DNA</h3>
+      <span class="tag method">Same method</span>
+      <p>A short, standard stretch of DNA works like a barcode. Comparing it with a reference library identifies species from tiny samples: mislabelled fish in shops, insects in a trap, or wildlife sold illegally.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/DNA_barcoding" target="_blank" rel="noopener">DNA barcoding (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Out of Africa</h3>
+      <span class="tag method">Same method</span>
+      <p>Trees built from mitochondrial DNA, passed down only through mothers, trace every living person back to one woman in Africa roughly 150,000 to 200,000 years ago ("Mitochondrial Eve").</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Mitochondrial_Eve" target="_blank" rel="noopener">Mitochondrial Eve (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <h2>What the simulation does</h2>
+  <p>It draws a random family tree whose branching points are spread over the last 20 million years. A random DNA sequence starts at the root and is copied down every branch. On a branch lasting t million years, each letter has a chance ¾·(1 − e<sup>−4μt/3</sup>) of ending up as one of the other three letters (the Jukes–Cantor model). Then it forgets the true tree, compares today's sequences pair by pair, and rebuilds the tree by repeatedly joining the two most similar groups (UPGMA), dating each join with the known mutation rate. Real scientists use more detailed models and more data, but the idea is the same.</p>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>A random family tree.</strong> Start with the present-day species and join random pairs going back in time until one ancestor remains; the join times are spread out and scaled so the oldest is 20 million years ago.</li>
+      <li><strong>Evolve the DNA.</strong> The root gets random letters. Going down each branch, every letter independently changes with chance ¾·(1 − e<sup>−4μt/3</sup>), where μ is the mutation rate per letter per million years and t the branch length. This is the exact Jukes–Cantor formula, so long branches are handled correctly, including letters that change more than once.</li>
+      <li><strong>Measure differences.</strong> For every pair, p = the share of letters that differ. With the correction ticked, it's converted to the estimated number of changes, d = −¾·ln(1 − 4p/3).</li>
+      <li><strong>Rebuild the tree (UPGMA).</strong> Join the two closest species or groups, place the join at half their distance, average the distances to everything else, and repeat. Dividing a join's height by μ gives its date.</li>
+      <li><strong>Score it.</strong> Each branching point is a group of species. A rebuilt group "matches" if the true tree has exactly the same group. The dating error compares matched groups' dates with the true ones.</li>
+      <li><strong>Real apes.</strong> The same UPGMA on Chen &amp; Li's published differences. The orangutan date sets the clock's speed; every other date follows from the tree heights.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul>
+      <li>The share of differing letters matches the Jukes–Cantor prediction (for example 30.9% measured against 31.0% expected), and the correction recovers the true number of changes.</li>
+      <li>Over 60 random 6-species trees, the whole tree is rebuilt correctly in 37% of runs with 100 letters, 73% with 1,000 and 92% with 10,000. The remaining misses are splits that happened very close together in time. Dates are unbiased on average (within ±0.5%).</li>
+      <li>At a high mutation rate, leaving out the correction makes dates about 35% too young; with it they are within 0.2%.</li>
+      <li>On Chen &amp; Li's numbers the method gives human–chimp 4.7–6.3 and gorilla 6.2–8.3 million years, against their published 4.6–6.2 and 6.2–8.4.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#9-common-ancestry-and-the-tree-of-life-tree-of-life">METHODS.md § 9</a>. Data: <a href="https://doi.org/10.1086/318206" target="_blank" rel="noopener">Chen &amp; Li (2001), American Journal of Human Genetics 68:444–456</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',DEPTH=20,BASES='ACGT';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+const NAMES='ABCDEFGH'.split('').map(c=>'Species '+c);
+// Slider mappings: letters 100–10,000 (log); mutation rate 0.1%–5% per letter per million years (log)
+const lenOf=v=>Math.round(Math.pow(10,2+2*v/100)/10)*10;
+const muOf=v=>Math.pow(10,-3+Math.log10(50)*v/100);
+let tree=null,seqs=null,rebuilt=null;
+
+// ---------- 1. random family tree (METHODS.md § 9) ----------
+// Leaves are today's species (height 0). Random pairs are joined at increasing heights; the oldest join is DEPTH.
+function randomTree(n){let nodes=[];for(let i=0;i<n;i++)nodes.push({name:NAMES[i],h:0,leaves:[i]});
+ const hs=[];for(let i=0;i<n-1;i++)hs.push(Math.random());hs.sort((a,b)=>a-b);const top=hs[hs.length-1];
+ for(let k=0;k<n-1;k++){const i=Math.floor(Math.random()*nodes.length);let j=Math.floor(Math.random()*(nodes.length-1));if(j>=i)j++;
+  const a=nodes[i],b=nodes[j],h=Math.max(0.5,DEPTH*hs[k]/top);const node={kids:[a,b],h,leaves:a.leaves.concat(b.leaves)};nodes=nodes.filter(x=>x!==a&&x!==b);nodes.push(node)}
+ return nodes[0]}
+// ---------- evolve DNA down the tree (exact Jukes–Cantor) ----------
+function evolve(root,L,mu){const out=new Array(root.leaves.length);
+ const start=new Uint8Array(L);for(let i=0;i<L;i++)start[i]=Math.floor(Math.random()*4);
+ (function walk(node,seq){if(!node.kids){out[node.leaves[0]]=seq;return}
+  for(const c of node.kids){const t=node.h-c.h,pc=0.75*(1-Math.exp(-4*mu*t/3)),s=new Uint8Array(seq);
+   for(let i=0;i<L;i++)if(Math.random()<pc)s[i]=(s[i]+1+Math.floor(Math.random()*3))%4;walk(c,s)}})(root,start);
+ return out}
+// ---------- distances ----------
+function pdist(a,b){let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d/a.length}
+const JC_MAX=5; // stands in for "infinitely many changes" when p reaches 3/4 (fully scrambled)
+function jcd(p){return p>=0.7499?JC_MAX:-0.75*Math.log(1-4*p/3)}
+// ---------- UPGMA: join the closest pair, height = half their distance, average-link update ----------
+function upgma(D,names){let cl=names.map((nm,i)=>({name:nm,h:0,leaves:[i],size:1}));const d=D.map(r=>r.slice());
+ while(cl.length>1){let bi=0,bj=1,bv=Infinity;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++)if(d[i][j]<bv){bv=d[i][j];bi=i;bj=j}
+  const a=cl[bi],b=cl[bj],node={kids:[a,b],h:Math.max(a.h,b.h,bv/2),leaves:a.leaves.concat(b.leaves),size:a.size+b.size};
+  const row=[];for(let k=0;k<cl.length;k++){if(k===bi||k===bj)continue;row.push((d[bi][k]*a.size+d[bj][k]*b.size)/(a.size+b.size))}
+  const keep=cl.map((_,k)=>k).filter(k=>k!==bi&&k!==bj);const nd=keep.map((k,ii)=>keep.map(m=>d[k][m]).concat([row[ii]]));nd.push(row.concat([0]));
+  cl=keep.map(k=>cl[k]).concat([node]);d.length=0;nd.forEach(r=>d.push(r))}
+ return cl[0]}
+// ---------- comparing trees ----------
+const cladeKey=n=>n.leaves.slice().sort((a,b)=>a-b).join(',');
+function clades(root){const m=new Map();(function w(n){if(n.kids){m.set(cladeKey(n),n);n.kids.forEach(w)}})(root);return m}
+// ---------- drawing ----------
+function order(root){const o=[];(function w(n){if(!n.kids)o.push(n.leaves[0]);else n.kids.forEach(w)})(root);return o}
+function drawTree(svg,root,opt){svg.innerHTML='';const W=+svg.getAttribute('viewBox').split(' ')[2],H=+svg.getAttribute('viewBox').split(' ')[3];
+ const L=opt.left||14,R=W-(opt.labelW||92),T=14,B=H-34,maxH=opt.maxH,X=h=>Math.max(L-6,L+(1-h/maxH)*(R-L));
+ const ord=opt.order||order(root),n=ord.length,Y={};ord.forEach((leaf,i)=>Y[leaf]=T+(n===1?0.5:i/(n-1))*(B-T));
+ for(let t=0;t<=maxH+1e-9;t+=opt.tick){el('line',{x1:X(t),y1:T-6,x2:X(t),y2:B+6,stroke:'var(--b)','stroke-width':.5},svg);const tx=el('text',{x:X(t),y:H-16,class:'ts','text-anchor':'middle'},svg);tx.textContent=Math.round(t*10)/10}
+ const cap=el('text',{x:(L+R)/2,y:H-2,class:'ts','text-anchor':'middle'},svg);cap.textContent='million years ago';
+ (function w(node){if(!node.kids){node._y=Y[node.leaves[0]];const t=el('text',{x:X(0)+6,y:node._y+4,class:'tl'},svg);t.textContent=opt.names[node.leaves[0]];return}
+  node.kids.forEach(w);node._y=(node.kids[0]._y+node.kids[1]._y)/2;const col=opt.color?opt.color(node):'var(--text-secondary)';
+  el('line',{x1:X(node.h),y1:node.kids[0]._y,x2:X(node.h),y2:node.kids[1]._y,stroke:col,'stroke-width':2},svg);
+  node.kids.forEach(c=>el('line',{x1:X(node.h),y1:c._y,x2:X(c.h),y2:c._y,stroke:col,'stroke-width':2},svg));
+  el('circle',{cx:X(node.h),cy:node._y,r:3.5,fill:col},svg)})(root);
+ if(opt.rootStub){el('line',{x1:X(root.h)-8,y1:root._y,x2:X(root.h),y2:root._y,stroke:opt.color?opt.color(root):'var(--text-secondary)','stroke-width':2},svg)}}
+// ---------- section 1 ----------
+function evolveAndRebuild(){const n=tree.leaves.length,L=lenOf(+$('len').value),mu=muOf(+$('mu').value);seqs=evolve(tree,L,mu);
+ const P=[],D=[];for(let i=0;i<n;i++){P.push([]);D.push([])}
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const p=i===j?0:pdist(seqs[i],seqs[j]);P[i][j]=p;D[i][j]=$('jc').checked?jcd(p):p}
+ rebuilt=upgma(D,NAMES.slice(0,n));
+ // dates: a join at height h (changes per letter from each side) is h/μ million years ago
+ (function sc(nd){nd.h=nd.h/mu;if(nd.kids)nd.kids.forEach(sc)})(rebuilt);
+ const tc=clades(tree),rc=clades(rebuilt);let match=0,err=0,ne=0;
+ rc.forEach((node,key)=>{if(tc.has(key)){match++;err+=Math.abs(node.h-tc.get(key).h)/tc.get(key).h;ne++}});
+ const total=n-1,ok=match===total;
+ $('cMatch').innerHTML=ok?'<span class="ok">Yes</span>':'<span class="bad">Not quite</span>';$('cClades').textContent=match+' of '+total;
+ $('cDate').textContent=ne?Math.round(err/ne*100)+'%':'–';
+ let bi=0,bj=1,bp=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(P[i][j]>bp){bp=P[i][j];bi=i;bj=j}
+ $('cMax').textContent=NAMES[bi].slice(-1)+'–'+NAMES[bj].slice(-1)+': '+(bp*100).toFixed(1)+'%';
+ const maxH=Math.max(DEPTH,Math.min(rebuilt.h,DEPTH*3)),tick=maxH>40?10:5,ord=order(tree);
+ drawTree($('tTrue'),tree,{maxH,tick,names:NAMES,order:ord,rootStub:true,color:()=> 'var(--text-secondary)'});
+ // Flip branches (which never changes a tree) so the rebuilt tree lists species in the true tree's order where it can
+ const pos={};ord.forEach((leaf,i)=>pos[leaf]=i);(function rot(nd){if(!nd.kids)return;nd.kids.forEach(rot);const m=c=>Math.min(...c.leaves.map(l=>pos[l]));if(m(nd.kids[0])>m(nd.kids[1]))nd.kids.reverse()})(rebuilt);
+ drawTree($('tRebuilt'),rebuilt,{maxH,tick,names:NAMES,rootStub:true,color:nd=>tc.has(cladeKey(nd))?'var(--accent)':'#D85A30'});
+ // DNA viewer
+ const show=Math.min(60,L);let html='';for(let i=0;i<n;i++){html+='<span class="n">'+NAMES[i].padEnd(10)+'</span>';for(let k=0;k<show;k++){const b=BASES[seqs[i][k]],dif=i>0&&seqs[i][k]!==seqs[0][k];html+='<span class="'+b+(dif?' d':'')+'">'+b+'</span>'}html+='\n'}
+ $('dna').innerHTML=html;
+ // difference table
+ let t='<tr><th></th>'+NAMES.slice(0,n).map(x=>'<th>'+x.slice(-1)+'</th>').join('')+'</tr>';
+ for(let i=0;i<n;i++){t+='<tr><th>'+NAMES[i]+'</th>';for(let j=0;j<n;j++)t+='<td>'+(i===j?'–':(P[i][j]*100).toFixed(1)+'%')+'</td>';t+='</tr>'}$('mx').innerHTML=t;
+ const sat=bp>0.6;$('mxNote').innerHTML='Share of letters that differ. '+(sat?'<span class="bad">Some pairs are close to 75%, the level of two completely unrelated sequences: so many changes have piled up that the oldest splits are hard to read.</span> ':'')+'Green branching points in the rebuilt tree exist in the true tree; orange ones don\'t.'}
+function newTree(){tree=randomTree(+$('ns').value);evolveAndRebuild()}
+function labels(){$('nsv').textContent=$('ns').value;$('lenv').textContent=lenOf(+$('len').value).toLocaleString('en');$('muv').textContent=(muOf(+$('mu').value)*100).toFixed(2)+'% / Myr'}
+$('newTree').onclick=newTree;$('reEvolve').onclick=evolveAndRebuild;$('jc').onchange=evolveAndRebuild;
+$('ns').oninput=()=>{labels();newTree()};['len','mu'].forEach(id=>$(id).oninput=()=>{labels();evolveAndRebuild()});
+// ---------- 2. real great apes: Chen & Li (2001) ----------
+const APES=['Human','Chimpanzee','Gorilla','Orangutan'];
+const AD=[[0,1.24,1.62,3.08],[1.24,0,1.63,3.12],[1.62,1.63,0,3.09],[3.08,3.12,3.09,0]]; // % of letters that differ
+const AE=[[0,.07,.08,.11],[.07,0,.08,.11],[.08,.08,0,.11],[.11,.11,.11,0]];             // ± standard errors
+let apeTree=null;
+function apes(){const D=AD.map(r=>r.map(v=>jcd(v/100)));apeTree=upgma(D,APES);
+ const orang=apeTree.h;
+ const find=set=>{let f=null;(function w(n){if(n.kids){if(cladeKey(n)===set)f=n;n.kids.forEach(w)}})(apeTree);return f};
+ const nHC=find('0,1'),nG=find('0,1,2');let t='<tr><th></th>'+APES.map(a=>'<th>'+a+'</th>').join('')+'</tr>';
+ for(let i=0;i<4;i++){t+='<tr><th>'+APES[i]+'</th>';for(let j=0;j<4;j++)t+='<td>'+(i===j?'–':AD[i][j].toFixed(2)+'% ±'+AE[i][j].toFixed(2))+'</td>';t+='</tr>'}$('apeMx').innerHTML=t;
+ const T=+$('cal').value,rate=orang/T,yrs=h=>h/rate;$('calv').textContent=T+' Myr ago';
+ (function sc(n){n._d=yrs(n.h);if(n.kids)n.kids.forEach(sc)})(apeTree);
+ const clone=JSON.parse(JSON.stringify(apeTree,(k,v)=>k==='_y'?undefined:v));(function sc(n){n.h=n._d;if(n.kids)n.kids.forEach(sc)})(clone);
+ drawTree($('tApes'),clone,{maxH:Math.ceil(T/2)*2+2,tick:2,names:APES,labelW:110,rootStub:true,color:()=> 'var(--accent)'});
+ const lo=h=>h/(orang/12),hi=h=>h/(orang/16);
+ $('aHC').textContent=yrs(nHC.h).toFixed(1)+' million years';$('aHC2').textContent='range '+lo(nHC.h).toFixed(1)+'–'+hi(nHC.h).toFixed(1)+' · paper: 4.6–6.2';
+ $('aG').textContent=yrs(nG.h).toFixed(1)+' million years';$('aG2').textContent='range '+lo(nG.h).toFixed(1)+'–'+hi(nG.h).toFixed(1)+' · paper: 6.2–8.4'}
+$('cal').oninput=apes;
+labels();newTree();apes();
+</script>
+</body>
+</html>

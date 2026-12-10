@@ -37,6 +37,13 @@ window.LAB_DEMOS = [
     added: '2026-11-29'
   },
   {
+    slug: 'tree-of-life',
+    title: 'Common ancestry and the tree of life',
+    subject: 'Biology',
+    summary: 'Evolve DNA down a family tree of species, rebuild the tree from DNA alone, then use real ape DNA to date our shared ancestors.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'fourier-epicycles',
     title: 'Fourier epicycles',
     subject: 'Maths',

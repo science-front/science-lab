@@ -363,3 +363,63 @@ Energy E = ω₁² + ½ω₂² + ω₁ω₂ cos Δ − 2g cos θ₁ − g cos θ
 
 ### Limitations
 - Point masses, no friction or air resistance; a real pendulum would slowly lose energy.
+
+---
+
+## 9. Common ancestry and the tree of life (`tree-of-life`)
+
+### Model
+- **True tree:** a random ultrametric (clock-like) tree. Start with n present-day species (height 0) and
+  join random pairs at increasing heights; n − 1 join heights are uniform random numbers, sorted and
+  scaled so the oldest join is 20 Myr (minimum 0.5 Myr). The topology is random-joining (Kingman-like).
+- **DNA evolution:** Jukes–Cantor (JC69). On a branch of length t (Myr) with rate μ (changes per letter
+  per Myr), each letter independently ends up different from its start with probability
+  P = ¾·(1 − e^(−4μt/3)), in which case it becomes one of the other three letters at random. This is the
+  exact JC transition probability, so multiple hits and back-mutations are included.
+
+### Numerics
+- **Distances:** p = share of differing letters; JC-corrected d = −¾·ln(1 − 4p/3), the estimated number
+  of changes per letter. At p ≥ 0.75 (fully scrambled) d is capped at 5 (`JC_MAX`).
+- **Tree building:** UPGMA (`upgma()`): repeatedly join the closest pair of clusters, height = distance / 2
+  (never below a child's height), and update distances by size-weighted averages.
+  - UPGMA assumes a molecular clock, which the simulation obeys; with real data it can fail when
+    lineages evolve at different speeds (neighbour-joining or likelihood methods are used then).
+- **Dates:** a join's height (changes per letter, per lineage) / μ = Myr ago. The page knows the true μ,
+  as if the clock had been calibrated.
+- **Scoring:** each internal node is a clade (set of leaves); a rebuilt clade matches if the true tree has
+  the same set. Dating error = mean |estimated − true| / true over matched clades.
+- **Drawing:** rebuilt-tree branches are rotated (which never changes a tree) so that, where the shapes
+  agree, species appear in the true tree's order.
+
+### Real data
+Chen & Li (2001), Am. J. Hum. Genet. 68:444–456, doi:10.1086/318206: 53 autosomal intergenic
+non-repetitive segments (24,234 bp) in human, chimpanzee, gorilla and orangutan.
+
+| | Human | Chimp | Gorilla | Orangutan |
+|---|---|---|---|---|
+| Human | – | 1.24 ± 0.07 % | 1.62 ± 0.08 % | 3.08 ± 0.11 % |
+| Chimp | | – | 1.63 ± 0.08 % | 3.12 ± 0.11 % |
+| Gorilla | | | – | 3.09 ± 0.11 % |
+
+UPGMA on JC-corrected values gives ((human, chimp), gorilla), orangutan. Calibrating the orangutan split
+at 12–16 Myr (the paper's range) gives human–chimp 4.7–6.3 Myr and gorilla 6.2–8.3 Myr; the paper
+reports 4.6–6.2 and 6.2–8.4. The page shows both. The paper also found that 42% of the 53 segments,
+taken one at a time, give a tree that disagrees with the species tree (incomplete lineage sorting); the
+page explains this in words but doesn't simulate it.
+
+Context figures, quoted with a source on the page: humans and macaques share about 93% of their DNA and
+split about 25 Myr ago (Wikipedia, Rhesus macaque).
+
+### Checks run
+- JC: measured p vs ¾·(1 − e^(−8μt/3)) for two species t apart: 7.54% vs 7.59%, 30.90% vs 31.00%,
+  65.03% vs 64.85% (10,000 letters, 20 runs); JC estimates 0.0795 / 0.3983 / 1.514 vs true 0.08 / 0.40 / 1.50.
+- 60 random 6-species trees at μ = 0.48%/Myr: whole tree correct in 37% (100 letters), 73% (1,000),
+  92% (10,000) of runs; mean signed dating error within ±0.5%. Misses are near-simultaneous splits.
+- μ = 3.4%/Myr, 10,000 letters: dates biased −35.4% without the JC correction, +0.2% with it.
+- Correctly rebuilt trees are drawn in the same leaf order as the true tree (15 of 15 checked).
+
+### Limitations
+- One shared mutation rate; no rate variation between sites or lineages; no insertions or deletions.
+- No ancestral population variation, so gene trees always match the species tree in the simulation.
+- UPGMA only; dates for real apes are DNA divergence dates, which are somewhat older than the population
+  splits because ancestral populations were already varied.
