@@ -124,6 +124,8 @@ const env=y=>sinc2(Math.PI*A*y/(LAM*L));
 const two=y=>2*Math.PI*D*y/(LAM*L); // phase difference between the two slits
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
 function sampleY(){for(;;){const y=(Math.random()*2-1)*H;if(Math.random()<env(y))return y}}
+// METHODS.md § 3. Chance that a partner measured at angle φ gives A, for a photon that landed at y.
+// Drawn at measurement time, after y is known: same joint statistics as quantum mechanics, in either order.
 const pA=(y,ph)=>(1+Math.sin(2*ph)*Math.cos(two(y)))/2;
 function send(n){if(measured)return;if(!hits.length)firstT=performance.now();for(let i=0;i<n;i++)hits.push({y:sampleY(),x:457+Math.random()*26,o:0});draw()}
 function binOf(y){return Math.min(NB-1,Math.max(0,Math.floor((y+H)/(2*H)*NB)))}

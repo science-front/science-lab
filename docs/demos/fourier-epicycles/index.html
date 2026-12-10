@@ -125,6 +125,8 @@ const OPEN_PRESETS=new Set(['spiral','wave']);
 // Resample a closed path (last point joins back to the first) to NP points evenly spaced along its length
 function resample(P){const L=[0];for(let i=1;i<=P.length;i++){const a=P[i-1],b=P[i%P.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[P.length],out=[];let j=0;
  for(let k=0;k<NP;k++){const s=k/NP*tot;while(L[j+1]<s)j++;const a=P[j],b=P[(j+1)%P.length],f=(s-L[j])/((L[j+1]-L[j])||1);out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}return{out,L,tot}}
+// METHODS.md § 6. Direct DFT, c_k = (1/N) Σ z_j e^(−2πikj/N), k = −N/2 … N/2−1, sorted biggest circle first.
+// O(N²) with N = 512 is fast enough, so no FFT.
 function dft(z){const c=[];for(let k=-NP/2;k<NP/2;k++){let re=0,im=0;for(let j=0;j<NP;j++){const a=-2*Math.PI*k*j/NP,x=z[j][0],y=z[j][1];re+=x*Math.cos(a)-y*Math.sin(a);im+=x*Math.sin(a)+y*Math.cos(a)}c.push({k,re:re/NP,im:im/NP,r:Math.hypot(re,im)/NP})}
  c.sort((a,b)=>b.r-a.r);return c}
 function evalAt(K,tt){let x=0,y=0;for(let i=0;i<K;i++){const c=coef[i],a=2*Math.PI*c.k*tt;x+=c.re*Math.cos(a)-c.im*Math.sin(a);y+=c.re*Math.sin(a)+c.im*Math.cos(a)}return[x,y]}
@@ -136,6 +138,7 @@ function bboxDiag(P){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of P){x0=Math
 function looksOpen(P){const a=P[0],b=P[P.length-1];return Math.hypot(b[0]-a[0],b[1]-a[1])>0.08*bboxDiag(P)}
 // strokes: array of point lists. Strokes are joined end-to-start by straight see-through lines,
 // and the last stroke joins back to the first (or, in "retrace" mode, the path goes back the way it came).
+// METHODS.md § 6 (open and multi-stroke drawings).
 function load(strokes,open){lastStrokes=strokes;isOpen=!!open;const fwd=[],idx=[];
  for(const s of strokes){const a=fwd.length;for(const p of s)fwd.push(p);idx.push([a,fwd.length-1])}
  const Q=isOpen&&joinMode==='retrace'?fwd.concat(fwd.slice(1,-1).reverse()):fwd;

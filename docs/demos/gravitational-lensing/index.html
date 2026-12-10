@@ -167,6 +167,8 @@ const toPx=v=>(v/(2*W)+.5)*T;
 // ---------- real geometry ----------
 function massMult(){return Math.pow(10,(+$('mass').value-50)/50)}
 function lensFrac(){return scen==='sun'?SCEN.sun.x:+$('pos').value}
+// METHODS.md § 2. Real Einstein radius θE² = (4GM/c²)·D_LS/(D_L·D_S), and the on-screen radius in sky units.
+// asPerUnit converts sky units to arcseconds, so the drawn ring always matches the real angle.
 function geometry(){const s=SCEN[scen],x=lensFrac(),M=s.M*massMult(),DS=s.DS,DL=x*DS,DLS=DS-DL,rs2=2*RS_SUN_KM*M;
  thetaEreal=Math.sqrt(rs2*DLS/(DL*DS));const xv=Math.min(.92,Math.max(.08,x));
  thetaE=Math.min(2.2,0.75*Math.sqrt(massMult())*Math.sqrt((1-xv)/xv)/Math.sqrt(scen==='sun'?(1-.15)/.15:(1-s.x)/s.x));
@@ -188,9 +190,12 @@ function makeTexture(){const c=document.createElement('canvas');c.width=c.height
  else stars(900);
  texData=g.getImageData(0,0,T,T).data;
  refSum=Math.max(1,shoot($('truth').getContext('2d'),false));drawTruthOverlay()}
+// Bilinear lookup in the source texture (nearest-pixel lookup made the brightness 5–7% wrong).
 function sample(bx,by){const fx=toPx(bx)-.5,fy=toPx(by)-.5;px3[0]=px3[1]=px3[2]=0;if(fx<0||fy<0||fx>=T-1||fy>=T-1)return false;
  const x0=Math.floor(fx),y0=Math.floor(fy),ax=fx-x0,ay=fy-y0,k=(y0*T+x0)*4,w00=(1-ax)*(1-ay),w10=ax*(1-ay),w01=(1-ax)*ay,w11=ax*ay;
  for(let c=0;c<3;c++)px3[c]=texData[k+c]*w00+texData[k+4+c]*w10+texData[k+T*4+c]*w01+texData[k+T*4+4+c]*w11;return true}
+// METHODS.md § 2. Ray shooting: each pixel (2×2 rays) is traced back with β = θ − θE²·θ/|θ|².
+// Surface brightness is conserved, so the summed brightness / unlensed sum = magnification.
 function shoot(ctx,lensOn){const img=ctx.createImageData(N,N),d=img.data,e2=lensOn?thetaE*thetaE:0;let s=0;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let r=0,g=0,b=0;
   for(let sj=0;sj<SS;sj++)for(let si=0;si<SS;si++){const tx=((i+(si+.5)/SS)/N-.5)*2*W,ty=((j+(sj+.5)/SS)/N-.5)*2*W,dx=tx-lens.x,dy=ty-lens.y,r2=dx*dx+dy*dy;

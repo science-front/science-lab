@@ -62,6 +62,7 @@ canvas#board{width:100%;aspect-ratio:5/4;border-radius:8px;background:var(--bg2)
 <script>
 const $=i=>document.getElementById(i),W=800,Hh=640;
 let n=12,p=0.5,bins=[],balls=[],total=0,playing=false,acc=0,last=performance.now();
+// METHODS.md § 7. Binomial coefficient by the multiplicative formula (no factorials), and the exact bin probabilities.
 const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
 const pmf=k=>C(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k);
 function geo(){const top=70,bottom=330,sp=Math.min(36,(W-80)/(n+1)),dy=n>1?Math.min(sp*0.9,(bottom-top)/(n-1)):0;return{top,sp,dy,binTop:top+(n-1)*dy+40,binW:sp}}

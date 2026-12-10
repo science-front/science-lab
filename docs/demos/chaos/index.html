@@ -79,12 +79,15 @@ const COLS=['#E8593C','#378ADD','#1D9E75','#EF9F27','#7F77DD','#D4537E'];
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
 let P=[],time=0,playing=true,gapLog=[],E0=0,failT=null;
 // state: [th1, th2, w1, w2], m1=m2=1, l1=l2=1
+// METHODS.md § 8. Exact double-pendulum equations (equal masses and rods), integrated by RK4 with 0.5 ms steps.
 function deriv(s){const[a,b,w1,w2]=s,d=a-b,den=3-Math.cos(2*d);
  const a1=(-G*3*Math.sin(a)-G*Math.sin(a-2*b)-2*Math.sin(d)*(w2*w2+w1*w1*Math.cos(d)))/den;
  const a2=(2*Math.sin(d)*(w1*w1*2+G*2*Math.cos(a)+w2*w2*Math.cos(d)))/den;return[w1,w2,a1,a2]}
 function rk4(s,h){const k1=deriv(s),s2=s.map((v,i)=>v+h/2*k1[i]),k2=deriv(s2),s3=s.map((v,i)=>v+h/2*k2[i]),k3=deriv(s3),s4=s.map((v,i)=>v+h*k3[i]),k4=deriv(s4);
  return s.map((v,i)=>v+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
+// Total energy: should stay constant, so its drift is the accuracy check.
 function energy(s){const[a,b,w1,w2]=s;return 0.5*2*w1*w1+0.5*w2*w2+w1*w2*Math.cos(a-b)-2*G*Math.cos(a)-G*Math.cos(b)}
+// Distance between two pendulums in angles (wrapped) and angular speeds (weighted 0.3).
 function gap(s1,s2){const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));return Math.hypot(wrap(s1[0]-s2[0]),wrap(s1[1]-s2[1]),(s1[2]-s2[2])*0.3,(s1[3]-s2[3])*0.3)}
 function restart(){const a=(+$('ang').value)*Math.PI/180,eps=Math.pow(10,+$('eps').value)*Math.PI/180,n=+$('np').value;
  P=[];for(let i=0;i<n;i++)P.push({s:[a+i*eps,a+i*eps,0,0],trail:[]});time=0;gapLog=[];failT=null;E0=energy(P[0].s);

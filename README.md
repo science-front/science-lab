@@ -29,6 +29,10 @@ docs/                    everything that gets published (GitHub Pages serves thi
 Pages are plain HTML, CSS and JavaScript with no build step and no external
 libraries, so they work offline and from `file://`.
 
+How each demo is computed (models, numerical methods, accuracy settings, the checks
+that were run, and pitfalls already fixed) is in [METHODS.md](METHODS.md). Read the
+demo's section there before changing its maths.
+
 ## Publish
 
 GitHub Pages publishes the `docs/` folder of the `main` branch
