@@ -28,6 +28,9 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chips button{font-size:12px;padding:4px 10px}
 h3.sub{font-size:15px;margin:18px 0 4px;font-weight:600}
+table.india{border-collapse:collapse;font-size:13px;width:100%}
+table.india th,table.india td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text-secondary)}
+table.india td:first-child{white-space:nowrap;color:var(--text-primary)}
 </style>
 </head>
 <body>
@@ -63,7 +66,58 @@ h3.sub{font-size:15px;margin:18px 0 4px;font-weight:600}
     <p class="note">Distance is not what makes the seasons: the Earth is closest to the Sun in early January, in the middle of the northern winter. Set the tilt to 0° and the seasons all but vanish, even though the distance still changes.</p>
   </div>
 
-  <h2>2. Tilt the Moon's orbit: eclipses</h2>
+  <h2>2. Who blocks whom</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">In a <strong>solar eclipse</strong> the Moon comes between us and the Sun, and its small shadow falls on part of the Earth. In a <strong>lunar eclipse</strong> the Earth comes between the Sun and the Moon, and our much wider shadow falls on the Moon. A shadow has a dark core, the <em>umbra</em>, where the Sun is completely hidden, and a pale outer part, the <em>penumbra</em>, where it is only partly hidden.</p>
+
+    <h3 class="sub">Solar eclipse: the Moon blocks the Sun</h3>
+    <div class="narr" id="n6"></div>
+    <div class="row"><label for="md">Moon's distance</label><input type="range" id="md" min="356500" max="406700" step="100" value="360000"><span id="mdv"></span></div>
+    <div class="row"><label for="off">You, from the shadow's centre</label><input type="range" id="off" min="0" max="4000" step="10" value="0"><span id="offv"></span></div>
+    <div class="chips" id="p6"></div>
+    <div class="wide"><svg id="side" width="100%" viewBox="0 0 680 240" role="img" aria-label="Side view of the Sun, the Moon, the Moon's shadow and the Earth"></svg></div>
+    <div class="two">
+      <svg id="ground" width="100%" viewBox="0 0 320 230" role="img" aria-label="The Sun and Moon as seen from where you stand"></svg>
+      <div class="cards" style="margin-top:0">
+        <div class="card"><div class="k">You see</div><div class="v" id="gType">–</div></div>
+        <div class="card"><div class="k">Share of the Sun's disc hidden</div><div class="v" id="gCov">–</div></div>
+        <div class="card"><div class="k" id="gWk">Width of the dark core</div><div class="v" id="gW">–</div></div>
+        <div class="card"><div class="k">Partial eclipse reaches out to</div><div class="v" id="gP">–</div><div class="k">from the centre</div></div>
+      </div>
+    </div>
+    <p class="note"><strong>Never look at the Sun without proper eclipse glasses or a pinhole projector</strong>, even when most of it is covered. Only during the few minutes of a total eclipse is the Sun fully hidden.</p>
+
+    <h3 class="sub">Lunar eclipse: the Earth blocks the Sun</h3>
+    <div class="narr" id="n7"></div>
+    <div class="row"><label for="lx">Moon's progress</label><input type="range" id="lx" min="-11000" max="11000" step="100" value="0"><span id="lxv"></span></div>
+    <div class="row"><label for="ly">How far off centre it passes</label><input type="range" id="ly" min="0" max="11000" step="100" value="1000"><span id="lyv"></span></div>
+    <div class="ctl"><button id="lplay">Play</button></div>
+    <svg id="lunar" width="100%" viewBox="0 0 460 340" style="max-width:600px;display:block;margin:0 auto" role="img" aria-label="The Moon crossing the Earth's shadow"></svg>
+    <p class="note">Why red, not black? The Earth's air bends some sunlight into the shadow and scatters away the blue on the way, so the Moon is lit by the glow of all our sunrises and sunsets at once. How red it looks depends on the dust and cloud in our air.</p>
+
+    <h3 class="sub">A lucky coincidence</h3>
+    <p class="note">The Sun is about 400 times wider than the Moon, and about 400 times farther away, so the two look almost exactly the same size. Because the Moon's distance changes during each orbit, sometimes it covers the Sun completely and sometimes a ring is left over. The Moon is also moving away by about 3.8 cm a year. In several hundred million years it will look too small ever to cover the Sun, and total eclipses will end.</p>
+    <div class="ctl"><button id="scaleBtn">Show the true scale</button></div>
+    <div id="scaleBox" hidden>
+      <svg id="scale" width="100%" viewBox="0 0 680 60" role="img" aria-label="Earth and Moon drawn to true scale"></svg>
+      <p class="note">This is the Earth and Moon to true scale, 30 Earth widths apart. On the same scale the Sun would be more than three of these pictures wide, and about 370 pictures away to the left. No wonder the Moon's shadow so easily misses.</p>
+    </div>
+
+    <h3 class="sub">Eclipses to watch from Kerala</h3>
+    <p class="note">As listed for Kochi. Times and coverage differ a little elsewhere, and cloud has the last word, especially in the monsoon months.</p>
+    <div style="overflow-x:auto"><table class="india">
+      <tr><th>Date</th><th>What you can see</th></tr>
+      <tr><td>2 August 2027</td><td>Partial solar eclipse, about 4 pm to 5:50 pm</td></tr>
+      <tr><td>6 July 2028</td><td>Partial lunar eclipse</td></tr>
+      <tr><td>22 July 2028</td><td>Partial solar eclipse</td></tr>
+      <tr><td>31 December 2028</td><td>Total lunar eclipse, a red Moon on New Year's Eve</td></tr>
+      <tr><td>20 December 2029</td><td>Total lunar eclipse</td></tr>
+      <tr><td>21 May 2031</td><td><strong>Ring ("annular") solar eclipse</strong>, around midday. The central path crosses Kerala and Tamil Nadu.</td></tr>
+    </table></div>
+    <p class="note">Source: <a href="https://www.timeanddate.com/eclipse/in/india/kochi" target="_blank" rel="noopener">Next eclipses in Kochi (timeanddate.com)</a> and <a href="https://en.wikipedia.org/wiki/Solar_eclipse_of_May_21,_2031" target="_blank" rel="noopener">Solar eclipse of 21 May 2031 (Wikipedia)</a>. Check nearer the date for your town.</p>
+  </div>
+
+  <h2>3. Tilt the Moon's orbit: how often?</h2>
   <div class="panel">
     <div class="narr" id="n2"></div>
     <div class="row"><label for="inc">Tilt of the Moon's orbit</label><input type="range" id="inc" min="0" max="10" step="0.05" value="5.15"><span id="incv"></span></div>
@@ -80,7 +134,7 @@ h3.sub{font-size:15px;margin:18px 0 4px;font-weight:600}
     <div class="wide"><svg id="drift" width="100%" viewBox="0 0 680 300" role="img" aria-label="Eclipse dates for 20 years, forming slanted stripes"></svg></div>
   </div>
 
-  <h2>3. The 26,000-year wobble: precession</h2>
+  <h2>4. The 26,000-year wobble: precession</h2>
   <div class="panel">
     <p class="note" style="margin-top:0">The Earth bulges at the equator, and the Sun and Moon pull on that bulge, trying to straighten the axis. A spinning body doesn't just straighten up: its axis swings round in a circle instead, as a leaning top does. One lap takes about 25,800 years at today's rate (you will also see "26,000"). The tilt stays about the same; only the direction of the lean changes.</p>
     <div class="narr" id="n3"></div>
@@ -111,7 +165,7 @@ h3.sub{font-size:15px;margin:18px 0 4px;font-weight:600}
     <div class="card" style="margin-top:8px"><div class="k">In the year chosen above, Makar Sankranti falls about</div><div class="v" id="makar">–</div></div>
   </div>
 
-  <h2>4. Longer rhythms and the ice ages</h2>
+  <h2>5. Longer rhythms and the ice ages</h2>
   <div class="panel">
     <p class="note" style="margin-top:0">Precession is one of three slow changes named after Milutin Milanković, who worked out how they move sunlight around the globe. The <strong>tilt</strong> swings between about 22.1° and 24.5° every 41,000 years. The <strong>shape of the orbit</strong> goes from nearly circular to slightly oval and back, mainly over about 100,000 and 405,000 years. And <strong>precession</strong> decides which season falls closest to the Sun. Ice sheets care most about summer sunlight in the far north: a cool summer fails to melt last winter's snow.</p>
     <div class="row"><label for="mTilt">Tilt</label><input type="range" id="mTilt" min="22.1" max="24.5" step="0.05" value="23.45"><span id="mTiltv"></span></div>
@@ -123,17 +177,18 @@ h3.sub{font-size:15px;margin:18px 0 4px;font-weight:600}
       <div class="card"><div class="k">Midsummer sunlight at 65° north</div><div class="v" id="mQ">–</div><div class="k" id="mQ2"></div></div>
       <div class="card"><div class="k">Whole Earth, whole year</div><div class="v" id="mG">–</div><div class="k">hardly changes</div></div>
     </div>
-    <p class="note">The surprise: the total for the whole Earth barely moves. What changes is <em>where</em> and <em>when</em> the sunlight arrives. Sunlight is only the pacemaker; ice, oceans and carbon dioxide amplify the push. There is also a small 18.6-year nodding of the axis, called nutation, driven by the same turning Moon orbit as in section 2.</p>
+    <p class="note">The surprise: the total for the whole Earth barely moves. What changes is <em>where</em> and <em>when</em> the sunlight arrives. Sunlight is only the pacemaker; ice, oceans and carbon dioxide amplify the push. There is also a small 18.6-year nodding of the axis, called nutation, driven by the same turning Moon orbit as in section 3.</p>
   </div>
 
   <h2>Try this</h2>
   <ol>
     <li><strong>No tilt.</strong> In section 1, set the tilt to 0°. Daylight is 12 hours everywhere, all year.</li>
     <li><strong>Midnight Sun.</strong> Set latitude 70° and slide the date to late June. The Sun never sets. Now try −70°.</li>
-    <li><strong>An eclipse every month.</strong> In section 2, set the Moon's tilt to 0°. Then raise it slowly and watch the eclipses drop away.</li>
-    <li><strong>Pyramid builders' pole star.</strong> In section 3, press "2800 BC". Polaris is nowhere near the pole; Thuban is.</li>
+    <li><strong>Ring of fire.</strong> In section 2, press "Moon far". The shadow's tip stops short of the Earth, and a ring of Sun shows around the Moon.</li>
+    <li><strong>An eclipse every month.</strong> In section 3, set the Moon's tilt to 0°. Then raise it slowly and watch the eclipses drop away.</li>
+    <li><strong>Pyramid builders' pole star.</strong> In section 4, press "2800 BC". Polaris is nowhere near the pole; Thuban is.</li>
     <li><strong>Vega at the top.</strong> Wind forward to about the year 13,700, and note which month the Earth is closest to the Sun.</li>
-    <li><strong>A hot northern summer.</strong> In section 4, press "11,000 years ago" and compare the midsummer sunlight with today's.</li>
+    <li><strong>A hot northern summer.</strong> In section 5, press "11,000 years ago" and compare the midsummer sunlight with today's.</li>
   </ol>
 
   <h2>What's going on</h2>
@@ -189,9 +244,10 @@ h3.sub{font-size:15px;margin:18px 0 4px;font-weight:600}
     <summary>How it's computed</summary>
     <h3>The steps</h3>
     <ol>
-      <li><strong>Sunlight (sections 1 and 4).</strong> Declination from sin δ = sin ε · sin λ. Half the day length, H, from cos H = −tan φ · tan δ. Average sunlight over 24 hours = (1361/π) · (a/r)² · (H sin φ sin δ + cos φ cos δ sin H). The date and distance come from Kepler's equation.</li>
-      <li><strong>Eclipses (section 2).</strong> For every new and full moon, the Moon's distance from the line is taken as tilt × sin F, with F its average angle from the crossing point. Limits: 1.55° solar, 1.00° lunar, 1.58° faint lunar.</li>
-      <li><strong>Precession (section 3).</strong> The pole circles at 23.44° radius, 50.29″ a year. The closest point to the Sun advances 1.72° a century against the equinox. The tilt and the shape of the orbit are held at today's values.</li>
+      <li><strong>Sunlight (sections 1 and 5).</strong> Declination from sin δ = sin ε · sin λ. Half the day length, H, from cos H = −tan φ · tan δ. Average sunlight over 24 hours = (1361/π) · (a/r)² · (H sin φ sin δ + cos φ cos δ sin H). The date and distance come from Kepler's equation.</li>
+      <li><strong>Shadows (section 2).</strong> The shadow cones follow from the sizes of the Sun (radius 695,700 km), Earth (6,371 km) and Moon (1,737 km) and the distances between them, with the Sun held at its average distance. The share hidden is the overlap of two discs. The Earth's shadow is widened by 2% to allow for its air. Side views are not to scale.</li>
+      <li><strong>Eclipse calendar (section 3).</strong> For every new and full moon, the Moon's distance from the line is taken as tilt × sin F, with F its average angle from the crossing point. Limits: 1.55° solar, 1.00° lunar, 1.58° faint lunar.</li>
+      <li><strong>Precession (section 4).</strong> The pole circles at 23.44° radius, 50.29″ a year. The closest point to the Sun advances 1.72° a century against the equinox. The tilt and the shape of the orbit are held at today's values.</li>
     </ol>
     <h3>How we checked it</h3>
     <ul id="checks">
@@ -260,7 +316,70 @@ function seasons(){const eps=+$('tilt').value,lat=+$('lat').value,day=+$('day').
 const set=(o,f)=>{for(const k in o)$(k).value=o[k];f()};
 chips('p1',[['June solstice',()=>set({day:171},seasons)],['December solstice',()=>set({day:354},seasons)],['No tilt',()=>set({tilt:0},seasons)],['Real tilt',()=>set({tilt:23.4},seasons)],['Like Uranus, nearly on its side',()=>set({tilt:90},seasons)]]);
 
-// ---------- 2. eclipses (mean new and full moons) ----------
+// ---------- 2. who blocks whom: shadow geometry ----------
+const RS=695700,RE=6371,RM=1737.4,AU=149597870;
+// solar: Moon centre d km from Earth centre; observer x km from the shadow's axis
+function solar(d,x){const D0=d-RE,L=(AU-d)*RM/(RS-RM),s=Math.asin(RS/AU),m=Math.asin(RM/D0),sep=x*(1/D0-1/AU);
+ let area=0;if(sep<=Math.abs(s-m))area=Math.min(1,(m/s)**2);else if(sep<s+m){const a=Math.acos((sep*sep+s*s-m*m)/(2*sep*s)),b=Math.acos((sep*sep+m*m-s*s)/(2*sep*m));
+  area=(s*s*(a-Math.sin(2*a)/2)+m*m*(b-Math.sin(2*b)/2))/(Math.PI*s*s)}
+ const type=sep>=s+m?'none':sep<=Math.abs(s-m)?(m>=s?'total':'ring'):'partial';
+ return {D0,L,s,m,sep,area,type,core:Math.abs(RM-D0*(RS-RM)/(AU-d))*2,pen:RM+D0*(RS+RM)/(AU-d)}}
+function solarDraw(){const d=+$('md').value,x=+$('off').value,r=solar(d,x);
+ $('mdv').textContent=fmt(d)+' km';$('offv').textContent=fmt(x)+' km';
+ $('gType').textContent={none:'No eclipse',partial:'Partial eclipse',total:'Total eclipse',ring:'Ring (annular) eclipse'}[r.type];
+ $('gCov').textContent=(r.area*100).toFixed(r.area>0.99&&r.area<1?1:0)+'%';
+ $('gWk').textContent=r.L>=r.D0?'Width of the total-eclipse spot':'Width of the ring-eclipse spot';$('gW').textContent=fmt(r.core)+' km';$('gP').textContent=fmt(r.pen)+' km';
+ $('n6').innerHTML='<strong>'+(r.L>=r.D0?'The dark core reaches the ground.':'The dark core stops '+fmt(r.D0-r.L)+' km short of the ground.')+'</strong> '+
+  {total:'You are inside it: the Sun is completely hidden, the sky darkens and the corona appears.',ring:'The Moon looks slightly smaller than the Sun, so a bright ring is left around it.',partial:'You are in the penumbra: the Moon takes a bite out of the Sun.',none:'You are outside the shadow altogether. For you it is an ordinary day.'}[r.type];
+ // side view (not to scale)
+ const g=$('side');g.innerHTML='';const cy=120,sx=20,sr=100,mx=330,mr=16,ex=600,er=62,surf=ex-er;
+ el('circle',{cx:sx,cy,r:sr,fill:SUN},g);
+ // dark-core tip: its miss or overshoot is exaggerated so that it can be seen
+ const tip=surf+Math.max(-110,Math.min(55,(r.L-r.D0)/r.D0*1600)),spread=r.pen/4000*54;
+ el('circle',{cx:ex,cy,r:er,fill:'#85B7EB'},g);
+ el('path',{d:'M'+mx+' '+(cy-mr)+'L'+surf+' '+(cy-spread)+'L'+surf+' '+(cy+spread)+'L'+mx+' '+(cy+mr)+'Z',fill:'#444441','fill-opacity':.22},g);
+ const cut=Math.min(tip,surf),hw=mr*(1-(cut-mx)/(tip-mx));
+ el('path',{d:'M'+mx+' '+(cy-mr)+'L'+cut+' '+(cy-hw)+'L'+cut+' '+(cy+hw)+'L'+mx+' '+(cy+mr)+'Z',fill:'#1b1b19','fill-opacity':.85},g);
+ if(tip<surf)poly(g,[[tip,cy],[surf,cy-4]],'var(--t)',1,'3 3'),poly(g,[[tip,cy],[surf,cy+4]],'var(--t)',1,'3 3');
+ line(g,sx,cy-sr,mx,cy-mr,SUN,.8,'4 4');line(g,sx,cy+sr,mx,cy+mr,SUN,.8,'4 4');
+ el('circle',{cx:mx,cy,r:mr,fill:'#8a8980'},g);
+ const oy=Math.min(er-1,x/4000*54),ox=ex-Math.sqrt(er*er-oy*oy);el('circle',{cx:ox,cy:cy+oy,r:5,fill:ORANGE,stroke:'#fff','stroke-width':1.5},g);
+ txt('Sun',{x:62,y:232,class:'ts'},g);txt('Moon',{x:mx,y:cy-24,class:'ts','text-anchor':'middle'},g);txt('Earth',{x:ex,y:200,class:'ts','text-anchor':'middle'},g);txt('orange dot: you',{x:ex,y:216,class:'ts','text-anchor':'middle'},g);
+ // view from the ground
+ const v=$('ground');v.innerHTML='';const c=160,k=60/r.s,R=60,mrad=r.m*k,dx=r.sep*k,night=r.type==='total';
+ el('rect',{x:0,y:0,width:320,height:230,rx:8,fill:night?'#05070f':r.area>0.9?'#27456b':r.area>0.6?'#4a7fb5':'#7fb6e8'},v);
+ if(night){[[34,40],[280,60],[58,190],[266,176]].forEach(([a,b])=>el('circle',{cx:a,cy:b,r:1.5,fill:'#fff'},v));[2,1.6,1.3].forEach(f=>el('circle',{cx:c,cy:110,r:R*f,fill:'#dfe8ff','fill-opacity':.12},v))}
+ el('circle',{cx:c,cy:110,r:R,fill:'#FFD34D'},v);el('circle',{cx:c+dx,cy:110,r:mrad,fill:night?'#05070f':'#23262e'},v);
+ const cap=txt('what you see in the sky (sizes of the discs are exact)',{x:c,y:220,class:'ts','text-anchor':'middle'},v);cap.style.fill=night||r.area>0.6?'#e6ecf7':'#10233a'}
+['md','off'].forEach(i=>$(i).oninput=solarDraw);
+chips('p6',[['Moon near',()=>set({md:357000,off:0},solarDraw)],['Moon far: ring of fire',()=>set({md:405000,off:0},solarDraw)],['Stand 1,500 km away',()=>set({off:1500},solarDraw)],['Stand 4,000 km away',()=>set({off:4000},solarDraw)]]);
+
+// lunar: Earth's shadow at the Moon's average distance
+const MD=384400,UMB=1.02*(RE-MD*(RS-RE)/AU),PEN=1.02*(RE+MD*(RS+RE)/AU),VREL=3400; // km/h, Moon relative to the shadow
+const lunarType=r=>r<=UMB-RM?'total':r<UMB+RM?'partial':r<PEN+RM?'faint':'none';
+function lunarDraw(){const x=+$('lx').value,y=+$('ly').value,r=Math.hypot(x,y),now=lunarType(r),best=lunarType(y);
+ const hrs=x/VREL;$('lxv').textContent=Math.abs(hrs)<0.05?'mid-eclipse':Math.abs(hrs).toFixed(1)+(hrs<0?' h before':' h after');$('lyv').textContent=fmt(y)+' km';
+ const totalH=y<UMB-RM?2*Math.sqrt((UMB-RM)**2-y*y)/VREL:0;
+ $('n7').innerHTML='<strong>'+{total:'A total lunar eclipse',partial:'A partial lunar eclipse',faint:'Only a faint (penumbral) eclipse',none:'No eclipse'}[best]+(totalH?', with the Moon fully in the dark core for about '+Math.round(totalH*60)+' minutes.':'.')+'</strong> '+
+  {total:'Right now the whole Moon is inside the umbra, glowing red.',partial:'Right now part of the Moon is in the umbra.',faint:'Right now the Moon is only in the penumbra: a slight dimming that is easy to miss.',none:'Right now the Moon is in full sunlight.'}[now];
+ const g=$('lunar');g.innerHTML='';const cx=230,cy=145,k=0.0165;
+ el('rect',{x:0,y:0,width:460,height:340,rx:8,fill:'#0b1424'},g);
+ el('circle',{cx,cy,r:PEN*k,fill:'#9aa3b5','fill-opacity':.2},g);el('circle',{cx,cy,r:UMB*k,fill:'#000','fill-opacity':.75,stroke:'#9FB4D8','stroke-width':.7},g);
+ line(g,0,cy+y*k,460,cy+y*k,'#9FB4D8',.7,'4 4');
+ const px=cx+x*k,py=cy+y*k,mr=RM*k,defs=el('defs',{},g),clip=el('clipPath',{id:'inUmbra'},defs);el('circle',{cx,cy,r:UMB*k},clip);
+ el('circle',{cx:px,cy:py,r:mr,fill:r<PEN?'#cfcbbd':'#f1eee0'},g);
+ el('circle',{cx:px,cy:py,r:mr,fill:now==='total'?'#B4512F':'#5a2a1c','clip-path':'url(#inUmbra)'},g);
+ const say=(s,a)=>{txt(s,a,g).style.fill='#dfe6f5'};say('umbra (Earth’s dark core)',{x:cx,y:cy-UMB*k+18,class:'ts','text-anchor':'middle'});say('penumbra',{x:cx,y:Math.max(14,cy-PEN*k+16),class:'ts','text-anchor':'middle'})}
+['lx','ly'].forEach(i=>$(i).oninput=lunarDraw);
+let lt=null;const lstop=()=>{clearInterval(lt);lt=null;$('lplay').textContent='Play'};
+$('lplay').onclick=()=>{if(lt){lstop();return}if(+$('lx').value>=11000)$('lx').value=-11000;if(+$('lx').value===0)$('lx').value=-11000;$('lplay').textContent='Pause';
+ lt=setInterval(()=>{$('lx').value=+$('lx').value+200;lunarDraw();if(+$('lx').value>=11000)lstop()},60)};
+
+$('scaleBtn').onclick=()=>{const box=$('scaleBox');box.hidden=!box.hidden;$('scaleBtn').textContent=box.hidden?'Show the true scale':'Hide the true scale'};
+(()=>{const g=$('scale'),k=640/MD;el('circle',{cx:20,cy:28,r:RE*k,fill:'#378ADD'},g);el('circle',{cx:20+MD*k,cy:28,r:RM*k,fill:'#8a8980'},g);
+ txt('Earth',{x:6,y:56,class:'ts'},g);txt('Moon',{x:20+MD*k,y:56,class:'ts','text-anchor':'middle'},g)})();
+
+// ---------- 3. eclipses (mean new and full moons) ----------
 const LIM={sun:1.55,umbra:1.00,pen:1.58};
 const yearStart=y=>Date.UTC(y,0,1)/864e5+2440587.5; // Julian day of 1 January
 function moons(year,inc){const a=yearStart(year),b=yearStart(year+1),out=[];
@@ -289,7 +408,7 @@ function eclipses(){const inc=+$('inc').value,year=+$('yr').value,ms=moons(year,
  MONTHS.forEach((n,i)=>txt(n.slice(0,3),{x:X(ML.slice(0,i).reduce((a,b)=>a+b,0)+15),y:294,class:'ts','text-anchor':'middle'},h))}
 ['inc','yr'].forEach(i=>$(i).oninput=eclipses);
 
-// ---------- 3. precession ----------
+// ---------- 4. precession ----------
 const OB=23.4393,RATE=50.29/3600; // degrees of precession per year
 // J2000 right ascension (hours) and declination (degrees)
 const STARS=[['Polaris',2.5303,89.264],['Vega',18.6156,38.784],['Thuban',14.0731,64.376],['Kochab',14.8451,74.156],['Errai',23.6558,77.632],['Alderamin',21.3097,62.586],['Deneb',20.6905,45.280]];
@@ -334,7 +453,7 @@ function precession(){const y=+$('when').value;$('whenv').textContent=yearName(y
 $('when').oninput=precession;
 chips('p3',[['9200 BC',()=>set({when:-9200},precession)],['2800 BC: Thuban',()=>set({when:-2800},precession)],['130 BC: Hipparchus',()=>set({when:-130},precession)],['Today',()=>set({when:2026},precession)],['13,700: Vega',()=>set({when:13700},precession)]]);
 
-// ---------- 4. Milankovitch ----------
+// ---------- 5. Milankovitch ----------
 const MPERI=l=>dateName(MAR+daysFromMar(l,+$('mEcc').value,l));
 const global=e=>S0/4/Math.sqrt(1-e*e);
 function milan(){const eps=+$('mTilt').value,e=+$('mEcc').value,peri=+$('mPeri').value;
@@ -357,7 +476,7 @@ document.querySelectorAll('.try').forEach(b=>b.onclick=()=>{const k=b.dataset.tr
  if(k==='hip'){set({when:-130},precession);go('sky')}
  if(k==='saros'){set({inc:5.15,yr:2009},eclipses);go('drift')}});
 
-seasons();eclipses();precession();milan();
+seasons();solarDraw();lunarDraw();eclipses();precession();milan();
 </script>
 </body>
 </html>

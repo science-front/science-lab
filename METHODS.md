@@ -839,6 +839,19 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - **Section 4:** midsummer (λ = 90°) Q at 65° N; global annual mean S/4/√(1−e²). The "11,000" and "22,000 years
   ago" presets are rounded orbital values from background knowledge.
 
+### Shadows ("Who blocks whom", page section 2; later page sections moved to 3, 4, 5)
+- R_sun 695,700, R_earth 6,371, R_moon 1,737.4 km; Sun fixed at 1 AU. Moon umbra length (AU - d) R_m / (R_s - R_m);
+  observer-to-Moon distance D = d - R_earth; disc separation seen x km off axis: x (1/D - 1/AU). Covered share is the
+  two-circle overlap area (`solar()`).
+- Lunar: Earth's umbra and penumbra radii at 384,400 km, enlarged 2% for the atmosphere; Moon crosses at 3,400 km/h
+  on a straight path (`lunarDraw()`).
+- Checks: umbra length 373,570 km at mean distance; total spot 219 km wide at perigee; edge of totality found by
+  bisection 107.06 km vs half the spot width 106.99 km; overlap area 0.4751 vs Monte Carlo 0.4756; longest totality
+  104 min (real maximum about 107).
+- Limitations: spot widths are measured across the shadow, not along tilted ground; side view not to scale.
+- Kerala table: timeanddate.com's Kochi page, read 2026-12-10. The 2031 path crossing Kerala and Tamil Nadu is from
+  web search results. The 3.8 cm/yr recession figure is from background knowledge.
+
 ### Checks run
 - Eclipses 2026–2028 vs published predictions (from background knowledge): 6 of 6 solar within 1 day; all lunar
   found; 2027-02-20 classed umbral (really penumbral), 2028-01-12 penumbral (really partial).
