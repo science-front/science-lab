@@ -113,6 +113,26 @@ svg text.th{font-size:13px;font-weight:600;fill:var(--text-primary)}
   <p>The pair is described by ψ<sub>left</sub>(y)·|H⟩ + ψ<sub>right</sub>(y)·|V⟩. Each screen position is drawn from the total probability |ψ<sub>left</sub>|² + |ψ<sub>right</sub>|². When you measure, each partner gives result A with probability |cos φ·ψ<sub>left</sub> + sin φ·ψ<sub>right</sub>|² divided by that total, using the photon's recorded position. That's exactly what quantum mechanics predicts for the pair, in either order. Settings: 633 nm light, slits 0.3 mm apart and 0.1 mm wide, screen 1 m away. This version is based on real experiments with polarization-tagged photons.</p>
   <p class="note">See also: <a href="../double-slit/">Double-slit experiment</a>.</p>
 
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Where each photon lands.</strong> The screen pattern for tagged photons is the single-slit hump, sinc²(πay/λL). Each photon's position is drawn at random from that hump and stored.</li>
+      <li><strong>Later, the partner lab.</strong> When you press Measure, each stored photon's partner gets result A with chance ½[1 + sin 2φ · cos(2πdy/λL)], which depends on where that photon landed and on the polarizer angle φ. Otherwise it's B.</li>
+      <li><strong>Why the order doesn't matter.</strong> Drawing the screen position first and the partner result afterwards gives exactly the same combined statistics as quantum mechanics predicts, whichever happens first in a real lab.</li>
+      <li><strong>Sorting, not changing.</strong> The screen positions are never touched; the measurement only decides each dot's colour.</li>
+    </ol>
+    <h3>The visibility numbers</h3>
+    <p>Each histogram bin is first divided by the smooth hump, then bins at bright-fringe positions are compared with bins at dark ones. Without dividing by the hump, a plain hump would read about 0.09 and could be mistaken for faint fringes. The "theory" value uses the same method on the predicted counts.</p>
+    <h3>How we checked it</h3>
+    <ul>
+      <li>φ = 0° or 90° (read the tags): visibility 0.00–0.03 everywhere, as expected.</li>
+      <li>φ = 45° (erase): A shows fringes at 0.89 (theory 0.88), B anti-fringes at 0.94 (theory 0.94), and the total still 0.00–0.01.</li>
+      <li>The stored screen positions are identical before and after measuring.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#3-quantum-eraser-quantum-eraser">METHODS.md § 3</a>.</p>
+  </details>
+
   <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
 </div>
 <script>

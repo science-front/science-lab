@@ -60,4 +60,13 @@ input[type="range"] { accent-color: var(--accent); }
 svg .ts { font-size: 12px; fill: var(--text-secondary); font-family: inherit; }
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 @media (max-width: 520px) { .panel { padding: 12px 10px; } }
+/* Fold-out "How it's computed" box at the bottom of each demo */
+details.how { margin: 28px 0 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 0 16px; }
+details.how > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--text-primary); list-style-position: inside; }
+details.how > summary:hover { color: var(--accent); }
+details.how[open] { padding-bottom: 14px; }
+details.how h3 { font-size: 15px; font-weight: 600; margin: 14px 0 4px; color: var(--text-primary); }
+details.how p, details.how li { font-size: 14px; }
+details.how ol, details.how ul { padding-left: 20px; margin: 4px 0; }
+details.how code { font-size: 13px; }
 footer { margin-top: 40px; font-size: 13px; color: var(--text-muted); }

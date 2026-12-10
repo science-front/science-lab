@@ -57,6 +57,25 @@ canvas#board{width:100%;aspect-ratio:5/4;border-radius:8px;background:var(--bg2)
   <h2>The maths</h2>
   <p>A ball that bounces right k times out of n lands in bin k. The chance is C(n, k) · p<sup>k</sup> · (1 − p)<sup>n−k</sup>, where C(n, k) counts the different paths to that bin: that's Pascal's triangle. The average bin is n·p and the spread is σ = √(n·p·(1 − p)). Francis Galton built the first board in 1873.</p>
 
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>One ball.</strong> At each row, a random number decides left or right, with the chance of right set by the slider. The ball's bin is how many times it went right.</li>
+      <li><strong>The animation.</strong> The animated ball follows the same left/right sequence that decided its bin, so it really passes those pegs.</li>
+      <li><strong>The dots.</strong> The exact chance of each bin is C(n, k) · p<sup>k</sup> · (1 − p)<sup>n−k</sup> (the binomial distribution), multiplied by the number of balls.</li>
+      <li><strong>The line.</strong> The bell curve (normal distribution) with the same average, n·p, and spread, √(n·p·(1 − p)).</li>
+      <li><strong>The fit.</strong> χ²/dof compares the bins with the dots. Around 1 means the balls match as well as randomness allows; a single run of 1.5–2 happens by chance.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul>
+      <li>The bin chances always add up to 1, and 4 rows give Pascal's 1, 4, 6, 4, 1.</li>
+      <li>With 50,000 balls the measured average and spread match n·p and √(n·p·(1 − p)) for every setting tested.</li>
+      <li>Over 30 runs, χ²/dof averaged 1.03 and 1.06: exactly what genuine randomness gives.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#7-galton-board-galton-board">METHODS.md § 7</a>.</p>
+  </details>
+
   <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
 </div>
 <script>

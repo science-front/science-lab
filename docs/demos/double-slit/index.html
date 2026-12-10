@@ -248,6 +248,31 @@ setup();requestAnimationFrame(loop);
   <p>The "observer" doesn't need to be a person. Any interaction that records which slit the particle took destroys the interference.</p>
   <p><strong>Next:</strong> in the <a href="../quantum-eraser/">quantum eraser</a>, the which-slit information is recorded but can be erased afterwards, and the fringes come back.</p>
 
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Each slit's wave.</strong> For every point on the screen, the program works out the light wave arriving from each slit using Fresnel diffraction. That needs two special functions (the Fresnel integrals), calculated with a series for small values and a different formula for large ones, where the series would lose accuracy.</li>
+      <li><strong>Add or don't add.</strong> Detector off: the two waves are added first, then squared, so they can cancel (dark fringes). Detector on: each slit's wave is squared on its own, so nothing cancels.</li>
+      <li><strong>A table of chances.</strong> The result is stored as a running total across the screen, with about 8 points per fringe (4,000 to 40,000 points).</li>
+      <li><strong>Where each particle lands.</strong> A random number picks a spot from that table, so busy regions are picked often and dark fringes almost never.</li>
+      <li><strong>Which slit.</strong> A particle gets through if its random height falls inside a slit as drawn, so "Hit the barrier" follows the picture, not the real millimetres.</li>
+    </ol>
+    <h3>The numbers on the cards</h3>
+    <ul>
+      <li><strong>Regime</strong> is d·a/(λL): below 0.3 the waves overlap fully (far field); above 5 each slit makes its own stripe (near field).</li>
+      <li><strong>Fringe visibility</strong> compares bins at bright-fringe positions with bins at dark ones: 1 means perfect fringes, 0 means none.</li>
+      <li><strong>Pattern fits best</strong> compares your histogram with both predictions (interference or not) using a χ² test, where about 1 means a good fit.</li>
+    </ul>
+    <h3>How we checked it</h3>
+    <ul>
+      <li>The Fresnel integrals match published values to within 2 × 10⁻⁷.</li>
+      <li>With the screen far away, the pattern matches the textbook formula to 0.05%.</li>
+      <li>5,000 particles in each preset, detector off and on: the histograms matched theory every time (χ²/dof 0.9–1.1), with a 50/50 left/right split.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#1-double-slit-experiment-double-slit">METHODS.md § 1</a>.</p>
+  </details>
+
   <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
 </div>
 </body>

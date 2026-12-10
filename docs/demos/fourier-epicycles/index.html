@@ -101,6 +101,27 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
   <h2>What the simulation does</h2>
   <p>The outline (including any see-through joins) is resampled into 512 evenly spaced points, treated as complex numbers z, and put through a discrete Fourier transform, c<sub>k</sub> = (1/512) Σ z<sub>j</sub> e<sup>−2πikj/512</sup>. The circles are sorted by radius |c<sub>k</sub>|, and the first N of them are chained tip to tail. With all 512 circles the drawing is reproduced exactly at those points.</p>
 
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Even spacing.</strong> The drawing, including any see-through joins, is turned into 512 points evenly spaced along its length, each treated as a complex number x + iy.</li>
+      <li><strong>The Fourier transform.</strong> A discrete Fourier transform turns those 512 points into 512 circles, one per spinning speed from −256 to 255 turns per loop. It's calculated directly (512 × 512 sums), which is fast enough here.</li>
+      <li><strong>Biggest first.</strong> The circles are sorted by size, and the first N are chained tip to tail. Their tip traces the drawing.</li>
+      <li><strong>Open drawings and signatures.</strong> Strokes are joined end to start by straight lines (or by going back along the drawing), making one loop. The program remembers which parts are real strokes and draws the joins almost see-through.</li>
+      <li><strong>The error card.</strong> The average distance between the N-circle trace and your drawing, measured only on the parts you drew.</li>
+      <li><strong>Saving.</strong> A saved file is just the circles: each one's speed and starting arm position. Share links pack the same numbers into 16-bit values, with a scale chosen per drawing so they stay precise.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul>
+      <li>With all 512 circles every shape comes back exactly (error about 10⁻¹³ %).</li>
+      <li>Parseval's theorem holds exactly: the drawing's total "energy" equals the circles'.</li>
+      <li>The square uses only speeds 1, −3, 5, −7, …, as the theory predicts.</li>
+      <li>Saved files and share links recreate a drawing to within 0.01–0.05 pixels.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#6-fourier-epicycles-fourier-epicycles">METHODS.md § 6</a>.</p>
+  </details>
+
   <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
 </div>
 <script>

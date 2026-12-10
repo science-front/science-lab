@@ -91,6 +91,25 @@ canvas.view{width:100%;aspect-ratio:1/1;border-radius:8px;background:#000;displa
   <h2>What the simulation does</h2>
   <p>Light around a non-spinning black hole follows the exact orbit equation from general relativity, d²u/dφ² = 3(GM/c²)u² − u, where u = 1/r. Section 1 integrates that equation step by step for each ray. Section 2 works out, for every pixel, how far the light bends on its way to you (the same equation, solved as an integral), and looks up which part of the distant sky it came from. It doesn't include the black hole's spin, or glowing gas around it.</p>
 
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>The light-orbit equation.</strong> In general relativity, light around a non-spinning black hole follows d²u/dφ² = 3u² − u, where u = 1/r and distances are in units of GM/c².</li>
+      <li><strong>Drawing rays (section 1).</strong> Each ray starts far to the left and is stepped forward with the Runge–Kutta method in small steps (0.003 radians) until it escapes or reaches the horizon.</li>
+      <li><strong>Bending angles.</strong> The total bend is also found from an integral up to the ray's closest point. That integral divides by zero at the closest point, so it's rewritten with a change of variable that removes the problem.</li>
+      <li><strong>The sky view (section 2).</strong> For each pixel, the program works out how close that ray passes the black hole and how far it bends, then looks up that direction on a picture of the whole sky. Rays aimed inside √27 ≈ 5.2 fall in and stay black: the shadow.</li>
+      <li><strong>A table near the edge.</strong> Bending angles are stored in a table packed very densely near √27, because the bending shoots up to infinity there; an evenly spaced table would miss the thin photon ring.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul>
+      <li>The step-by-step rays and the integral agree to 0.01° for every case tested.</li>
+      <li>Far from the hole (b = 100) the bend is 0.041223 rad, matching the textbook series value 0.041221.</li>
+      <li>The rendered shadow is 14.52° across at distance 40, against 14.5° predicted; M87* and Sgr A* come out at 40 and 54 µas, close to the Event Horizon Telescope's 42 and 52.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#4-black-hole-up-close-black-hole">METHODS.md § 4</a>.</p>
+  </details>
+
   <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
 </div>
 <script>

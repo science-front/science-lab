@@ -98,6 +98,24 @@ select{min-width:70px}
   <h2>What the simulation does</h2>
   <p>It uses the exact solution: ψ = R<sub>nl</sub>(r) · Y<sub>lm</sub>(θ, φ), where R contains a Laguerre polynomial and Y is a real spherical harmonic. Each measurement picks a distance from the exact radial probability and a direction from |Y|², so the dots follow quantum mechanics' predictions. Wavelengths come from the Rydberg formula for hydrogen.</p>
 
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>The exact wavefunction.</strong> ψ = R(r) · Y(θ, φ). The distance part R uses a Laguerre polynomial and the direction part Y a spherical harmonic, both built with standard step-by-step formulas. Y uses the "real" form, so you get the p<sub>x</sub>, d<sub>xy</sub> and similar shapes chemists draw.</li>
+      <li><strong>One measurement.</strong> First a distance is picked at random from r²R², the chance of being at each distance. Then a direction is picked by trying random directions and keeping each with a chance proportional to |Y|². Together that gives points spread exactly like |ψ|².</li>
+      <li><strong>The pictures.</strong> The cloud shows the measured points (blue where ψ is positive, orange where negative). The slice computes ψ on a 180 × 180 grid through the nucleus, with brightness boosted so the nodes stand out.</li>
+      <li><strong>The colours of light.</strong> Level energies are −13.6 eV / n². A jump between levels gives one photon, whose wavelength comes from the Rydberg formula for hydrogen.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul>
+      <li>Every orbital from 1s to 4f adds up to a total probability of exactly 1, and the average distances match the formula (3n² − l(l+1))/2 Bohr radii.</li>
+      <li>20,000 measurements of 3d<sub>z²</sub> averaged 10.50 a₀ against 10.50 expected; 2p<sub>z</sub> gave ⟨cos²θ⟩ = 0.601 against 0.600.</li>
+      <li>The Balmer lines come out at 656.5, 486.3, 434.2 and 410.3 nm, matching real hydrogen.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#5-hydrogen-atom-hydrogen-atom">METHODS.md § 5</a>.</p>
+  </details>
+
   <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
 </div>
 <script>
