@@ -101,7 +101,7 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
   <h2>What the simulation does</h2>
   <p>The outline (including any see-through joins) is resampled into 512 evenly spaced points, treated as complex numbers z, and put through a discrete Fourier transform, c<sub>k</sub> = (1/512) Σ z<sub>j</sub> e<sup>−2πikj/512</sup>. The circles are sorted by radius |c<sub>k</sub>|, and the first N of them are chained tip to tail. With all 512 circles the drawing is reproduced exactly at those points.</p>
 
-  <footer>Part of <a href="../../">Science Lab</a> by <a href="../../../">Kalpaka Studio</a>.</footer>
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
 </div>
 <script>
 const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',NP=512,CW=900,CH=600;
@@ -210,7 +210,8 @@ $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'P
 // File format (JSON): circles are [speed k, x, y] in canvas pixels, biggest first.
 // "visible" lists the parts of the loop (0..1) that are real strokes; the rest is drawn see-through.
 let saveWhat='used';
-function saveData(){const n=saveWhat==='all'?coef.length:K();return{type:'kalpaka-fourier-drawing',version:1,circlesInUse:K(),
+const DRAWING_TYPES=['science-lab-fourier-drawing','kalpaka-fourier-drawing']; // second one: files saved before the move
+function saveData(){const n=saveWhat==='all'?coef.length:K();return{type:DRAWING_TYPES[0],version:1,circlesInUse:K(),
  visible:isOpen?spans.map(([a,b])=>[+a.toFixed(5),+b.toFixed(5)]):[],circles:coef.slice(0,n).map(c=>[c.k,+c.re.toFixed(3),+c.im.toFixed(3)])}}
 // Compact binary version for links: 16-bit numbers, then base64url. Positions are stored in steps of
 // 1/S pixel, where S is chosen per drawing so the biggest circle just fits (finer steps for smaller drawings).
@@ -220,8 +221,8 @@ function pack(d){const big=Math.max(1e-6,...d.circles.map(([,x,y])=>Math.max(Mat
  const b=new Uint8Array(new Int16Array(a).buffer);let s='';b.forEach(v=>s+=String.fromCharCode(v));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unpack(str){const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);const a=new Int16Array(b.buffer.slice(0,b.length-b.length%2));
  if(a[0]!==2)throw new Error('version');let i=5;const n=a[1],use=a[2],nv=a[3],S=a[4],visible=[],circles=[];if(S<1)throw new Error('scale');for(let v=0;v<nv;v++){visible.push([a[i]/32767,a[i+1]/32767]);i+=2}
- if(a.length<i+3*n)throw new Error('short');for(let c=0;c<n;c++){circles.push([a[i],a[i+1]/S,a[i+2]/S]);i+=3}return{type:'kalpaka-fourier-drawing',version:1,circlesInUse:use,visible,circles}}
-function openData(d,source){if(!d||d.type!=='kalpaka-fourier-drawing'||!Array.isArray(d.circles)||!d.circles.length)throw new Error('not a drawing');
+ if(a.length<i+3*n)throw new Error('short');for(let c=0;c<n;c++){circles.push([a[i],a[i+1]/S,a[i+2]/S]);i+=3}return{type:DRAWING_TYPES[0],version:1,circlesInUse:use,visible,circles}}
+function openData(d,source){if(!d||!DRAWING_TYPES.includes(d.type)||!Array.isArray(d.circles)||!d.circles.length)throw new Error('not a drawing');
  coef=d.circles.map(([k,re,im])=>({k:Math.round(k),re:+re,im:+im,r:Math.hypot(re,im)})).sort((a,b)=>b.r-a.r);
  spans=Array.isArray(d.visible)&&d.visible.length?d.visible.map(([a,b])=>[+a,+b]):[[0,1]];isOpen=spans.length>1||spans[0][0]>1e-6||spans[0][1]<1-1e-6;
  lastStrokes=null;userStrokes=[];shape='saved';document.querySelectorAll('#shapes button').forEach(b=>b.setAttribute('aria-pressed','false'));$('drawTools').style.display='none';
