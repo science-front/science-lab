@@ -55,11 +55,13 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
       <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="showOrig" checked>Show original</label>
     </div>
     <div class="cards">
-      <div class="card"><div class="k">Circles used</div><div class="v" id="cK">–</div></div>
+      <div class="card"><div class="k">Circles used</div><div class="v" id="cK">–</div><div class="k" id="cK2" style="margin-top:2px"></div></div>
       <div class="card"><div class="k">Average error</div><div class="v" id="cErr">–</div></div>
       <div class="card"><div class="k">Share of the shape's "energy" captured</div><div class="v" id="cEn">–</div></div>
       <div class="card"><div class="k">Joining part</div><div class="v" id="cJ" style="font-size:14px">–</div></div>
     </div>
+    <div class="ctl btns" id="needRow" style="margin-top:12px"><span>Circles needed</span></div>
+    <p class="note" id="needNote" style="margin-top:0"></p>
 
     <h3 style="font-size:15px;margin:18px 0 4px">Save and share</h3>
     <p class="note" style="margin-top:0">The picture is nothing but its circles: each one is three numbers (how fast it spins, and where its arm starts). Save those numbers and anyone can recreate the drawing.</p>
@@ -110,6 +112,8 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
       <li><strong>Biggest first.</strong> The circles are sorted by size, and the first N are chained tip to tail. Their tip traces the drawing.</li>
       <li><strong>Open drawings and signatures.</strong> Strokes are joined end to start by straight lines (or by going back along the drawing), making one loop. The program remembers which parts are real strokes and draws the joins almost see-through.</li>
       <li><strong>The error card.</strong> The average distance between the N-circle trace and your drawing, measured only on the parts you drew.</li>
+      <li><strong>Circles needed.</strong> For each target, the program searches for the fewest circles that meet it: average error within 1% or 0.1%, "pixel-perfect" (never more than half a pixel away), or exact. Exact counts every circle that isn't zero. Symmetric shapes have many circles that are exactly zero: the square needs only 128 of 512.</li>
+      <li><strong>What you see.</strong> Every circle in use is drawn, even ones smaller than a pixel. The speed-0 term doesn't spin; it's a fixed arm (dashed) that puts the drawing in the right place.</li>
       <li><strong>Saving.</strong> A saved file is just the circles: each one's speed and starting arm position. Share links pack the same numbers into 16-bit values, with a scale chosen per drawing so they stay precise.</li>
     </ol>
     <h3>How we checked it</h3>
@@ -167,7 +171,27 @@ function load(strokes,open){lastStrokes=strokes;isOpen=!!open;const fwd=[],idx=[
  coef=dft(pts);afterLoad()}
 // Shared by drawings and saved files: reset the animation and recompute the charts
 function afterLoad(){t=0;trail=[];const M=coef.length;$('k').max=M;if(+$('k').value>M)$('k').value=M;
- const ks=[];for(let K=1;K<=M;K=K<8?K+1:Math.ceil(K*1.25))ks.push(K);if(ks[ks.length-1]!==M)ks.push(M);const sz=size();errCurve=ks.map(K=>[K,errorFor(K)/sz*100]);drawSpec();drawErr();stats();$('linkBox').style.display='none';$('saveInfo').textContent=''}
+ const ks=[];for(let K=1;K<=M;K=K<8?K+1:Math.ceil(K*1.25))ks.push(K);if(ks[ks.length-1]!==M)ks.push(M);const sz=size();errCurve=ks.map(K=>[K,errorFor(K)/sz*100]);
+ computeNeeds();drawSpec();drawErr();stats();$('linkBox').style.display='none';$('saveInfo').textContent=''}
+// ---------- circles needed (METHODS.md § 6) ----------
+// Largest distance between the trace and the drawing, over the drawn parts only.
+function maxErrFor(K){let m=0;for(let j=0;j<NP;j++){if(!inDrawn(j/NP))continue;const p=evalAt(K,j/NP);m=Math.max(m,Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1]))}return m}
+// Fewest circles that pass a test. The error falls (almost always) as circles are added biggest-first,
+// so binary search, then step up if a dip made the answer fail.
+function fewest(test){const M=coef.length;let lo=1,hi=M;if(!test(M))return M;while(lo<hi){const m=(lo+hi)>>1;if(test(m))hi=m;else lo=m+1}let k=lo;while(k<M&&!test(k))k++;return k}
+let needs=[];
+function computeNeeds(){const sz=size(),mx=coef.length?coef[0].r:0;
+ // Circles bigger than 1e-12 of the largest are real; rounding noise sits below ~1e-13. Symmetric shapes
+ // have many exact zeros (the square needs only 128 of 512).
+ const exact=coef.filter(c=>c.r>1e-12*mx).length;
+ needs=[
+  ['Within 1%',fewest(K=>errorFor(K)/sz*100<=1)],
+  ['Within 0.1%',fewest(K=>errorFor(K)/sz*100<=0.1)],
+  ['Pixel-perfect',fewest(K=>maxErrFor(K)<=0.5)],
+  ['Exact',exact]];
+ const row=$('needRow');row.querySelectorAll('button').forEach(b=>b.remove());
+ needs.forEach(([lab,n])=>{const b=document.createElement('button');b.textContent=lab+': '+n;b.dataset.n=n;b.onclick=()=>{$('k').value=n;$('k').oninput()};row.appendChild(b)});
+ $('needNote').textContent='Pixel-perfect means the trace is never more than half a pixel from the drawing. Exact means every circle that isn\'t zero'+(exact<coef.length?': for this shape the other '+(coef.length-exact)+' are exactly zero, thanks to its symmetry.':'; for most drawings that is all '+coef.length+'.')}
 // ---------- drawing ----------
 let trail=[];
 function K(){return +$('k').value}
@@ -184,7 +208,10 @@ function frame(){const c=$('stage'),g=c.getContext('2d');const cs=getComputedSty
   g.setLineDash([])}
  const n=K();let x=CW/2,y=CH/2;const a0=2*Math.PI*t;
  for(let i=0;i<n;i++){const cf=coef[i],a=a0*cf.k,nx=x+cf.re*Math.cos(a)-cf.im*Math.sin(a),ny=y+cf.re*Math.sin(a)+cf.im*Math.cos(a);
-  if($('showCircles').checked&&cf.r>0.4){g.strokeStyle='rgba(127,119,221,.35)';g.lineWidth=1;g.beginPath();g.arc(x,y,cf.r,0,7);g.stroke();g.strokeStyle='rgba(127,119,221,.8)';g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke()}
+  // Every circle in use is drawn, however small, so the picture matches the slider. The k = 0 term
+  // doesn't spin: it's a fixed arm that places the drawing, so it gets an arm but no circle.
+  if($('showCircles').checked){if(cf.k!==0){g.strokeStyle='rgba(127,119,221,.35)';g.lineWidth=1;g.beginPath();g.arc(x,y,Math.max(cf.r,0.5),0,7);g.stroke()}
+   g.strokeStyle=cf.k===0?'rgba(127,119,221,.45)':'rgba(127,119,221,.8)';g.setLineDash(cf.k===0?[4,4]:[]);g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke();g.setLineDash([])}
   x=nx;y=ny}
  trail.push([x,y,t]);if(trail.length>Math.ceil(1/step())+2)trail.shift();
  // Draw the trace in runs: solid over the real drawing, see-through over the joining part
@@ -202,7 +229,10 @@ function drawErr(){const X=K=>50+Math.log(K)/Math.log(Math.max(2,coef.length))*6
  const tk=$('errTicks');tk.innerHTML='';[1,2,5,10,20,50,100,200,512].filter(k=>k<=coef.length).forEach(k=>{const t=el('text',{x:X(k),y:152,class:'ts','text-anchor':'middle'},tk);t.textContent=k});
  [[mx,mx.toFixed(0)+'%'],[1,'1%'],[0.01,'0.01%']].forEach(([e,lab])=>{if(e>mx)return;const t=el('text',{x:44,y:Y(e)+4,class:'ts','text-anchor':'end'},tk);t.textContent=lab});
  const n=K(),e=errorFor(n)/size()*100;$('errDot').setAttribute('cx',X(n));$('errDot').setAttribute('cy',Y(e))}
-function stats(){const n=K(),e=errorFor(n)/size()*100;$('kv').textContent=n;$('cK').textContent=n+' of '+coef.length;$('cErr').textContent=e<0.001?'≈ 0 (exact)':e.toFixed(e<1?3:1)+'% of its size';
+function stats(){const n=K(),e=errorFor(n)/size()*100;$('kv').textContent=n;$('cK').textContent=n+' of '+coef.length;
+ {const used=coef.slice(0,n),fixed=used.some(c=>c.k===0),spin=used.length-(fixed?1:0),tiny=used.filter(c=>c.k!==0&&c.r<1).length;
+  $('cK2').textContent=spin+' spinning'+(fixed?' + 1 fixed arm':'')+(tiny?' · '+tiny+' smaller than 1 px':'');
+  document.querySelectorAll('#needRow button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))}$('cErr').textContent=e<0.001?'≈ 0 (exact)':e.toFixed(e<1?3:1)+'% of its size';
  let tot=0,part=0;coef.forEach((c,i)=>{if(c.k===0)return;tot+=c.r*c.r;if(i<n)part+=c.r*c.r});$('cEn').textContent=(100*part/tot).toFixed(part/tot>0.999?3:1)+'%';
  const ns=lastStrokes?lastStrokes.length:1,share=Math.round((1-drawnShare())*100);
  $('cJ').textContent=!isOpen?'none (already closed)':!lastStrokes?spans.length+' drawn part'+(spans.length>1?'s':'')+', '+share+'% of the loop see-through':ns>1?ns+' strokes, '+(joinMode==='line'?ns:ns-1)+' see-through joins, '+share+'% of the loop':(joinMode==='line'?'Straight line':'Back along the drawing')+', '+share+'% of the loop';
@@ -217,7 +247,7 @@ function canvasPos(e){const r=$('stage').getBoundingClientRect();return[(e.clien
 function rebuild(){if(!userStrokes.length){pts=[];coef=[];lastStrokes=null;stats0();return}
  const open=userStrokes.length>1||looksOpen(userStrokes[0]);load(userStrokes.map(s=>s.slice()),open);
  const n=userStrokes.length;$('hint').textContent=n>1?n+' strokes, joined by see-through lines. Keep drawing to add more, or undo the last one.':open?'One open stroke, closed with a see-through line. Lift the pen and draw again to add another stroke.':'One closed shape. Draw again to add another stroke.'}
-function stats0(){['cK','cErr','cEn','cJ'].forEach(id=>$(id).textContent='–');$('bars').innerHTML='';$('errLine').setAttribute('points','');$('hint').textContent='Draw in the box with your mouse or finger. Lift the pen and keep drawing to add more strokes.'}
+function stats0(){['cK','cErr','cEn','cJ'].forEach(id=>$(id).textContent='–');$('cK2').textContent='';$('needRow').querySelectorAll('button').forEach(b=>b.remove());$('needNote').textContent='';$('bars').innerHTML='';$('errLine').setAttribute('points','');$('hint').textContent='Draw in the box with your mouse or finger. Lift the pen and keep drawing to add more strokes.'}
 $('stage').addEventListener('pointerdown',e=>{if(shape!=='draw')setShape('draw');drawing=true;raw=[canvasPos(e)];$('stage').setPointerCapture(e.pointerId)});
 $('stage').addEventListener('pointermove',e=>{if(!drawing)return;const p=canvasPos(e),q=raw[raw.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>2)raw.push(p)});
 $('stage').addEventListener('pointerup',()=>{if(!drawing)return;drawing=false;

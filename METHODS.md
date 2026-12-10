@@ -262,6 +262,33 @@ a circle of radius |c_k| turning k times per loop.
 - **Reconstruction with K circles:** `evalAt(K, t)` sums the first K sorted terms.
 - **Error:** RMS distance between the K-circle curve and the resampled points, **only over the
   drawn parts**, as a % of the drawn part's bounding-box diagonal.
+- **Drawing the circles:** every circle in use is drawn, however small (minimum 0.5 px radius on
+  screen), so the picture matches the slider. The k = 0 term doesn't spin: it's a fixed arm that
+  places the drawing, drawn dashed with no circle. The "Circles used" card shows how many spin,
+  whether the fixed arm is among them, and how many are under 1 px.
+  - Earlier, circles under 0.4 px were skipped and the k = 0 arm was drawn as a circle, so the
+    visible count differed from the slider (for example 11 instead of 12 for the square).
+
+### Circles needed
+`computeNeeds()` finds the fewest circles (biggest first) that meet each target:
+
+| Target | Test |
+|---|---|
+| Within 1% | RMS error ≤ 1% of the drawing's size |
+| Within 0.1% | RMS error ≤ 0.1% |
+| Pixel-perfect | largest distance from the drawing ≤ 0.5 canvas px (`maxErrFor()`) |
+| Exact | number of circles larger than 10⁻¹² × the biggest; the rest are exactly zero |
+
+- The search (`fewest()`) is a binary search, because the error almost always falls as circles are
+  added biggest-first, followed by a step-up check in case of a small dip.
+- "Exact" uses a cut-off of 10⁻¹², because rounding noise sits at 10⁻¹³–10⁻¹⁶ of the biggest circle.
+  A cut-off of 10⁻⁹ was too high: it dropped real circles of the figure eight (506 instead of 510).
+- Results (512 points): heart 11 / 44 / 221 / 512, star 3 / 15 / 107 / 512,
+  square 4 / 16 / 74 / **128**, figure eight 8 / 17 / 18 / 510, spiral 16 / 50 / 202 / 512,
+  wave 12 / 53 / 320 / 512. Each was checked: the test passes at that number and fails one below;
+  at "Exact" the error is ~10⁻¹² %.
+- Symmetry creates exact zeros: the square (4-fold symmetric, traced once) only has circles with
+  k ≡ 1 (mod 4), so 128 of the 512 are non-zero.
 
 ### Open and multi-stroke drawings
 - The circles always trace a closed loop. A drawing counts as open if its ends are more than 8%
