@@ -15,6 +15,7 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 | Common ancestry and the tree of life | Biology | `docs/demos/tree-of-life/` |
 | Natural selection and drift | Biology | `docs/demos/natural-selection/` |
 | Everyone's common ancestor | Biology | `docs/demos/common-ancestor/` |
+| Epidemics: how outbreaks grow and stop | Biology | `docs/demos/epidemics/` |
 | Fourier epicycles | Maths | `docs/demos/fourier-epicycles/` |
 | Galton board | Maths | `docs/demos/galton-board/` |
 | Chaos: the double pendulum | Maths | `docs/demos/chaos/` |

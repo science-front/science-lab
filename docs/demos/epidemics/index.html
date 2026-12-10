@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Epidemics: how outbreaks grow and stop</title>
+  <meta name="description" content="Watch an infection spread through a town, see why some outbreaks fizzle by luck, flatten the curve, and find out how many people need to be immune to stop measles, flu or COVID-19.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:96px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 110px;font-size:12px}.row span{min-width:0;flex:0 0 80px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+svg text.ts{font-size:12px;fill:var(--text-secondary)}
+#narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend i.dash{border-radius:0;height:0;width:16px;border-top:2px dashed var(--text-secondary);vertical-align:3px}
+.note{font-size:13px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{font-size:12px;padding:4px 10px}
+.chips button.on{border-color:var(--accent);color:var(--accent)}
+@media (max-width:620px){.wide{overflow-x:auto}.wide svg{min-width:560px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Biology</div>
+  <h1>Epidemics: how outbreaks grow and stop</h1>
+  <p class="lede">One sick person arrives in a town. Will it fizzle out, or will half the town catch it? Why does an outbreak stop before everyone is infected, and how many people need to be vaccinated to stop it from starting at all? A simple model from 1927 answers all of these, and it still underlies how outbreaks are planned for today.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Three groups</b><span>Everyone is Susceptible (can catch it), Infected (sick and contagious) or Recovered (immune). This is the SIR model.</span></div>
+    <div class="step"><b>2. The key number, R₀</b><span>In a population where nobody is immune, each case passes it on to R₀ others on average. Above 1 it grows; below 1 it dies out.</span></div>
+    <div class="step"><b>3. Running out of people</b><span>As people recover and become immune, each case finds fewer people to infect, and the outbreak slows.</span></div>
+    <div class="step"><b>4. Herd immunity</b><span>Once more than 1 − 1/R₀ of people are immune, each case infects fewer than one other, and the outbreak shrinks.</span></div>
+  </div>
+
+  <h2>1. Watch an outbreak spread</h2>
+  <div class="panel">
+    <div id="narr">Press Play: one infected person arrives in a town of 400.</div>
+    <div class="two">
+      <svg id="town" width="100%" viewBox="0 0 340 340" role="img" aria-label="A town of 400 people, coloured by whether they are susceptible, infected, recovered or vaccinated. Short lines show who infected whom."></svg>
+      <svg id="curve" width="100%" viewBox="0 0 340 340" role="img" aria-label="Number of susceptible, infected and recovered people over time, with the average prediction dashed"></svg>
+    </div>
+    <div class="legend"><span><i style="background:var(--b)"></i>susceptible</span><span><i style="background:#D85A30"></i>infected</span><span><i style="background:var(--accent)"></i>recovered</span><span><i style="background:#378ADD"></i>vaccinated</span><span><i class="dash"></i>the average prediction (the SIR equations)</span></div>
+    <div class="ctl">
+      <button id="play">Play</button>
+      <button id="fresh">New outbreak</button>
+    </div>
+    <div class="row"><label>R₀ (each case infects…)</label><input type="range" id="r1" min="0.5" max="6" step="0.1" value="2.5"><span id="r1v"></span></div>
+    <div class="row"><label>Vaccinated before it arrives</label><input type="range" id="v1" min="0" max="90" step="5" value="0"><span id="v1v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Day</div><div class="v" id="cDay">0</div></div>
+      <div class="card"><div class="k">Sick right now</div><div class="v" id="cI">–</div></div>
+      <div class="card"><div class="k">Caught it so far</div><div class="v" id="cTot">–</div></div>
+      <div class="card"><div class="k">Each case now infects</div><div class="v" id="cR">–</div><div class="k">R₀ × share still susceptible</div></div>
+    </div>
+    <p class="note">People are sick for 7 days on average, and anyone can meet anyone in town. Run it several times with the same settings: every outbreak is different. Unless it fizzles out early, it follows the shape of the dashed prediction, though often a little earlier or later, because the first few days are pure luck.</p>
+  </div>
+
+  <h2>2. Luck at the start</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">At the start there is only one infected person. If they happen to recover before passing it on, the outbreak is over, however large R₀ is. Run 1,000 outbreaks in a town of 1,000, each starting from one case, and see how big each one gets.</p>
+    <div class="row"><label>R₀</label><input type="range" id="r2" min="0.5" max="5" step="0.1" value="2"><span id="r2v"></span></div>
+    <div class="ctl"><button id="run2">Run 1,000 outbreaks</button><span id="run2Info"></span></div>
+    <div class="wide"><svg id="hist" width="100%" viewBox="0 0 680 230" role="img" aria-label="Histogram of outbreak sizes: a pile of small outbreaks that fizzled near zero, and a bump of large outbreaks"></svg></div>
+    <div class="cards">
+      <div class="card"><div class="k">Outbreaks that took off</div><div class="v" id="pTake">–</div><div class="k" id="pTake2"></div></div>
+      <div class="card"><div class="k">Size of those that took off</div><div class="v" id="pBig">–</div><div class="k" id="pBig2"></div></div>
+      <div class="card"><div class="k">Size of those that fizzled</div><div class="v" id="pSmall">–</div><div class="k" id="pSmall2"></div></div>
+    </div>
+    <p class="note">"Took off" means more than 5% of the town caught it. That's why catching the first cases early, and tracing their contacts, can stop an outbreak entirely.</p>
+  </div>
+
+  <h2>3. Flatten the curve</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Hospitals can only care for so many patients at once. If people meet less (working from home, masks, smaller gatherings), each case infects fewer others. Compare an outbreak left alone with one where contacts are reduced. The dotted line is an imaginary hospital limit.</p>
+    <div class="row"><label>R₀ with no action</label><input type="range" id="r3" min="1.2" max="5" step="0.1" value="2.5"><span id="r3v"></span></div>
+    <div class="row"><label>Fewer contacts by</label><input type="range" id="c3" min="0" max="70" step="5" value="30"><span id="c3v"></span></div>
+    <div class="wide"><svg id="flat" width="100%" viewBox="0 0 680 250" role="img" aria-label="Share of the population sick at the same time, for no action and for reduced contacts"></svg></div>
+    <div class="legend"><span><i style="background:#D85A30"></i>no action</span><span><i style="background:var(--accent)"></i>fewer contacts</span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Most people sick at once</div><div class="v" id="fPeak">–</div><div class="k" id="fPeak2"></div></div>
+      <div class="card"><div class="k">Busiest day</div><div class="v" id="fDay">–</div></div>
+      <div class="card"><div class="k">Caught it in total</div><div class="v" id="fTot">–</div></div>
+    </div>
+  </div>
+
+  <h2>4. How many need to be immune?</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Vaccination removes people from the susceptible group before the disease arrives. The curve shows what share of the whole population would still catch it, for each level of vaccination. Pick a real disease or set R₀ yourself.</p>
+    <div class="chips" id="dz"></div>
+    <div class="row"><label>R₀</label><input type="range" id="r4" min="1.1" max="18" step="0.1" value="2.9"><span id="r4v"></span></div>
+    <div class="wide"><svg id="herd" width="100%" viewBox="0 0 680 250" role="img" aria-label="Share of people who catch the disease against the share vaccinated; it drops to zero at the herd immunity threshold"></svg></div>
+    <div class="cards">
+      <div class="card"><div class="k">Herd immunity threshold</div><div class="v" id="hHit">–</div><div class="k">1 − 1/R₀</div></div>
+      <div class="card"><div class="k">With no vaccination, catch it</div><div class="v" id="hZ">–</div><div class="k" id="hZ2"></div></div>
+      <div class="card"><div class="k">Overshoot</div><div class="v" id="hO">–</div><div class="k">infections after the outbreak started shrinking</div></div>
+    </div>
+    <p class="note">R₀ values are typical figures from the table on Wikipedia's <a href="https://en.wikipedia.org/wiki/Basic_reproduction_number" target="_blank" rel="noopener">Basic reproduction number</a> page (middle of the quoted range). Real R₀ depends on how people live and meet, so it differs between places and times.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Below one.</strong> In section 1, set R₀ to 0.8 and play a few times. A few people catch it, then it stops. Above 1, it can explode.</li>
+    <li><strong>Luck beats R₀ at first.</strong> In section 1, keep R₀ at 2.5 and press <em>New outbreak</em> several times. About 4 in 10 times, it dies out within the first few people. Section 2 measures this: 1 − 1/R₀ of outbreaks take off.</li>
+    <li><strong>Watch the turning point.</strong> In section 1, watch "Each case now infects". The number of sick people peaks exactly when it falls below 1, yet people keep catching it for weeks after.</li>
+    <li><strong>Vaccinate the town.</strong> Set vaccination to 60% with R₀ = 2.5 (the threshold is 1 − 1/2.5 = 60%). Outbreaks usually stay small (about 8 people on average) even though 160 people could catch it: the unvaccinated are protected too.</li>
+    <li><strong>Measles is hard.</strong> In section 4, pick measles. Over 90% of people must be immune, which is why even small drops in vaccination lead to outbreaks.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p><strong>The SIR equations.</strong> Write s, i and r for the shares of people who are susceptible, infected and recovered. Infections happen when infected people meet susceptible ones, at a rate β·s·i; infected people recover at rate γ·i (γ = 1/7 per day here, for an average of 7 sick days). So s′ = −β·s·i, i′ = β·s·i − γ·i, r′ = γ·i. William Kermack and Anderson McKendrick published this model in 1927. R₀ = β/γ: the number of infections per day, times the number of days sick.</p>
+  <p><strong>Why it stops early.</strong> Each case infects R₀ × s others, where s is the share still susceptible. When s drops below 1/R₀, each case infects fewer than one, and the number of sick people falls. That's the herd immunity threshold, 1 − 1/R₀ immune. But the people already sick still infect others on the way down, so the final total overshoots the threshold. It is given by z = 1 − e<sup>−R₀·z</sup>: for R₀ = 2.5, the threshold is 60% but 89% catch it in the end.</p>
+  <p><strong>Why luck matters at the start.</strong> With only a few cases, chance dominates. In this model, the first case infects R₀ people on average, but often zero. The chance that an outbreak from one case dies out by chance is 1/R₀ (for R₀ above 1), a result from the maths of branching processes. Outbreaks that survive the first few generations almost always become large.</p>
+  <p><strong>Flattening.</strong> Reducing contacts by a fraction c lowers the effective R to R₀(1 − c). The peak share sick at once is 1 − (1 + ln R)/R, so a smaller R gives a lower, later peak, and fewer infections in total.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> is the SIR picture at work in real outbreaks. <span class="chip">Same maths</span> uses the same equations for something else.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Vaccination targets</h3>
+      <span class="tag method">Same effect</span>
+      <p>Public health agencies use the threshold 1 − 1/R₀ to set vaccination goals. For measles, with R₀ around 12–18, that means 92–94% of people need to be immune.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Herd_immunity" target="_blank" rel="noopener">Herd immunity (Wikipedia)</a></span>
+      <button class="try" data-try="measles">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Flattening the curve</h3>
+      <span class="tag method">Same effect</span>
+      <p>In 2020, the idea of section 3 became world famous: slow the spread of COVID-19 so that hospitals aren't overwhelmed by everyone falling ill at once.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Flattening_the_curve" target="_blank" rel="noopener">Flattening the curve (Wikipedia)</a></span>
+      <button class="try" data-try="flatten">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Forecasting outbreaks</h3>
+      <span class="tag method">Same effect</span>
+      <p>Epidemiologists extend SIR with more groups (exposed but not yet contagious, age groups, regions) to forecast outbreaks and compare plans.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Compartmental_models_(epidemiology)" target="_blank" rel="noopener">Compartmental models in epidemiology (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Contact tracing</h3>
+      <span class="tag method">Same effect</span>
+      <p>Finding and isolating the contacts of early cases pushes the effective R below 1 while numbers are small, when an outbreak is most likely to die out.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Contact_tracing" target="_blank" rel="noopener">Contact tracing (Wikipedia)</a></span>
+      <button class="try" data-try="luck">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Superspreaders</h3>
+      <span class="tag method">Same effect</span>
+      <p>Here every case is equally contagious. In real outbreaks a few people or events cause most infections, so many chains die out by chance and a few explode.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Superspreading_event" target="_blank" rel="noopener">Superspreading event (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Rumours</h3>
+      <span class="tag">Same maths</span>
+      <p>Rumours spread like infections: people who haven't heard it, people spreading it, and people who have lost interest. The Daley–Kendall and Maki–Thompson models use SIR-style equations for this.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Rumor_spread_in_social_network" target="_blank" rel="noopener">Rumor spread in social network (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Nuclear chain reactions</h3>
+      <span class="tag">Same maths</span>
+      <p>Each split atom releases neutrons that split more atoms. The multiplication factor k plays the role of R₀: above 1 the reaction grows, below 1 it dies out. Reactors are run with k held at exactly 1.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Nuclear_chain_reaction" target="_blank" rel="noopener">Nuclear chain reaction (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <h2>What the simulation does</h2>
+  <p>Section 1 and 2 follow individual people: every infection and every recovery happens at a random moment, at the rates set by the SIR model (the Gillespie method). Sections 3 and 4 solve the SIR equations directly, which describes the average outbreak in a large population. Everyone is equally likely to meet everyone else, immunity is permanent, and nobody is born or moves away during the outbreak. Real outbreaks are lumpier, but the main features (a threshold at R = 1, a peak when herd immunity is reached, overshoot, and early extinction by luck) all carry over.</p>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Rates.</strong> With S susceptible and I infected among N people, new infections happen at rate β·S·I/N and recoveries at rate γ·I, with γ = 1/7 per day and β = R₀·γ.</li>
+      <li><strong>Random events (sections 1 and 2).</strong> The time to the next event is drawn from an exponential distribution with the total rate; the event is an infection or a recovery with chances in proportion to their rates. In section 1, the person infected is a random susceptible person, the infector a random infected person (for the lines), and the person recovering a random infected person.</li>
+      <li><strong>Section 2</strong> only needs the final size, so it skips the clock: each event is an infection with chance R₀·S/N ÷ (R₀·S/N + 1).</li>
+      <li><strong>Equations (dashed line, sections 3 and 4).</strong> The SIR equations are stepped forward with the Runge–Kutta method, 20 steps per day. The final size comes from solving z = s₀(1 − e<sup>−R₀·z</sup>), where s₀ is the share not vaccinated.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>Equations: the final share infected matched z = 1 − e<sup>−R₀z</sup> to 5 decimals (58.28%, 89.26%, 98.02% for R₀ = 1.5, 2.5, 4), and the peak matched 1 − (1 + ln R₀)/R₀ (6.30%, 23.3%, 40.3%).</li>
+      <li>Luck (20,000 outbreaks in a town of 1,000): took off 33.9%, 50.6%, 65.8% for R₀ = 1.5, 2, 3, against 1 − 1/R₀ = 33.3%, 50%, 66.7%. Those that took off reached 57.3%, 79.6%, 94.0% of the town (theory 58.3%, 79.7%, 94.1%); those that fizzled averaged 3.0, 2.05, 1.51 people (theory 3, 2, 1.5).</li>
+      <li>Section 1's town (300 outbreaks at R₀ = 2.5): 61% took off (theory 60%), reaching 89.2% of the town on average (theory 89.0%).</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#12-epidemics-epidemics">METHODS.md § 12</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function txt(t,a,p){const e=el('text',a,p);e.textContent=t;return e}
+const fmt=n=>Math.round(n).toLocaleString('en'),pct=(x,d)=>(x*100).toFixed(d||0)+'%';
+const GAMMA=1/7; // recovery rate per day: 7 sick days on average
+const ORANGE='#D85A30',BLUE='#378ADD';
+
+// ---------- theory (METHODS.md § 12) ----------
+// SIR equations in shares, RK4 with dt = 0.05 day. Returns samples once per day.
+function sirODE(R0,s0,i0,days){const b=R0*GAMMA,dt=0.05,f=(s,i)=>[-b*s*i,b*s*i-GAMMA*i];let s=s0,i=i0;const out=[[s,i]];
+ for(let d=1;d<=days;d++){for(let k=0;k<20;k++){const[a1,c1]=f(s,i),[a2,c2]=f(s+dt/2*a1,i+dt/2*c1),[a3,c3]=f(s+dt/2*a2,i+dt/2*c2),[a4,c4]=f(s+dt*a3,i+dt*c3);
+  s+=dt/6*(a1+2*a2+2*a3+a4);i+=dt/6*(c1+2*c2+2*c3+c4)}out.push([s,i])}return out}
+// Final size: share of the whole population infected, z = s0(1 − e^(−R0 z)); Newton from z = s0.
+function finalSize(R0,s0){if(R0*s0<=1)return 0;let z=s0;for(let k=0;k<100;k++){const e=Math.exp(-R0*z),g=z-s0*(1-e),dg=1-s0*R0*e,nz=z-g/dg;if(Math.abs(nz-z)<1e-14){z=nz;break}z=nz}return z}
+// Peak share infected at once (s0 ≈ 1, i0 ≈ 0): 1 − (1 + ln R)/R.
+const peakShare=R=>R<=1?0:1-(1+Math.log(R))/R;
+
+// ---------- 1. the town ----------
+const N1=400,COLS=20,CELL=17;
+let st,Sl,Il,t1,lines,hist1,ode1,tEnd,playing=false,timer=null,R1,V1,peakSeen,overDay;
+const pos=i=>[CELL*(i%COLS)+CELL/2,CELL*Math.floor(i/COLS)+CELL/2];
+function fresh(){R1=+$('r1').value;V1=+$('v1').value/100;st=new Uint8Array(N1);Sl=[];Il=[];lines=[];t1=0;peakSeen=0;overDay=-1;
+ const vac=Math.round(V1*N1),ord=[...Array(N1).keys()];for(let k=N1-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}
+ ord.forEach((p,k)=>{if(k<vac)st[p]=3;else Sl.push(p)});
+ const z=Sl.splice(Math.floor(Math.random()*Sl.length),1)[0];st[z]=1;Il.push(z);
+ hist1=[[0,Sl.length,1,0]];ode1=sirODE(R1,Sl.length/N1,1/N1,400);
+ tEnd=ode1.findIndex((p,d)=>d>5&&p[1]*N1<0.5);if(tEnd<0)tEnd=400;tEnd=Math.max(60,Math.ceil(tEnd*1.1/20)*20);draw();narrate()}
+function takeOut(arr){const k=Math.floor(Math.random()*arr.length),v=arr[k];arr[k]=arr[arr.length-1];arr.pop();return v}
+// advance the exact random process to time T (Gillespie)
+function advance(T){const b=R1*GAMMA;
+ while(Il.length>0){const ai=b*Sl.length*Il.length/N1,ar=GAMMA*Il.length,tot=ai+ar,dt=-Math.log(1-Math.random())/tot;
+  if(t1+dt>T){t1=T;break}t1+=dt;
+  if(Math.random()*tot<ai){const from=Il[Math.floor(Math.random()*Il.length)],to=takeOut(Sl);st[to]=1;Il.push(to);lines.push([from,to,t1])}
+  else{const k=Math.floor(Math.random()*Il.length),p=Il[k];Il[k]=Il[Il.length-1];Il.pop();st[p]=2}}
+ if(Il.length===0)t1=Math.max(t1,T);
+ hist1.push([t1,Sl.length,Il.length,N1-Sl.length-Il.length-Math.round(V1*N1)]);peakSeen=Math.max(peakSeen,Il.length);
+ if(overDay<0&&R1*Sl.length/N1<1&&R1>1&&hist1.length>2)overDay=t1}
+function draw(){const g=$('town');g.innerHTML='';
+ for(let i=0;i<N1;i++){const[x,y]=pos(i),c=st[i];el('circle',{cx:x,cy:y,r:c===1?6:5.2,fill:c===0?'var(--b)':c===1?ORANGE:c===2?'var(--accent)':BLUE},g)}
+ lines=lines.filter(l=>t1-l[2]<2);for(const[a,b,t]of lines){const[x1,y1]=pos(a),[x2,y2]=pos(b);el('line',{x1,y1,x2,y2,stroke:ORANGE,'stroke-width':1.3,'stroke-opacity':Math.max(0,1-(t1-t)/2)},g)}
+ const c=$('curve');c.innerHTML='';const L=40,R=330,T=14,B=290,maxT=Math.max(tEnd,Math.ceil(t1/20)*20),X=t=>L+t/maxT*(R-L),Y=n=>B-n/N1*(B-T);
+ [0,.25,.5,.75,1].forEach(f=>{el('line',{x1:L,y1:Y(f*N1),x2:R,y2:Y(f*N1),stroke:'var(--b)','stroke-width':.5},c);txt(Math.round(f*N1),{x:L-4,y:Y(f*N1)+4,class:'ts','text-anchor':'end'},c)});
+ for(let d=0;d<=maxT;d+=maxT>150?50:20)txt(d,{x:X(d),y:B+14,class:'ts','text-anchor':'middle'},c);
+ txt('days',{x:(L+R)/2,y:B+32,class:'ts','text-anchor':'middle'},c);txt('people',{x:L,y:T-3,class:'ts'},c);
+ const vac=Math.round(V1*N1),od=ode1.slice(0,maxT+1);
+ [[p=>p[0],'var(--text-secondary)'],[p=>p[1],ORANGE],[p=>1-p[0]-p[1]-vac/N1,'var(--accent)']].forEach(([f,col])=>
+  el('polyline',{points:od.map((p,d)=>X(d).toFixed(1)+','+Y(f(p)*N1).toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':1.2,'stroke-dasharray':'4 3','stroke-opacity':.8},c));
+ [[1,'var(--text-secondary)'],[2,ORANGE],[3,'var(--accent)']].forEach(([k,col])=>
+  el('polyline',{points:hist1.map(h=>X(h[0]).toFixed(1)+','+Y(h[k]).toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':2.2},c));
+ const vac0=vac;$('cDay').textContent=Math.floor(t1);$('cI').textContent=Il.length;$('cTot').textContent=(N1-Sl.length-vac0)+' of '+(N1-vac0);
+ $('cR').textContent=(R1*Sl.length/N1).toFixed(2)}
+function narrate(){const vac=Math.round(V1*N1),tot=N1-Sl.length-vac,I=Il.length,Re=R1*Sl.length/N1;let m;
+ if(t1===0)m='<strong>Day 0.</strong> One infected person arrives. '+(vac?vac+' people are vaccinated. ':'')+'Each case would infect '+Re.toFixed(1)+' others on average if nothing changed.';
+ else if(I===0&&tot<=Math.max(5,0.05*(N1-vac)))m='<strong>It fizzled out on day '+Math.floor(t1)+'.</strong> Only '+tot+' '+(tot===1?'person':'people')+' caught it. '+(R1*(1-V1)>1?'Bad luck for the virus: with R = '+(R1*(1-V1)).toFixed(1)+' this happens about '+Math.round(100/(R1*(1-V1)))+'% of the time. Try New outbreak.':'Each case infected fewer than one other on average, so it was always going to die out.');
+ else if(I===0)m='<strong>Over on day '+Math.floor(t1)+'.</strong> '+tot+' of '+(N1-vac)+' people caught it ('+pct(tot/(N1-vac))+'). '+(Sl.length>0?Sl.length+' were never infected: the outbreak ran out of people to infect before it reached them.':'');
+ else if(overDay>=0&&I<peakSeen)m='<strong>Day '+Math.floor(t1)+'.</strong> Past the peak: each case now infects only '+Re.toFixed(2)+' others, so the number of sick people is falling. But '+I+' are still sick and will infect more before it ends.';
+ else m='<strong>Day '+Math.floor(t1)+'.</strong> '+I+' sick right now, '+tot+' caught it so far. Each case currently infects '+Re.toFixed(2)+' others'+(Re>1?', so it is still growing.':'.');
+ $('narr').innerHTML=m}
+function stop(){playing=false;$('play').textContent='Play';clearTimeout(timer)}
+function loop(){if(!playing)return;advance(t1+0.4);draw();narrate();if(Il.length===0){stop();return}timer=setTimeout(loop,40)}
+$('play').onclick=()=>{if(playing){stop();return}if(Il.length===0)fresh();playing=true;$('play').textContent='Pause';loop()};
+$('fresh').onclick=()=>{stop();fresh()};
+function labels1(){$('r1v').textContent=(+$('r1').value).toFixed(1);$('v1v').textContent=$('v1').value+'%'}
+$('r1').oninput=$('v1').oninput=()=>{labels1();stop();fresh()};
+
+// ---------- 2. many outbreaks ----------
+// Only the order of events matters for the final size: next event is an infection with chance R0·S/N ÷ (R0·S/N + 1).
+function finalCount(R0,N){let S=N-1,I=1,tot=1;while(I>0){const a=R0*S/N;if(Math.random()*(a+1)<a){S--;I++;tot++}else I--}return tot}
+function run2(){const R0=+$('r2').value,N=1000,R=1000,t0=performance.now(),sizes=new Int32Array(R);let nB=0,sB=0,nS=0,sS=0;
+ for(let r=0;r<R;r++){const n=finalCount(R0,N);sizes[r]=n;if(n>0.05*N){nB++;sB+=n}else{nS++;sS+=n}}
+ const z=finalSize(R0,1);
+ // R0 ≤ 1: every outbreak dies out; the branching-process mean 1/(1 − R0) is for all outbreaks, so compare all of them
+ if(R0<=1){nS=R;sS=sizes.reduce((a,b)=>a+b,0)}
+ $('pTake').textContent=pct(nB/R,1);$('pTake2').textContent='theory: '+(R0>1?'1 − 1/R₀ = '+pct(1-1/R0,1):'rare: with R₀ ≤ 1 every outbreak dies out, a few after a long chain');
+ $('pBig').textContent=nB?pct(sB/nB/N,1)+' of the town':'–';$('pBig2').textContent='theory: '+(z>0?pct(z,1)+' (z = 1 − e^(−R₀z))':'none');
+ $('pSmall').textContent=nS?(sS/nS).toFixed(1)+' people'+(R0<=1?' (all outbreaks)':''):'–';$('pSmall2').textContent='theory: '+(R0>1?(R0/(R0-1)).toFixed(1):R0<1?(1/(1-R0)).toFixed(1):'∞')+' people on average';
+ $('run2Info').textContent=R.toLocaleString('en')+' outbreaks in '+((performance.now()-t0)/1000).toFixed(2)+' s';drawHist(sizes,N,z)}
+function drawHist(sizes,N,z){const g=$('hist');g.innerHTML='';const L=46,R=670,T=14,B=186,bins=50,c=new Array(bins).fill(0);
+ for(const n of sizes)c[Math.min(bins-1,Math.floor(n/N*bins))]++;const mx=Math.max(...c.slice(1),1),X=f=>L+f*(R-L),Y=n=>B-Math.min(n,mx)/mx*(B-T);
+ c.forEach((n,i)=>{el('rect',{x:X(i/bins)+1,y:Y(n),width:(R-L)/bins-2,height:B-Y(n),fill:i===0?'var(--t)':'var(--accent)','fill-opacity':.8},g);
+  if(i===0&&n>mx)txt('↑ '+n+' fizzled (bar cut off)',{x:X(1/bins)+4,y:T+10,class:'ts'},g)});
+ el('line',{x1:L,y1:B,x2:R,y2:B,stroke:'var(--t)','stroke-width':.8},g);
+ [0,.2,.4,.6,.8,1].forEach(f=>txt(Math.round(f*100)+'%',{x:X(f),y:B+15,class:'ts','text-anchor':'middle'},g));
+ txt('share of the town that caught it',{x:(L+R)/2,y:B+34,class:'ts','text-anchor':'middle'},g);
+ if(z>0){el('line',{x1:X(z),y1:T,x2:X(z),y2:B,stroke:ORANGE,'stroke-width':1.5,'stroke-dasharray':'4 3'},g);txt('theory',{x:X(z)+(z>.85?-4:4),y:T+24,class:'ts','text-anchor':z>.85?'end':'start'},g)}}
+$('run2').onclick=()=>{$('run2Info').textContent='running…';setTimeout(run2,20)};
+$('r2').oninput=()=>$('r2v').textContent=(+$('r2').value).toFixed(1);
+
+// ---------- 3. flatten the curve ----------
+const CAP=0.08; // an imaginary hospital limit: 8% of people sick at once
+function flat(){const R0=+$('r3').value,c=+$('c3').value/100,R=R0*(1-c),D=360;$('r3v').textContent=R0.toFixed(1);$('c3v').textContent=Math.round(c*100)+'%';
+ const a=sirODE(R0,1-1e-4,1e-4,D),b=sirODE(R,1-1e-4,1e-4,D),g=$('flat');g.innerHTML='';
+ const pk=arr=>{let m=0,d=0;arr.forEach((p,k)=>{if(p[1]>m){m=p[1];d=k}});return[m,d]},[ma,da]=pk(a),[mb,db]=pk(b);
+ const step=ma>0.3?0.1:0.05,top=Math.max(0.1,Math.ceil(ma/step)*step),L=46,Rr=670,T=14,B=200,X=d=>L+d/D*(Rr-L),Y=f=>B-f/top*(B-T);
+ for(let k=0;k<=Math.round(top/step);k++){const f=k*step;el('line',{x1:L,y1:Y(f),x2:Rr,y2:Y(f),stroke:'var(--b)','stroke-width':.5},g);txt(Math.round(f*100)+'%',{x:L-4,y:Y(f)+4,class:'ts','text-anchor':'end'},g)}
+ for(let d=0;d<=D;d+=60)txt(d,{x:X(d),y:B+15,class:'ts','text-anchor':'middle'},g);txt('days',{x:(L+Rr)/2,y:B+34,class:'ts','text-anchor':'middle'},g);
+ el('line',{x1:L,y1:Y(CAP),x2:Rr,y2:Y(CAP),stroke:'var(--text-primary)','stroke-width':1,'stroke-dasharray':'2 3'},g);txt('hospital limit',{x:Rr-4,y:Y(CAP)-5,class:'ts','text-anchor':'end'},g);
+ const poly=(arr,col)=>{el('path',{d:'M'+arr.map((p,d)=>X(d).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')+'L'+X(D)+','+B+'L'+X(0)+','+B+'Z',fill:col,'fill-opacity':.15,stroke:'none'},g);
+  el('polyline',{points:arr.map((p,d)=>X(d).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':2},g)};
+ poly(a,ORANGE);poly(b,'var(--accent)');
+ $('fPeak').textContent=pct(ma)+' → '+pct(mb);$('fPeak2').textContent='theory 1 − (1 + ln R)/R: '+pct(peakShare(R0))+' → '+pct(peakShare(R));
+ $('fDay').textContent='day '+da+' → '+(mb>2e-4?'day '+db:'no outbreak');$('fTot').textContent=pct(finalSize(R0,1))+' → '+pct(finalSize(R,1))}
+$('r3').oninput=$('c3').oninput=flat;
+
+// ---------- 4. herd immunity ----------
+const DZ=[['Measles',15],['Chickenpox',11],['Polio',6],['Smallpox',4.75],['COVID-19 (2020 strain)',2.9],['1918 flu',2],['Ebola (2014)',1.8],['Seasonal flu',1.3]];
+DZ.forEach(([n,r])=>{const b=document.createElement('button');b.textContent=n+' · '+r;b.onclick=()=>{$('r4').value=r;herd()};$('dz').appendChild(b)});
+function herd(){const R0=+$('r4').value,g=$('herd');g.innerHTML='';$('r4v').textContent=R0.toFixed(1);
+ [...$('dz').children].forEach((b,k)=>b.classList.toggle('on',Math.abs(DZ[k][1]-R0)<0.06));
+ const L=46,R=670,T=14,B=200,X=v=>L+v*(R-L),Y=f=>B-f*(B-T),hit=1-1/R0,z0=finalSize(R0,1);
+ [0,.25,.5,.75,1].forEach(f=>{el('line',{x1:L,y1:Y(f),x2:R,y2:Y(f),stroke:'var(--b)','stroke-width':.5},g);txt(Math.round(f*100)+'%',{x:L-4,y:Y(f)+4,class:'ts','text-anchor':'end'},g)});
+ for(let v=0;v<=1.001;v+=.1)txt(Math.round(v*100)+'%',{x:X(v),y:B+15,class:'ts','text-anchor':'middle'},g);
+ txt('share vaccinated',{x:(L+R)/2,y:B+34,class:'ts','text-anchor':'middle'},g);txt('share of everyone who catches it',{x:L,y:T-3,class:'ts'},g);
+ el('rect',{x:X(hit),y:T,width:R-X(hit),height:B-T,fill:'var(--accent)','fill-opacity':.1},g);
+ el('line',{x1:X(hit),y1:T,x2:X(hit),y2:B,stroke:'var(--accent)','stroke-width':1.5,'stroke-dasharray':'4 3'},g);
+ txt('herd immunity '+pct(hit),{x:X(hit)+(hit>.75?-5:5),y:T+14,class:'ts','text-anchor':hit>.75?'end':'start'},g);
+ const pts=[];for(let k=0;k<=400;k++){const v=k/400;pts.push(X(v).toFixed(1)+','+Y(finalSize(R0,1-v)).toFixed(1))}
+ el('polyline',{points:pts.join(' '),fill:'none',stroke:ORANGE,'stroke-width':2.2},g);
+ $('hHit').textContent=pct(hit);$('hZ').textContent=pct(z0);$('hZ2').textContent='z = 1 − e^(−R₀z)';$('hO').textContent=pct(Math.max(0,z0-hit))+' of people'}
+$('r4').oninput=herd;
+
+// "Try it" buttons on the cards
+document.querySelectorAll('.try').forEach(b=>b.onclick=()=>{const k=b.dataset.try;
+ if(k==='measles'){$('r4').value=15;herd();$('herd').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(k==='flatten'){$('r3').value=2.5;$('c3').value=40;flat();$('flat').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(k==='luck'){$('r2').value=1.5;$('r2v').textContent='1.5';run2();$('hist').scrollIntoView({behavior:'smooth',block:'center'})}});
+
+labels1();$('r2v').textContent=(+$('r2').value).toFixed(1);fresh();run2();flat();herd();
+</script>
+</body>
+</html>

@@ -58,6 +58,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'epidemics',
+    title: 'Epidemics: how outbreaks grow and stop',
+    subject: 'Biology',
+    summary: 'Watch an infection spread through a town, see why some outbreaks fizzle by luck, flatten the curve, and find out how many people must be immune to stop measles or flu.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'fourier-epicycles',
     title: 'Fourier epicycles',
     subject: 'Maths',

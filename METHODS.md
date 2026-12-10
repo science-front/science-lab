@@ -550,3 +550,46 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - Constant population size, random mating, no geography, non-overlapping generations, equal chances to be a
   parent. Section 3's calculator is a what-if: real dates come from mutation counts and mutation-rate
   calibration, not from 2N × generation time.
+
+---
+
+## 12. Epidemics (`epidemics`)
+
+### Model
+- **SIR** (Kermack & McKendrick 1927), well mixed, closed population, permanent immunity. γ = 1/7 per day
+  (mean 7 sick days, exponential), β = R₀·γ. Vaccinated people start immune (s₀ = 1 − v).
+- **Section 1 (town of 400):** exact stochastic simulation (Gillespie). Rates: infection β·S·I/N, recovery γ·I.
+  Infected person = uniform random susceptible (swap-remove list), infector = uniform random infected (only for
+  the drawn line), recovering person = uniform random infected. The animation advances 0.4 day per 40 ms frame.
+  Dashed lines: the SIR equations from the same start (1 case, s₀ = (N − vaccinated − 1)/N).
+- **Section 2 (1,000 runs, N = 1,000):** final size only, so the embedded jump chain is used: next event is an
+  infection with chance R₀·S/N ÷ (R₀·S/N + 1). "Took off" = more than 5% of the town infected.
+- **Sections 3–4:** the SIR equations in shares, RK4 with dt = 0.05 day; section 3 starts at i₀ = 10⁻⁴.
+  Section 3's hospital limit (8% sick at once) is illustrative.
+
+### Theory shown
+- Final size (i₀ → 0): z = s₀(1 − e^(−R₀z)), solved by Newton from z = s₀ (`finalSize()`); 0 if R₀s₀ ≤ 1.
+- Peak share infected (s₀ ≈ 1, i₀ ≈ 0): 1 − (1 + ln R₀)/R₀ (from the invariant i + s − ln(s)/R₀).
+- Herd immunity threshold 1 − 1/R₀; overshoot = z − (1 − 1/R₀).
+- Early extinction: with exponential infectious periods, each case's offspring count is geometric with mean R₀,
+  so the extinction chance from one case is 1/R₀ for R₀ > 1 (smallest root of q = 1/(1 + R₀(1 − q))).
+  Conditioned on extinction, the process is a branching process with mean 1/R₀, so the mean total size of a
+  fizzled outbreak is R₀/(R₀ − 1); for R₀ < 1 the mean of all outbreaks is 1/(1 − R₀).
+  (With a fixed infectious period the offspring are Poisson and the extinction chance differs; noted, not shown.)
+
+### Checks run
+- ODE: final share 0.58281 / 0.89264 / 0.98017 vs z for R₀ = 1.5 / 2.5 / 4 (agree to 5 decimals); peak (daily
+  samples) 0.06302 / 0.23328 / 0.4033 vs 0.06302 / 0.23348 / 0.40343.
+- Jump chain, 20,000 runs at N = 1,000: took off 0.3387 / 0.5059 / 0.6580 vs 0.3333 / 0.5 / 0.6667 for R₀ = 1.5 / 2 / 3
+  (SE ≈ 0.0034); size of those that took off 0.5729 / 0.7958 / 0.9401 vs z 0.5828 / 0.7968 / 0.9405 (finite N pulls
+  R₀ = 1.5 slightly down); fizzled mean 3.00 / 2.05 / 1.51 vs 3 / 2 / 1.5. N = 10,000, R₀ = 2 (4,000 runs): 0.5025, 0.7968.
+- R₀ = 0.8: mean of all outbreaks 4.4 people in the town of 400 (1/(1 − R₀) = 5 for an infinite population;
+  depletion and the 5% cut make it smaller); 1.2% exceeded 50 people in the town of 1,000.
+- Gillespie town, R₀ = 2.5, 300 runs: 60.7% took off (theory 60%), mean size of those 89.2% (z for s₀ = 399/400: 89.0%).
+- Town with 60% vaccinated, R₀ = 2.5 (R = 1): mean 7.6 extra infections over 2,000 runs, largest 112.
+
+### Limitations
+- Homogeneous mixing; no exposed (latent) stage, age structure, geography, superspreading, waning immunity,
+  births or deaths. Real R₀ values vary by place and time; the disease buttons use the middle of the ranges in
+  Wikipedia's Basic reproduction number table (measles 12–18 → 15; smallpox 3.5–6 → 4.75; COVID-19 ancestral 2.9;
+  1918 flu 2; Ebola 2014 1.8; seasonal flu 1.3; chickenpox 10–12 → 11; polio 5–7 → 6).
