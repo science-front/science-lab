@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Natural selection and drift</title>
+  <meta name="description" content="A mutation starts in one individual. Watch it get lost or spread to the whole population, see how luck and advantage compete, and find out why DNA works as a clock.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:96px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 110px;font-size:12px}.row span{min-width:0;flex:0 0 80px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+svg text.ts{font-size:12px;fill:var(--text-secondary)}
+#narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral);border-radius:0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;margin:6px 0 0}
+.clock{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.clock .card .v{font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Biology</div>
+  <h1>Natural selection and drift</h1>
+  <p class="lede">Every mutation begins as a single copying mistake in one individual. So how does it end up in every member of a species? Sometimes it doesn't: most new mutations vanish within a few generations. Watch it happen, see how luck and advantage compete, and discover why this makes DNA such a reliable clock.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One mistake</b><span>A copying error in one egg or sperm cell gives one baby a new version of a gene.</span></div>
+    <div class="step"><b>2. Inheritance</b><span>That individual passes it to about half of their children, they pass it on, and so on.</span></div>
+    <div class="step"><b>3. Luck (drift)</b><span>Who happens to have more children is partly chance, so the mutation's share drifts up and down.</span></div>
+    <div class="step"><b>4. Advantage (selection)</b><span>If it helps its carriers survive or have more children, it tends to spread.</span></div>
+  </div>
+
+  <h2>1. Follow one mutation</h2>
+  <div class="panel">
+    <div id="narr">Press Play to follow a brand-new mutation.</div>
+    <div class="two">
+      <svg id="grid" width="100%" viewBox="0 0 340 300" role="img" aria-label="The population: each circle is one individual, coloured halves are copies carrying the mutation"></svg>
+      <svg id="freq" width="100%" viewBox="0 0 340 300" role="img" aria-label="Share of gene copies carrying the mutation over the generations"></svg>
+    </div>
+    <div class="legend"><span><i style="background:#D85A30"></i>a copy carrying the new mutation</span><span><i style="background:var(--b)"></i>an ordinary copy</span><span>Each individual has two copies of the gene, one from each parent.</span></div>
+    <div class="ctl">
+      <button id="play">Play</button>
+      <button id="step">Next generation</button>
+      <button id="fresh">New mutation</button>
+    </div>
+    <div class="row"><label>Population size</label><input type="range" id="n1" min="10" max="100" step="5" value="30"><span id="n1v"></span></div>
+    <div class="row"><label>Effect of the mutation</label><input type="range" id="s1" min="-5" max="10" step="0.5" value="0"><span id="s1v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Generation</div><div class="v" id="cGen">0</div></div>
+      <div class="card"><div class="k">Copies carrying it</div><div class="v" id="cCopies">–</div></div>
+      <div class="card"><div class="k">Your tries so far</div><div class="v" id="cTries">–</div></div>
+    </div>
+  </div>
+
+  <h2>2. Luck or advantage?</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">One mutation is a story; a thousand are statistics. Each run starts with a single new copy and continues until it is lost or carried by everyone.</p>
+    <div class="row"><label>Population size</label><input type="range" id="n2" min="0" max="100" step="1" value="40"><span id="n2v"></span></div>
+    <div class="row"><label>Effect of the mutation</label><input type="range" id="s2" min="-2" max="5" step="0.1" value="0"><span id="s2v"></span></div>
+    <div class="ctl"><button id="run1k">Run 1,000 new mutations</button><button id="run10k">Run 10,000</button><span id="runInfo"></span></div>
+    <svg id="traj" width="100%" viewBox="0 0 680 220" role="img" aria-label="Paths of many mutations: most fall to zero quickly, a few climb to the whole population"></svg>
+    <div class="legend"><span><i style="background:var(--accent)"></i>spread to everyone</span><span><i style="background:var(--b)"></i>lost</span><span>(the first 200 runs are drawn)</span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Spread to everyone</div><div class="v" id="rFix">–</div><div class="k" id="rFix2"></div></div>
+      <div class="card"><div class="k">Generations to disappear (if lost)</div><div class="v" id="rLoss">–</div><div class="k" id="rLoss2"></div></div>
+      <div class="card"><div class="k">Generations to take over (if it does)</div><div class="v" id="rTime">–</div><div class="k" id="rTime2"></div></div>
+      <div class="card"><div class="k">Who's in charge?</div><div class="v" id="rWho">–</div><div class="k" id="rWho2"></div></div>
+    </div>
+  </div>
+
+  <h2>3. Why the DNA clock ticks steadily</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">In a big population more mutations appear each generation, but each one has a smaller chance of taking over. The two effects cancel exactly, as Motoo Kimura showed in 1968: <strong>the rate at which mutations take over a species equals the rate at which they happen</strong>, whatever the population size. Test it: this runs two populations for 200,000 generations each, with every gene copy mutating with chance 1 in 2,000 per generation (μ = 0.0005).</p>
+    <div class="ctl"><button id="runClock">Run 200,000 generations</button><span id="clockInfo"></span></div>
+    <div class="clock">
+      <div class="card"><div class="k">Small population (20 individuals)</div><div class="v" id="k1">–</div><div class="k" id="k1b"></div></div>
+      <div class="card"><div class="k">Large population (200 individuals)</div><div class="v" id="k2">–</div><div class="k" id="k2b"></div></div>
+    </div>
+    <p class="note">That's why the <a href="../tree-of-life/">tree of life</a> demo can treat each mutation as if it spread instantly: the rate of fixed differences is the mutation rate itself.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Watch a few new mutations.</strong> Press <em>New mutation</em> and <em>Play</em> several times. Most vanish within a handful of generations: the one carrier happens to pass on the ordinary copy, or has few children.</li>
+    <li><strong>Keep trying until one takes over.</strong> With 30 individuals (60 gene copies) a neutral mutation succeeds about 1 time in 60. When it does, it takes about 4 × 30 = 120 generations.</li>
+    <li><strong>Give it an advantage.</strong> Set the effect to +5%. It succeeds far more often, yet it is still usually lost at first: while only one individual carries it, luck matters more than advantage.</li>
+    <li><strong>Small populations are ruled by luck.</strong> In section 2, set the population to 10 and the effect to −2%. Even a harmful mutation sometimes takes over. In a population of 1,000 it practically never does.</li>
+    <li><strong>Check Kimura's numbers.</strong> Run 10,000 mutations and compare the measured share that spread with the theory under it.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p><strong>Genetic drift.</strong> Each generation, the gene copies passed on to the next generation are a random sample of the current ones, because some individuals have more children than others partly by chance. A new mutation starts as just 1 copy among 2N (N individuals, two copies each). Most of the time it is simply not passed on enough and disappears. But occasionally its share wanders all the way up to 100%, and then every individual carries it: the mutation is <strong>fixed</strong>.</p>
+  <p><strong>The numbers.</strong> A neutral mutation (no effect) has a 1 in 2N chance of being fixed, and when it is, it takes about 4N generations on average. A helpful mutation with advantage s (say s = 0.01 for 1%) is fixed with chance roughly 2s, independent of population size in large populations. Kimura's general formula, used for the "theory" figures above, is P = (1 − e<sup>−2s</sup>) / (1 − e<sup>−4Ns</sup>).</p>
+  <p><strong>Luck versus advantage.</strong> Which force wins depends on 4Ns. If it is much smaller than 1, drift rules and the mutation behaves as if it were neutral. If it is much bigger than 1, selection rules. That's why small, endangered populations can lose helpful variants and gain harmful ones, and why large populations adapt efficiently.</p>
+  <p><strong>Why the clock works.</strong> Each generation, about 2Nμ new mutations appear in the population; each has a 1/(2N) chance of being fixed. Multiply: 2Nμ × 1/(2N) = μ. Population size cancels out, so neutral differences between species build up at the mutation rate, steadily, like a clock.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> is mutation, drift and selection at work in real populations. <span class="chip">Same maths</span> uses these formulas to read DNA.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Antibiotic resistance</h3>
+      <span class="tag method">Same effect</span>
+      <p>Among billions of bacteria, a resistance mutation appears in one cell. While an antibiotic is present it has a huge advantage, so it can take over a population within days. That's why doctors try to avoid using antibiotics when they aren't needed.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Antimicrobial_resistance" target="_blank" rel="noopener">Antimicrobial resistance (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Drinking milk as an adult</h3>
+      <span class="tag method">Same effect</span>
+      <p>Most mammals lose the ability to digest milk after weaning. Mutations that keep it working arose in a few individuals within roughly the last 10,000 years and spread quickly in dairy-farming peoples: one of the clearest cases of recent natural selection in humans.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Lactase_persistence" target="_blank" rel="noopener">Lactase persistence (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Founder populations</h3>
+      <span class="tag method">Same effect</span>
+      <p>When a small group starts a new population, on an island or in an isolated community, drift can make rare gene variants common, including ones behind certain inherited diseases.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Founder_effect" target="_blank" rel="noopener">Founder effect (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Saving endangered species</h3>
+      <span class="tag method">Same effect</span>
+      <p>In small populations drift erases genetic variety and lets harmful variants spread. Conservation geneticists track this and sometimes bring in animals from other populations to restore variety.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Conservation_genetics" target="_blank" rel="noopener">Conservation genetics (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Pests that beat pesticides</h3>
+      <span class="tag method">Same effect</span>
+      <p>Insects and weeds sprayed every season evolve resistance the same way bacteria do: a rare resistant variant survives the spray and spreads. Farmers rotate products to slow it down.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Pesticide_resistance" target="_blank" rel="noopener">Pesticide resistance (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The molecular clock</h3>
+      <span class="tag">Same maths</span>
+      <p>Kimura's neutral theory, the result in section 3, is why DNA differences between species can be used to date their splits, as in the tree of life demo.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Neutral_theory_of_molecular_evolution" target="_blank" rel="noopener">Neutral theory of molecular evolution (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <h2>What the simulation does</h2>
+  <p>It uses the Wright–Fisher model, the standard model of population genetics. A population of N individuals has 2N copies of a gene. Each generation, every gene copy in the next generation is picked at random from the current ones, with copies carrying the mutation weighted by 1 + s, where s is its advantage (negative if harmful). Generations don't overlap and the population size stays fixed. Real populations are messier, but these simple rules already capture the essentials.</p>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Selection.</strong> If m of the 2N copies carry the mutation, the chance that a new copy carries it is p′ = m(1 + s) / (m(1 + s) + 2N − m).</li>
+      <li><strong>Drift.</strong> The next generation's count is a random draw of 2N copies, each carrying the mutation with chance p′ (a binomial draw). In section 1 each copy is drawn separately and shown as half of an individual's circle.</li>
+      <li><strong>Repeat</strong> until the count reaches 0 (lost) or 2N (fixed).</li>
+      <li><strong>Many runs.</strong> For speed, the binomial draw counts successes directly: by skipping ahead with random gaps when few copies are expected, or with the bell-curve approximation when many are.</li>
+      <li><strong>The clock.</strong> Every generation, new mutations arrive (on average 2Nμ, each at a new place in the DNA) and every one in progress takes a drift step. Fixations are counted and divided by the number of generations.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul>
+      <li>Neutral mutations in a population of 50: fixed 0.997% of the time over 400,000 runs, against 1 in 100 expected; they took about 193 generations to take over (theory about 4N = 200) and about 8.5 to disappear (theory about 2·ln(2N) = 9.2).</li>
+      <li>Against the exact answer for this model, found by solving its probability equations directly: +5% advantage in a population of 50 gives 9.36% measured against 9.355% exact; −2% in a population of 10 gives 3.31% against 3.317%. Kimura's formula, shown as "theory", is within 2% of the exact answer even in these cases.</li>
+      <li>The clock: in populations of 20 and 200, about 100 mutations took over in 200,000 generations, a rate of about 0.0005 per generation in both, equal to the mutation rate.</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#10-natural-selection-and-drift-natural-selection">METHODS.md § 10</a>.</p>
+  </details>
+  <p class="note">Part of the evolution series: <a href="../tree-of-life/">Common ancestry and the tree of life</a> · Natural selection and drift.</p>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+const fmtS=s=>s===0?'none (neutral)':(s>0?'+':'')+(s*100).toFixed(1).replace(/\.0$/,'')+'% '+(s>0?'(helpful)':'(harmful)');
+
+// ---------- binomial draw (METHODS.md § 10) ----------
+// Exact when few successes are expected (skip ahead by geometric gaps: cost ~ n·p), normal approximation otherwise.
+function gauss(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function binom(n,p){if(p<=0)return 0;if(p>=1)return n;if(p>0.5)return n-binom(n,1-p);
+ const mean=n*p;if(mean<30){const lq=Math.log(1-p);let x=0,pos=0;for(;;){pos+=Math.floor(Math.log(1-Math.random())/lq)+1;if(pos>n)return x;x++}}
+ return Math.max(0,Math.min(n,Math.round(mean+Math.sqrt(mean*(1-p))*gauss())))}
+// Selection: chance that a new copy carries the mutation, given m carriers among 2N copies and advantage s
+const pNext=(m,twoN,s)=>m*(1+s)/(m*(1+s)+twoN-m);
+// Kimura: fixation chance of a single new copy, and neutral expectations
+function kimura(N,s){if(Math.abs(s)<1e-12)return 1/(2*N);return (1-Math.exp(-2*s))/(1-Math.exp(-4*N*s))}
+
+// ---------- 1. follow one mutation ----------
+let N1,s1,pop,gen,hist,state,tries=0,wins=0,playing=false,timer=null;
+function fresh(){N1=+$('n1').value;s1=+$('s1').value/100;pop=new Uint8Array(2*N1);pop[Math.floor(Math.random()*2*N1)]=1;gen=0;hist=[1];state='running';tries++;drawGrid();drawFreq();narrate()}
+function count(){let m=0;for(const c of pop)m+=c;return m}
+function nextGen(){if(state!=='running')return;const m=count(),p=pNext(m,2*N1,s1),np=new Uint8Array(2*N1);for(let i=0;i<np.length;i++)np[i]=Math.random()<p?1:0;pop=np;gen++;const k=count();hist.push(k);
+ if(k===0)state='lost';else if(k===2*N1){state='fixed';wins++}drawGrid();drawFreq();narrate();if(state!=='running')stop()}
+function narrate(){const k=hist[hist.length-1],twoN=2*N1;let msg;
+ if(gen===0)msg='<strong>Generation 0.</strong> One individual is born with a new mutation: 1 copy out of '+twoN+'.';
+ else if(state==='lost')msg='<strong>Lost after '+gen+' generation'+(gen>1?'s':'')+'.</strong> Nobody carries it any more. This is what happens to most new mutations. Press <em>New mutation</em> to try again.';
+ else if(state==='fixed')msg='<strong>Taken over after '+gen+' generations!</strong> Every one of the '+twoN+' copies now carries the mutation: it is fixed in this population, and every future generation will inherit it.';
+ else msg='<strong>Generation '+gen+'.</strong> '+k+' of '+twoN+' copies carry the mutation ('+Math.round(k/twoN*100)+'%).'+(k>twoN*0.5?' It\'s now the majority.':'');
+ $('narr').innerHTML=msg;$('cGen').textContent=gen;$('cCopies').textContent=k+' of '+twoN;$('cTries').textContent=tries+' tried, '+wins+' took over'}
+function drawGrid(){const g=$('grid');g.innerHTML='';const cols=N1<=30?6:N1<=60?8:10,rows=Math.ceil(N1/cols),cw=340/cols,ch=Math.min(cw,280/rows),r=Math.min(cw,ch)*0.36;
+ for(let i=0;i<N1;i++){const cx=cw*(i%cols+.5),cy=10+ch*(Math.floor(i/cols)+.5);
+  [0,1].forEach(h=>{const c=pop[2*i+h],d=h===0?`M${cx} ${cy-r} A${r} ${r} 0 0 0 ${cx} ${cy+r} Z`:`M${cx} ${cy-r} A${r} ${r} 0 0 1 ${cx} ${cy+r} Z`;el('path',{d,fill:c?'#D85A30':'var(--b)'},g)});
+  el('circle',{cx,cy,r,fill:'none',stroke:'var(--t)','stroke-width':.6},g)}}
+function drawFreq(){const g=$('freq');g.innerHTML='';const L=40,R=330,T=14,B=262,maxG=Math.max(40,hist.length-1),X=i=>L+i/maxG*(R-L),Y=f=>B-f*(B-T),twoN=2*N1;
+ [0,.25,.5,.75,1].forEach(f=>{el('line',{x1:L,y1:Y(f),x2:R,y2:Y(f),stroke:'var(--b)','stroke-width':.5},g);const t=el('text',{x:L-4,y:Y(f)+4,class:'ts','text-anchor':'end'},g);t.textContent=Math.round(f*100)+'%'});
+ const t1=el('text',{x:(L+R)/2,y:292,class:'ts','text-anchor':'middle'},g);t1.textContent='generations ('+maxG+' shown)';
+ const t2=el('text',{x:L,y:T-2,class:'ts'},g);t2.textContent='share of copies carrying it';
+ el('polyline',{points:hist.map((k,i)=>X(i).toFixed(1)+','+Y(k/twoN).toFixed(1)).join(' '),fill:'none',stroke:'#D85A30','stroke-width':2},g)}
+function stop(){playing=false;$('play').textContent='Play';clearTimeout(timer)}
+function loop(){if(!playing)return;nextGen();if(playing)timer=setTimeout(loop,Math.max(60,400-hist.length*4))}
+$('play').onclick=()=>{if(playing){stop();return}if(state!=='running')fresh();playing=true;$('play').textContent='Pause';loop()};
+$('step').onclick=()=>{stop();if(state!=='running')fresh();else nextGen()};
+$('fresh').onclick=()=>{stop();fresh()};
+function labels1(){$('n1v').textContent=$('n1').value+' ('+2*$('n1').value+' copies)';$('s1v').textContent=fmtS(+$('s1').value/100)}
+$('n1').oninput=()=>{labels1();stop();tries=0;wins=0;fresh()};$('s1').oninput=()=>{labels1();stop();tries=0;wins=0;fresh()};
+
+// ---------- 2. many mutations ----------
+const nOf=v=>Math.round(Math.pow(10,1+2.7*v/100)/5)*5||10; // 10 to about 5,000 individuals (log scale)
+function labels2(){$('n2v').textContent=nOf(+$('n2').value).toLocaleString('en');$('s2v').textContent=fmtS(+$('s2').value/100)}
+function runMany(R){const N=nOf(+$('n2').value),s=+$('s2').value/100,twoN=2*N,t0=performance.now();
+ let fix=0,tFix=0,tLoss=0,nLoss=0;const paths=[];const CAP=40*twoN;
+ for(let r=0;r<R;r++){let m=1,g=0;const keep=r<200,path=keep?[1]:null;
+  while(m>0&&m<twoN&&g<CAP){m=binom(twoN,pNext(m,twoN,s));g++;if(keep)path.push(m)}
+  if(m>=twoN){fix++;tFix+=g}else{nLoss++;tLoss+=g}if(keep)paths.push(path)}
+ const th=kimura(N,s),ms=performance.now()-t0;
+ $('rFix').textContent=(fix/R*100).toFixed(fix/R<0.1?2:1)+'% ('+fix.toLocaleString('en')+' of '+R.toLocaleString('en')+')';
+ $('rFix2').textContent='Kimura\'s theory: '+(th*100).toFixed(th<0.1?2:1)+'%'+(Math.abs(s)<1e-12?' = 1 in '+twoN.toLocaleString('en'):'');
+ $('rLoss').textContent=nLoss?(tLoss/nLoss).toFixed(1):'–';$('rLoss2').textContent=Math.abs(s)<1e-12?'neutral theory: about 2·ln(2N) = '+(2*Math.log(twoN)).toFixed(1):'(on average)';
+ $('rTime').textContent=fix?Math.round(tFix/fix).toLocaleString('en'):'none took over';$('rTime2').textContent=Math.abs(s)<1e-12?'neutral theory: about 4N = '+(4*N).toLocaleString('en'):'(on average)';
+ const x=4*N*s;$('rWho').textContent=Math.abs(x)<1?'Luck (drift)':Math.abs(x)>10?'Advantage (selection)':'Both matter';$('rWho2').textContent='4Ns = '+x.toFixed(x===0?0:Math.abs(x)<10?2:0);
+ $('runInfo').textContent=R.toLocaleString('en')+' runs in '+(ms/1000).toFixed(1)+' s';drawPaths(paths,twoN)}
+function drawPaths(paths,twoN){const g=$('traj');g.innerHTML='';const L=46,R=670,T=12,B=186;let maxG=10;paths.forEach(p=>{if(p[p.length-1]>=twoN)maxG=Math.max(maxG,p.length-1)});
+ if(maxG===10)paths.forEach(p=>maxG=Math.max(maxG,p.length-1));
+ const X=i=>L+Math.min(1,i/maxG)*(R-L),Y=f=>B-f*(B-T);
+ [0,.5,1].forEach(f=>{el('line',{x1:L,y1:Y(f),x2:R,y2:Y(f),stroke:'var(--b)','stroke-width':.5},g);const t=el('text',{x:L-4,y:Y(f)+4,class:'ts','text-anchor':'end'},g);t.textContent=Math.round(f*100)+'%'});
+ const t1=el('text',{x:(L+R)/2,y:212,class:'ts','text-anchor':'middle'},g);t1.textContent='generations (0 to '+maxG.toLocaleString('en')+')';
+ paths.sort((a,b)=>(a[a.length-1]>=twoN)-(b[b.length-1]>=twoN));
+ for(const p of paths){const won=p[p.length-1]>=twoN,step=Math.max(1,Math.floor(p.length/300));const pts=[];for(let i=0;i<p.length;i+=step)pts.push(X(i).toFixed(1)+','+Y(p[i]/twoN).toFixed(1));pts.push(X(p.length-1).toFixed(1)+','+Y(p[p.length-1]/twoN).toFixed(1));
+  el('polyline',{points:pts.join(' '),fill:'none',stroke:won?'var(--accent)':'var(--t)','stroke-width':won?1.6:.8,'stroke-opacity':won?.9:.35},g)}}
+$('run1k').onclick=()=>runMany(1000);$('run10k').onclick=()=>runMany(10000);
+$('n2').oninput=labels2;$('s2').oninput=labels2;
+
+// ---------- 3. Kimura's clock ----------
+// Infinite-sites, neutral: new mutations arrive each generation (Poisson, mean 2N·mu), each starts as 1 copy and drifts.
+function poisson(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
+function clock(N,mu,G){const twoN=2*N;let active=[],fixed=0,born=0;
+ for(let g=0;g<G;g++){const nn=poisson(twoN*mu);born+=nn;for(let i=0;i<nn;i++)active.push(1);
+  const next=[];for(const m of active){const k=binom(twoN,m/twoN);if(k===twoN)fixed++;else if(k>0)next.push(k)}active=next}
+ return{fixed,born,rate:fixed/G}}
+$('runClock').onclick=()=>{$('clockInfo').textContent='running…';setTimeout(()=>{const t0=performance.now(),mu=0.0005,G=200000;
+ [[20,'k1'],[200,'k2']].forEach(([N,id])=>{const r=clock(N,mu,G);$(id).textContent=r.fixed+' took over → '+(r.rate).toFixed(5)+' per generation';
+  $(id+'b').textContent=r.born.toLocaleString('en')+' new mutations appeared; each had a 1 in '+(2*N)+' chance. Mutation rate μ = '+mu.toFixed(4)});
+ $('clockInfo').textContent='done in '+((performance.now()-t0)/1000).toFixed(1)+' s: both rates should be close to μ = 0.0005'},20)};
+
+labels1();labels2();fresh();tries=1;wins=0;narrate();runMany(1000);
+</script>
+</body>
+</html>

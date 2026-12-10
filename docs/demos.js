@@ -44,6 +44,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'natural-selection',
+    title: 'Natural selection and drift',
+    subject: 'Biology',
+    summary: 'A mutation starts in one individual. Watch it get lost or spread to everyone, see luck and advantage compete, and find out why DNA works as a clock.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'fourier-epicycles',
     title: 'Fourier epicycles',
     subject: 'Maths',
