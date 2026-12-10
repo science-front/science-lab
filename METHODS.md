@@ -683,3 +683,46 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - Logistic crowding is a simple straight-line brake; real cultures have a lag phase, a death phase and nutrient
   dynamics. Section 3 is milestones, not yearly data. Lotka–Volterra has neutral cycles (any start gives its own
   loop, no damping), no prey limit and no noise; real lynx–hare cycles also depend on the hares' food.
+
+## 15. Chemical equilibrium (`chemical-equilibrium`)
+
+### Model
+- **Sections 1 and 3:** 2D hard discs (radius 4.5, box 400 × 300, mass 1) doing A₂ + B₂ ⇌ 2 AB. Energies are in units of
+  RT at 300 K, T in units of 300 K; each velocity component has variance T·S² (S = 100). Time step 0.006 s. An
+  approaching, overlapping pair is wound back to contact, collided, and moved on (`collide()`).
+- **Reaction rule:** ε = g_n²/4S² (head-on energy, reduced mass 1/2). A₂ + B₂ reacts if ε ≥ E_a, leaving with
+  ε − ΔE. AB + AB reacts with probability 1/2 if ε ≥ E_a − ΔE, leaving with ε + ΔE. Tangential velocities are kept.
+  The flux of collisions in ε is ∝ e^(−ε/T) in 2D and the two moves are inverses, so detailed balance holds exactly,
+  with K = [AB]²/([A₂][B₂]) = 4e^(−ΔE/T). The factor 4 is the real symmetry-number factor (the 1/2 above).
+  E_a is raised to max(E_a, ΔE, 0). Equal A₂ and B₂ gives AB share 1/(1 + e^(ΔE/2T)).
+- **Thermostat:** Andersen; each disc gets a fresh Maxwell velocity at 3 per second (at 0.5 the heat
+  released by the reaction warmed section 1 enough to show 15.7% over the barrier instead of 13.5%).
+- **Section 1:** 120 + 120 discs; histogram of ε (0.5 kJ/mol bins) with theory curve; stats reset when a slider moves.
+- **Section 2:** Arrhenius only, e^(−E_a/RT) relative to 25 °C, catalyst −15 kJ/mol. The √T of the collision
+  frequency is left out.
+- **Section 3:** two 160-disc boxes, E_a = 5 kJ/mol (2.5 with catalyst), ΔE −7.5 to +5 kJ/mol.
+- **Section 4:** well-stirred A + B ⇌ C, Gillespie (`gillespie()`). k_f(300 K) = 0.002 per s, E_a = 30 kJ/mol,
+  K(300 K) = 0.01, ΔH = −20 kJ/mol, catalyst × 5 on both. Dashed line: root of C = (K/V)(a − C)(b − C).
+
+### Checks run
+- All A₂ (no reaction), 240 discs, 60 s: share with ε ≥ E_a 0.1328 / 0.3693 / 0.0183 vs e^(−E_a/T) = 0.1353 /
+  0.3679 / 0.0183 at (T, E_a) = (1, 2), (2, 2), (1, 4); 57,000–81,000 collisions each.
+- Collision rate: 960 /s (T = 1), 1,348 /s (T = 2). Enskog 2D value, χ = (1 − 7η/16)/(1 − η)², N(N − 1)/2 pairs:
+  1,010 and 1,428. First-order wall correction (1 − P·d/πA = 0.966): about 975 and 1,380. The remaining 2% was not
+  pinned down (higher-order wall and finite-size effects are the likely cause; the time step misses ~0.2%).
+- Thermostat off, 30 s, 536 forward and 468 backward reactions: kinetic + chemical energy unchanged to ~1e-13.
+- Equilibrium AB share (160 discs, 40 s settle, then 200 s; from reactants / from AB):
+  (T 1, ΔE −1) 0.634 ± 0.004 / 0.622 ± 0.006 vs 0.6225; (1, −3) 0.824 / 0.816 vs 0.818;
+  (1, +2) 0.272 / 0.265 vs 0.269; (2, −3) 0.679 / 0.678 vs 0.679.
+- Section 1 while reacting (20 boxes, first 8 s): 14.0% of collisions over the barrier vs 13.5% (leftover heating).
+- Section 4, 4,000 samples 5 s apart: mean C 100.22 / 140.97 / 55.05 (SE 0.09) vs exact master-equation mean
+  100.11 / 140.86 / 55.19 at (T, V) = (300, 1), (300, 0.25), (360, 1).
+
+### Facts on the page (Wikipedia, checked 2026-12-10)
+- Arrhenius 1889; Le Chatelier 1884; iron catalyst and removal of ammonia (Haber process); four O₂ per haemoglobin;
+  Q10 about 2–3 in most biological systems; converter not fully effective until warm.
+
+### Limitations
+- Flat discs, one size and mass for all species, no rotation or vibration, no orientation rule except the 1/2 for
+  AB + AB. Barriers are far lower than typical real ones so reactions are visible. Small boxes fluctuate.
+  Section 4 has no positions and treats A + B → C without the third body a real association often needs.

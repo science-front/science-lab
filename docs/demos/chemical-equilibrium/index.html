@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chemical equilibrium: reactions that never stop</title>
+  <meta name="description" content="Watch molecules collide and react, see why a little heat speeds a reaction a lot, find the balance where both directions run equally fast, then disturb it and watch it push back.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:96px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 110px;font-size:12px}.row span{min-width:0;flex:0 0 80px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;margin:6px 0 0}
+.ctl button.on{border-color:var(--accent);color:var(--accent)}
+canvas.box{width:100%;display:block;aspect-ratio:4/3;background:var(--bg-neutral);border:1px solid var(--border-strong);border-radius:8px}
+.cap{font-size:12px;color:var(--text-secondary);margin:0 0 4px}
+@media (max-width:620px){.wide{overflow-x:auto}.wide svg{min-width:560px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Chemistry</div>
+  <h1>Chemical equilibrium: reactions that never stop</h1>
+  <p class="lede">Mix two gases that react and, after a while, nothing more seems to happen. But look at the molecules and they are still reacting, as busily as ever: forwards and backwards at the same rate. Why does a reaction stop partway? Why does a little heat speed it up so much? And why, if you push a balanced mixture, does it push back?</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Hit hard enough</b><span>Molecules react only when they collide, and only if they hit hard enough to get over an energy barrier.</span></div>
+    <div class="step"><b>2. Heat helps a lot</b><span>Warming a little makes molecules only slightly faster, but many more collisions clear the barrier.</span></div>
+    <div class="step"><b>3. Both ways at once</b><span>Products collide too, and can react back. When the two directions run equally fast, the mixture stops changing.</span></div>
+    <div class="step"><b>4. It pushes back</b><span>Add something, squeeze it or heat it, and the balance shifts in the direction that partly undoes the change.</span></div>
+  </div>
+
+  <h2>1. Collisions in a box</h2>
+  <div class="panel">
+    <div class="narr" id="narr1">Press Play: the box holds two kinds of molecule, A₂ and B₂.</div>
+    <div class="two">
+      <div><p class="cap">A₂ + B₂ ⇌ 2 AB. A flash marks a reaction.</p><canvas class="box" id="box1" width="800" height="600" role="img" aria-label="A box of moving molecules that collide and sometimes react"></canvas></div>
+      <div><p class="cap">How hard the collisions are (head-on part of the energy)</p><svg id="hist" width="100%" viewBox="0 0 340 255" role="img" aria-label="Histogram of collision energies with the energy barrier marked"></svg></div>
+    </div>
+    <div class="legend"><span><i style="background:#378ADD"></i>A₂</span><span><i style="background:#D85A30"></i>B₂</span><span><i style="background:linear-gradient(90deg,#378ADD 50%,#D85A30 50%)"></i>AB</span></div>
+    <div class="ctl"><button id="play1">Play</button><button id="fresh1">Start again</button></div>
+    <div class="row"><label for="t1">Temperature</label><input type="range" id="t1" min="200" max="600" step="10" value="300"><span id="t1v"></span></div>
+    <div class="row"><label for="e1">Energy barrier</label><input type="range" id="e1" min="0" max="15" step="0.5" value="5"><span id="e1v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Collisions so far</div><div class="v" id="cC">0</div></div>
+      <div class="card"><div class="k">Hit hard enough</div><div class="v" id="cF">–</div><div class="k" id="cF2"></div></div>
+      <div class="card"><div class="k">Reactions so far</div><div class="v" id="cR">0</div><div class="k">forwards and back</div></div>
+      <div class="card"><div class="k">Molecules that are AB</div><div class="v" id="cX">0%</div></div>
+    </div>
+    <p class="note">The barrier here is much lower than in most real reactions, so that you can watch it happen. Only the head-on part of a collision counts: a glancing blow between two fast molecules does little. The walls keep the box at the temperature you set.</p>
+  </div>
+
+  <h2>2. Why a little heat does a lot</h2>
+  <div class="panel">
+    <div class="narr" id="narr2"></div>
+    <div class="wide"><svg id="arr" width="100%" viewBox="0 0 680 250" role="img" aria-label="Reaction speed against temperature, with and without a catalyst"></svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>no catalyst</span><span><i style="background:#0F9D74"></i>with a catalyst</span></div>
+    <div class="ctl"><button id="cat2">Add a catalyst</button></div>
+    <div class="row"><label for="t2">Temperature</label><input type="range" id="t2" min="0" max="100" step="1" value="25"><span id="t2v"></span></div>
+    <div class="row"><label for="e2">Energy barrier</label><input type="range" id="e2" min="20" max="120" step="5" value="50"><span id="e2v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Collisions that clear the barrier</div><div class="v" id="aF">–</div></div>
+      <div class="card"><div class="k">10 °C warmer is</div><div class="v" id="a10">–</div><div class="k">times faster</div></div>
+      <div class="card"><div class="k">Molecules move</div><div class="v" id="aV">–</div><div class="k">faster for that 10 °C</div></div>
+      <div class="card"><div class="k">Compared with 25 °C</div><div class="v" id="a25">–</div><div class="k">times the speed</div></div>
+    </div>
+    <p class="note">The chart shows reaction speed compared with the same reaction at 25 °C with no catalyst. Each step up the scale is ten times faster. A <strong>catalyst</strong> offers a route with a lower barrier (here 15 kJ/mol lower) and is not used up.</p>
+  </div>
+
+  <h2>3. The balance</h2>
+  <div class="panel">
+    <div class="narr" id="narr3">Press Play: one box starts with only A₂ and B₂, the other with only AB.</div>
+    <div class="two">
+      <div><p class="cap">Starts as A₂ + B₂</p><canvas class="box" id="box3a" width="800" height="600" role="img" aria-label="A box that starts with only A2 and B2"></canvas></div>
+      <div><p class="cap">Starts as AB</p><canvas class="box" id="box3b" width="800" height="600" role="img" aria-label="A box that starts with only AB"></canvas></div>
+    </div>
+    <div class="wide"><svg id="bal" width="100%" viewBox="0 0 680 230" role="img" aria-label="Share of AB over time in both boxes, approaching the same predicted value"></svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>started as A₂ + B₂</span><span><i style="background:#8A55C9"></i>started as AB</span><span><i style="background:var(--text-secondary)"></i>dashed: predicted balance</span></div>
+    <div class="ctl"><button id="play3">Play</button><button id="fresh3">Start again</button><button id="cat3">Add a catalyst</button></div>
+    <div class="row"><label for="t3">Temperature</label><input type="range" id="t3" min="200" max="600" step="10" value="300"><span id="t3v"></span></div>
+    <div class="row"><label for="d3">Energy of products</label><input type="range" id="d3" min="-7.5" max="5" step="0.5" value="-2.5"><span id="d3v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Predicted share of AB</div><div class="v" id="bP">–</div></div>
+      <div class="card"><div class="k">Last 5 s, first box</div><div class="v" id="bA">–</div><div class="k">reactions forwards · back</div></div>
+      <div class="card"><div class="k">Last 5 s, second box</div><div class="v" id="bB">–</div><div class="k">reactions forwards · back</div></div>
+    </div>
+    <p class="note">The barrier is 5 kJ/mol (2.5 with the catalyst). With only 160 molecules in each box the share jitters; a real flask has so many that the jitter cannot be seen.</p>
+  </div>
+
+  <h2>4. Disturb the balance</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Now a reaction where two molecules join into one, <strong>A + B ⇌ C</strong>, giving off heat as it does. Each button disturbs the mixture. Watch which way it moves.</p>
+    <div class="narr" id="narr4"></div>
+    <div class="wide"><svg id="dis" width="100%" viewBox="0 0 680 260" role="img" aria-label="Numbers of A, B and C molecules over time"></svg></div>
+    <div class="legend"><span><i style="background:#378ADD"></i>A</span><span><i style="background:#D85A30"></i>B</span><span><i style="background:#8A55C9"></i>C</span><span><i style="background:var(--text-secondary)"></i>dashed: predicted C</span></div>
+    <div class="ctl"><button id="addA">Add 100 A</button><button id="addC">Add 100 C</button><button id="takeC">Take out the C</button><button id="cat4">Add a catalyst</button><button id="play4">Pause</button><button id="fresh4">Start again</button></div>
+    <div class="row"><label for="v4">Size of the container</label><input type="range" id="v4" min="0.25" max="2" step="0.25" value="1"><span id="v4v"></span></div>
+    <div class="row"><label for="t4">Temperature</label><input type="range" id="t4" min="270" max="390" step="10" value="300"><span id="t4v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">C now</div><div class="v" id="dN">–</div></div>
+      <div class="card"><div class="k">C at balance</div><div class="v" id="dE">–</div></div>
+      <div class="card"><div class="k">Mix now: Q</div><div class="v" id="dQ">–</div><div class="k">C × size ÷ (A × B)</div></div>
+      <div class="card"><div class="k">Equilibrium constant K</div><div class="v" id="dK">–</div><div class="k">depends only on temperature</div></div>
+    </div>
+    <p class="note">If Q is below K, the reaction runs mostly forwards; if above, mostly backwards.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>No barrier, high barrier.</strong> In section 1, set the barrier to 0 and press Play: reactions flash everywhere. Set it to 15 and almost every collision just bounces.</li>
+    <li><strong>Heat it.</strong> Set the barrier to 10 and compare 300 with 600. The molecules move only 1.4 times faster, but the share of hard-enough hits jumps from under 2% to over 13%.</li>
+    <li><strong>Same place from both ends.</strong> Play section 3. The two lines start at 0% and 100% and meet.</li>
+    <li><strong>A catalyst changes the speed, not the balance.</strong> Add the catalyst in section 3 and start again. The lines meet sooner, at the same height.</li>
+    <li><strong>Squeeze it.</strong> In section 4, make the container smaller. More C forms, because two molecules becoming one relieves the crowding. In section 3, two molecules become two, so squeezing would not change that balance.</li>
+    <li><strong>Heat the balance.</strong> Warm section 4. It gets there faster but ends with <em>less</em> C: the balance moves in the direction that soaks up heat.</li>
+    <li><strong>Keep taking the product.</strong> Press <em>Take out the C</em> again and again. More C forms each time, until A and B run low.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p><strong>Collisions and barriers.</strong> To rearrange atoms, old bonds must be strained before new ones form, which takes energy: the activation energy E<sub>a</sub>. Molecules at one temperature have a wide spread of speeds. The share of collisions that hit hard enough is e<sup>−E<sub>a</sub>/RT</sup>, where T is the absolute temperature. Svante Arrhenius found this form for reaction rates in 1889.</p>
+  <p><strong>Equilibrium.</strong> The forward rate depends on how often A₂ meets B₂, the backward rate on how often AB meets AB. As reactants are used up the first slows and the second speeds up, until they are equal. Then [AB]² / ([A₂][B₂]) has a fixed value, the equilibrium constant K, whatever you started with. Here K = 4e<sup>−ΔE/RT</sup>, where ΔE is the energy of the products minus that of the reactants. The 4 comes from symmetry: only half of AB–AB hits are lined up to swap partners.</p>
+  <p><strong>The barrier cancels out.</strong> The barrier slows both directions: the backward barrier is E<sub>a</sub> − ΔE. Divide one rate by the other and E<sub>a</sub> disappears. So a catalyst gets you to the balance sooner but cannot move it.</p>
+  <p><strong>Le Chatelier's principle.</strong> Henry Louis Le Chatelier noticed in the 1880s that a disturbed equilibrium shifts to partly counteract the change. It follows from the rates: add A and the forward reaction speeds up; squeeze and molecules meet more often, which favours joining; heat and the direction with the bigger barrier gains the most.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> is the same chemistry in a real system. <span class="chip">Same maths</span> uses the same equations for something else.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Making fertiliser</h3>
+      <span class="tag method">Same effect</span>
+      <p>The Haber process joins nitrogen and hydrogen into ammonia, giving off heat. High pressure favours ammonia. Cooling would too, but then it is too slow, so factories use an iron catalyst, a compromise temperature of several hundred degrees, and keep removing the ammonia.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Haber_process" target="_blank" rel="noopener">Haber process (Wikipedia)</a></span>
+      <button class="try" data-try="haber">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Oxygen in your blood</h3>
+      <span class="tag method">Same effect</span>
+      <p>Haemoglobin picks up oxygen where there is plenty, in the lungs, and lets it go where there is little, in working tissue. It is a reversible reaction pushed one way and then the other. (Real haemoglobin binds four oxygen molecules that help each other on.)</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Oxygen%E2%80%93hemoglobin_dissociation_curve" target="_blank" rel="noopener">Oxygen–hemoglobin dissociation curve (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Fizzy drinks</h3>
+      <span class="tag method">Same effect</span>
+      <p>Carbon dioxide is forced into the drink under pressure. Open the bottle and the pressure above it drops, so the balance shifts and gas comes out of the liquid until the drink is flat.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Carbonation" target="_blank" rel="noopener">Carbonation (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The fridge</h3>
+      <span class="tag method">Same effect</span>
+      <p>Cold slows the chemical and living processes that spoil food. In most living things, including the microbes on food, rates roughly double or triple for every 10 °C of warming.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Q10_(temperature_coefficient)" target="_blank" rel="noopener">Q10 temperature coefficient (Wikipedia)</a></span>
+      <button class="try" data-try="fridge">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Car exhausts</h3>
+      <span class="tag method">Same effect</span>
+      <p>A catalytic converter uses metals such as platinum, palladium and rhodium to speed up reactions that turn harmful exhaust gases into less harmful ones. It works poorly until it has warmed up.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Catalytic_converter" target="_blank" rel="noopener">Catalytic converter (Wikipedia)</a></span>
+      <button class="try" data-try="catalyst">Try it</button>
+    </div>
+    <div class="use">
+      <h3>Computer chips</h3>
+      <span class="tag">Same maths</span>
+      <p>In a semiconductor, electrons and "holes" are created by heat and destroy each other when they meet. At balance, the product of their numbers is fixed at a given temperature, so adding more of one leaves fewer of the other.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Mass_action_law_(electronics)" target="_blank" rel="noopener">Mass action law, electronics (Wikipedia)</a></span>
+    </div>
+  </div>
+  <p class="note">See also: <a href="../hydrogen-atom/">Hydrogen atom</a>, and <a href="../radioactive-dating/">Radioactive dating</a>, where random single events also add up to a steady rate.</p>
+
+  <h2>What the simulation does</h2>
+  <p>Sections 1 and 3 move every molecule and bounce each pair off each other. When a collision is hard enough, the pair changes kind and speeds up or slows down by the energy released or taken in. Nothing tells the box where the balance is: it finds it. Section 2 is the Arrhenius formula. Section 4 does not track positions: it assumes a well-stirred mixture and makes one reaction happen at a time, at random. The molecules are flat discs with no real names, so the numbers are not those of any particular chemical.</p>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Moving and colliding (sections 1 and 3).</strong> Equal discs in a flat box. When two overlap while approaching, they are wound back to the moment of touching, collided there, and moved on again.</li>
+      <li><strong>Reacting.</strong> Let ε be the energy of the head-on part of the motion. An A₂ + B₂ pair reacts if ε ≥ E<sub>a</sub> and leaves as two AB with ε − ΔE. An AB pair with ε ≥ E<sub>a</sub> − ΔE reacts back, half the time. The sideways motion is unchanged.</li>
+      <li><strong>Temperature.</strong> Now and then a molecule is given a fresh random speed for the set temperature, standing in for hits on warm walls.</li>
+      <li><strong>Predicted balance (section 3).</strong> Share of AB = 1 / (1 + e<sup>ΔE/2RT</sup>).</li>
+      <li><strong>Speed (section 2).</strong> e<sup>−E<sub>a</sub>/RT</sup>, compared with 25 °C. The small change in how often molecules meet (as √T) is left out of the speed-up figures.</li>
+      <li><strong>A + B ⇌ C (section 4).</strong> Forward events happen at rate k<sub>f</sub>·A·B/V and backward events at k<sub>r</sub>·C, one at a time at random (the Gillespie method). K = k<sub>f</sub>/k<sub>r</sub> is 0.01 at 300 K and the reaction gives off 20 kJ/mol.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>Share of collisions over the barrier (about 57,000 to 81,000 collisions each): 13.28%, 36.93% and 1.83%, against e<sup>−E<sub>a</sub>/RT</sup> = 13.53%, 36.79% and 1.83%.</li>
+      <li>Collisions per second (240 molecules): 960 at 300 K and 1,348 at 600 K. The formula for crowded discs in open space gives 1,010 and 1,428. Allowing for the walls, where a molecule has fewer neighbours, brings this to about 975 and 1,380, still about 2% above the box.</li>
+      <li>Energy with the thermostat off, over 30 seconds and 1,004 reactions: unchanged to 1 part in 10¹².</li>
+      <li>Share of AB at balance, starting from A₂ + B₂ and from AB: 63.4% and 62.2% (predicted 62.2%); 82.4% and 81.6% (81.8%); 27.2% and 26.5% (26.9%); at 600 K, 67.9% and 67.8% (67.9%). All within 3 standard errors.</li>
+      <li>A + B ⇌ C (4,000 samples each): mean C of 100.22, 140.97 and 55.05, against the exact values 100.11, 140.86 and 55.19 (standard error 0.09).</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#15-chemical-equilibrium-chemical-equilibrium">METHODS.md § 15</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function txt(t,a,p){const e=el('text',a,p);e.textContent=t;return e}
+const fmt=n=>Math.round(n).toLocaleString('en'),BLUE='#378ADD',ORANGE='#D85A30',PURPLE='#8A55C9',GREEN='#0F9D74';
+const R=8.314462618,RT300=R*300/1000; // kJ/mol
+
+// ---------- reacting hard discs (METHODS.md § 15) ----------
+// Energies are in units of RT at 300 K, temperature T in units of 300 K. Mass 1, so each velocity
+// component has variance T*S*S. Species: 0 = A2, 1 = B2, 2 = AB.
+const W=400,H=300,RAD=4.5,DIA=2*RAD,S=100,DT=0.006,NU=3; // NU: thermostat resets per molecule per second
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+function makeBox(nA,nB,nC,P){ // P = {T, Ea, dE, nu}
+  const n=nA+nB+nC,b={n,P,t:0,x:new Float64Array(n),y:new Float64Array(n),vx:new Float64Array(n),vy:new Float64Array(n),
+    s:new Uint8Array(n),flash:new Float32Array(n),coll:0,hard:0,fwd:0,back:0,abHits:0,hist:new Float64Array(40),log:[]};
+  const cols=Math.ceil(Math.sqrt(n*W/H)),rows=Math.ceil(n/cols);
+  const kinds=[];for(let i=0;i<n;i++)kinds.push(i<nA?0:i<nA+nB?1:2);
+  for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
+  for(let i=0;i<n;i++){b.s[i]=kinds[i];b.x[i]=(i%cols+.5)*W/cols;b.y[i]=(Math.floor(i/cols)+.5)*H/rows;
+    b.vx[i]=gauss()*S*Math.sqrt(P.T);b.vy[i]=gauss()*S*Math.sqrt(P.T)}
+  return b}
+// forward barrier: never below zero or below the energy the products need
+const barrier=P=>Math.max(P.Ea,P.dE,0);
+function collide(b,i,j){
+  let rx=b.x[j]-b.x[i],ry=b.y[j]-b.y[i];const ux=b.vx[j]-b.vx[i],uy=b.vy[j]-b.vy[i],rv=rx*ux+ry*uy;
+  if(rv>=0)return;
+  const v2=ux*ux+uy*uy,tau=(rv+Math.sqrt(rv*rv-v2*(rx*rx+ry*ry-DIA*DIA)))/v2; // time since contact
+  b.x[i]-=b.vx[i]*tau;b.y[i]-=b.vy[i]*tau;b.x[j]-=b.vx[j]*tau;b.y[j]-=b.vy[j]*tau;
+  rx=b.x[j]-b.x[i];ry=b.y[j]-b.y[i];const d=Math.hypot(rx,ry),nx=rx/d,ny=ry/d,gn=ux*nx+uy*ny;
+  const e=gn*gn/(4*S*S),P=b.P,Ea=barrier(P);let after=e; // e = head-on energy, mu*gn^2/2 with mu = 1/2
+  b.coll++;if(e>=Ea)b.hard++;b.hist[Math.min(39,Math.floor(e*RT300*2))]++;
+  const a=b.s[i],c=b.s[j];
+  if(a+c===1){if(e>=Ea){after=e-P.dE;b.s[i]=b.s[j]=2;b.fwd++;b.flash[i]=b.flash[j]=.35}}
+  else if(a===2&&c===2){if(e>=Ea-P.dE&&Math.random()<.5){after=e+P.dE;b.s[i]=0;b.s[j]=1;b.back++;b.flash[i]=b.flash[j]=.35}}
+  const dg=2*S*Math.sqrt(Math.max(0,after))-gn; // new normal speed is outward
+  b.vx[i]-=nx*dg/2;b.vy[i]-=ny*dg/2;b.vx[j]+=nx*dg/2;b.vy[j]+=ny*dg/2;
+  b.x[i]+=b.vx[i]*tau;b.y[i]+=b.vy[i]*tau;b.x[j]+=b.vx[j]*tau;b.y[j]+=b.vy[j]*tau}
+function stepBox(b){
+  const{n,x,y,vx,vy}=b,sd=S*Math.sqrt(b.P.T),pr=(b.P.nu===undefined?NU:b.P.nu)*DT;
+  for(let i=0;i<n;i++){
+    if(Math.random()<pr){vx[i]=gauss()*sd;vy[i]=gauss()*sd}
+    x[i]+=vx[i]*DT;y[i]+=vy[i]*DT;
+    if(x[i]<RAD){x[i]=2*RAD-x[i];vx[i]=Math.abs(vx[i])}else if(x[i]>W-RAD){x[i]=2*(W-RAD)-x[i];vx[i]=-Math.abs(vx[i])}
+    if(y[i]<RAD){y[i]=2*RAD-y[i];vy[i]=Math.abs(vy[i])}else if(y[i]>H-RAD){y[i]=2*(H-RAD)-y[i];vy[i]=-Math.abs(vy[i])}
+    if(b.flash[i]>0)b.flash[i]-=DT}
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=x[j]-x[i];if(dx>DIA||dx<-DIA)continue;const dy=y[j]-y[i];if(dx*dx+dy*dy<DIA*DIA)collide(b,i,j)}
+  b.t+=DT}
+const count=(b,k)=>{let c=0;for(let i=0;i<b.n;i++)if(b.s[i]===k)c++;return c};
+const share=b=>count(b,2)/b.n;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function drawBox(id,b){const c=$(id).getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,W,H);
+  const half=(x,y,col,from,to)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,RAD,from,to);c.fill()};
+  for(let i=0;i<b.n;i++){const x=b.x[i],y=b.y[i],s=b.s[i];
+    if(s<2)half(x,y,s?ORANGE:BLUE,0,2*Math.PI);else{half(x,y,BLUE,Math.PI/2,1.5*Math.PI);half(x,y,ORANGE,-Math.PI/2,Math.PI/2)}
+    if(b.flash[i]>0){c.strokeStyle=css('--text-primary');c.globalAlpha=Math.min(1,b.flash[i]/.35);c.lineWidth=1.5;c.beginPath();c.arc(x,y,RAD+3+(0.35-b.flash[i])*14,0,2*Math.PI);c.stroke();c.globalAlpha=1}}}
+
+// animation: run a box in step with real time while it is playing
+function runner(btn,frame){let on=false,last=0,acc=0;
+  function tick(now){if(!on)return;acc+=Math.min(.05,(now-last)/1000);last=now;let k=0;while(acc>=DT){acc-=DT;k++}if(k)frame(k);requestAnimationFrame(tick)}
+  const api={stop(){on=false;$(btn).textContent='Play'},start(){if(on)return;on=true;acc=0;last=performance.now();$(btn).textContent='Pause';requestAnimationFrame(tick)}};
+  $(btn).onclick=()=>on?api.stop():api.start();return api}
+
+// ---------- 1. one box and its collision energies ----------
+let P1={T:1,Ea:2,dE:-1},b1;
+function read1(){const T=+$('t1').value,E=+$('e1').value;P1.T=T/300;P1.Ea=E/RT300;$('t1v').textContent=T+' K';$('e1v').textContent=E+' kJ/mol'}
+function clearStats(b){b.coll=b.hard=b.fwd=b.back=0;b.hist.fill(0)}
+function fresh1(){b1=makeBox(120,120,0,P1);show1()}
+function hist(){const g=$('hist');g.innerHTML='';const L=34,Rr=330,T=12,B=214,Ek=+$('e1').value,X=e=>L+e/20*(Rr-L),w=(Rr-L)/40;
+  let tot=0,mx=0;b1.hist.forEach(v=>{tot+=v;mx=Math.max(mx,v)});
+  const th=k=>{const lo=k/2,hi=lo+.5,kt=RT300*P1.T;return Math.exp(-lo/kt)-(k===39?0:Math.exp(-hi/kt))};
+  const top=Math.max(th(0),tot?mx/tot:0)*1.1,Y=v=>B-v/top*(B-T);
+  if(tot)for(let k=0;k<40;k++){const v=b1.hist[k]/tot;el('rect',{x:L+k*w+.5,y:Y(v),width:w-1,height:B-Y(v),fill:k/2>=Ek-1e-9?ORANGE:'var(--text-secondary)','fill-opacity':.75},g)}
+  el('polyline',{points:[...Array(39).keys()].map(k=>X(k/2+.25).toFixed(1)+','+Y(th(k)).toFixed(1)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':1.5},g);
+  el('line',{x1:L,y1:B,x2:Rr,y2:B,stroke:'var(--b)'},g);
+  el('line',{x1:X(Ek),y1:T,x2:X(Ek),y2:B,stroke:ORANGE,'stroke-width':1.8,'stroke-dasharray':'5 3'},g);
+  txt('barrier',{x:X(Ek)+5,y:T+10,class:'ts'},g);
+  for(let e=0;e<=20;e+=5)txt(e,{x:X(e),y:B+15,class:'ts','text-anchor':'middle'},g);
+  txt('energy, kJ/mol',{x:(L+Rr)/2,y:B+32,class:'ts','text-anchor':'middle'},g);
+  txt('share',{x:2,y:T+4,class:'ts'},g);txt('line: theory',{x:Rr,y:T+26,class:'ts','text-anchor':'end'},g)}
+function show1(){drawBox('box1',b1);hist();const x=share(b1),th=Math.exp(-barrier(P1)/P1.T);
+  $('cC').textContent=fmt(b1.coll);$('cR').textContent=fmt(b1.fwd+b1.back);$('cX').textContent=Math.round(x*100)+'%';
+  $('cF').textContent=b1.coll?(100*b1.hard/b1.coll).toFixed(1)+'%':'–';$('cF2').textContent='theory e^(−Ea/RT) = '+(100*th).toFixed(1)+'%';
+  let m;if(b1.t===0)m='Press Play: the box holds two kinds of molecule, A₂ (blue) and B₂ (orange).';
+  else if(th<0.01&&b1.fwd<5)m='<strong>Mostly bouncing.</strong> The barrier is high for this temperature: fewer than 1 collision in 100 is hard enough.';
+  else if(b1.t<3)m='<strong>Reactions begin.</strong> When an A₂ hits a B₂ hard enough, they swap partners and leave as two AB.';
+  else if(x<0.3)m='<strong>AB is building up.</strong> Most collisions still just bounce. Only those past the dashed line can react.';
+  else m='<strong>Both directions now.</strong> There is enough AB for AB pairs to collide and turn back into A₂ and B₂. Reactions keep happening even when the share of AB hardly changes.';
+  $('narr1').innerHTML=m}
+let f1=0;
+const run1=runner('play1',k=>{for(let i=0;i<k;i++)stepBox(b1);if(++f1%6===0)show1();else drawBox('box1',b1)});
+$('fresh1').onclick=()=>{run1.stop();fresh1()};
+$('t1').oninput=$('e1').oninput=()=>{read1();clearStats(b1);show1()};
+
+// ---------- 2. Arrhenius ----------
+let cat2=false;const CUT=15; // kJ/mol taken off the barrier by the catalyst
+const speed=(Ea,C)=>Math.exp(-Ea*1000/R*(1/(C+273.15)-1/298.15));
+const sup=p=>String(p).replace(/./g,c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+const big=v=>v>=1000?fmt(+v.toPrecision(2)):v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=0.1?v.toFixed(2):v.toPrecision(2);
+function arr(){const C=+$('t2').value,E0=+$('e2').value,Ea=cat2?E0-CUT:E0,g=$('arr');g.innerHTML='';
+  $('t2v').textContent=C+' °C';$('e2v').textContent=E0+' kJ/mol';
+  const L=70,Rr=660,T=14,B=206,X=c=>L+c/100*(Rr-L);
+  const lo=Math.floor(Math.log10(speed(E0,0)));
+  const rel=(c,cat)=>speed(cat?E0-CUT:E0,c)*(cat?Math.exp(CUT*1000/(R*298.15)):1);
+  const top=Math.ceil(Math.log10(rel(100,true))),Y=v=>B-(Math.log10(v)-lo)/(top-lo)*(B-T),st=Math.max(1,Math.ceil((top-lo)/7));
+  for(let p=lo;p<=top;p+=st){el('line',{x1:L,y1:Y(10**p),x2:Rr,y2:Y(10**p),stroke:'var(--b)','stroke-width':.5},g);txt(p>=0?fmt(10**p):p>=-3?(10**p).toString():'10'+sup(p),{x:L-5,y:Y(10**p)+4,class:'ts','text-anchor':'end'},g)}
+  for(let c=0;c<=100;c+=20)txt(c+' °C',{x:X(c),y:B+16,class:'ts','text-anchor':'middle'},g);
+  txt('times the speed at 25 °C without catalyst',{x:L,y:B+36,class:'ts'},g);
+  [[false,'var(--accent)'],[true,GREEN]].forEach(([cat,col])=>{const on=cat===cat2;
+    el('polyline',{points:[...Array(101).keys()].map(c=>X(c).toFixed(1)+','+Y(rel(c,cat)).toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':on?2.4:1.2,'stroke-opacity':on?1:.5},g);
+    if(on)el('circle',{cx:X(C),cy:Y(rel(C,cat)),r:5.5,fill:col},g)});
+  const frac=Math.exp(-Ea*1000/(R*(C+273.15))),ten=speed(Ea,C+10)/speed(Ea,C),now=rel(C,cat2);
+  $('aF').textContent='1 in '+(1/frac<1e6?fmt(+(1/frac).toPrecision(2)):(1/frac).toExponential(1).replace(/e\+(\d+)/,(m,p)=>' × 10'+sup(p)));
+  $('a10').textContent=ten.toFixed(2)+'×';$('aV').textContent=(100*(Math.sqrt((C+283.15)/(C+273.15))-1)).toFixed(1)+'%';$('a25').textContent=big(now)+'×';
+  $('narr2').innerHTML='At '+C+' °C, warming by 10 °C makes the molecules only about '+(100*(Math.sqrt((C+283.15)/(C+273.15))-1)).toFixed(1)+'% faster, yet the reaction goes <strong>'+ten.toFixed(1)+' times faster</strong>. Only the rare, hardest collisions count, and a small shift in speeds changes their number a lot.'+(cat2?' The catalyst makes it '+big(rel(C,true)/rel(C,false))+' times faster than without.':'')}
+$('t2').oninput=$('e2').oninput=arr;
+function setCat2(v){cat2=v;$('cat2').classList.toggle('on',v);$('cat2').textContent=v?'Remove the catalyst':'Add a catalyst';arr()}
+$('cat2').onclick=()=>setCat2(!cat2);
+
+// ---------- 3. two boxes, one balance ----------
+let P3={T:1,Ea:2,dE:-1},b3a,b3b,h3,f3=0,cat3=false;
+const predicted=P=>1/(1+Math.exp(P.dE/(2*P.T)));
+function read3(){const T=+$('t3').value,d=+$('d3').value;P3.T=T/300;P3.dE=d/RT300;P3.Ea=(cat3?2.5:5)/RT300;
+  $('t3v').textContent=T+' K';$('d3v').textContent=(d>0?'+':d<0?'−':'')+Math.abs(d)+' kJ/mol'}
+function fresh3(){b3a=makeBox(80,80,0,P3);b3b=makeBox(0,0,160,P3);h3=[[0,0,1]];show3()}
+function recent(b){const L=b.log,now=[b.t,b.fwd,b.back];if(!L.length||b.t-L[L.length-1][0]>=.25)L.push(now);while(L.length>1&&b.t-L[0][0]>5)L.shift();return fmt(b.fwd-L[0][1])+' · '+fmt(b.back-L[0][2])}
+function bal(){const g=$('bal');g.innerHTML='';const L=44,Rr=660,T=12,B=190,maxT=Math.max(30,b3a.t),X=t=>L+t/maxT*(Rr-L),Y=v=>B-v*(B-T),p=predicted(P3);
+  for(let v=0;v<=1;v+=.25){el('line',{x1:L,y1:Y(v),x2:Rr,y2:Y(v),stroke:'var(--b)','stroke-width':.5},g);txt(v*100+'%',{x:L-4,y:Y(v)+4,class:'ts','text-anchor':'end'},g)}
+  const st=maxT>240?60:maxT>90?30:maxT>45?10:5;for(let t=0;t<=maxT;t+=st)txt(t,{x:X(t),y:B+15,class:'ts','text-anchor':'middle'},g);
+  txt('share of molecules that are AB, against seconds',{x:L,y:B+32,class:'ts'},g);
+  el('line',{x1:L,y1:Y(p),x2:Rr,y2:Y(p),stroke:'var(--text-secondary)','stroke-width':1.5,'stroke-dasharray':'5 4'},g);
+  [[1,'var(--accent)'],[2,PURPLE]].forEach(([k,col])=>el('polyline',{points:h3.map(h=>X(h[0]).toFixed(1)+','+Y(h[k]).toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':1.8},g))}
+function show3(){drawBox('box3a',b3a);drawBox('box3b',b3b);bal();const p=predicted(P3),a=share(b3a),c=share(b3b);
+  $('bP').textContent=Math.round(p*100)+'%';$('bA').textContent=recent(b3a);$('bB').textContent=recent(b3b);
+  $('narr3').innerHTML=b3a.t===0?'Press Play: one box starts with only A₂ and B₂, the other with only AB.':
+   Math.abs(a-c)>0.2?'<strong>Heading together.</strong> The first box makes AB faster than it loses it; the second does the opposite. Now '+Math.round(a*100)+'% and '+Math.round(c*100)+'% AB.':
+   '<strong>Balance.</strong> Both boxes hover around the same share ('+Math.round(a*100)+'% and '+Math.round(c*100)+'%; predicted '+Math.round(p*100)+'%). Look at the flashes: reactions have not stopped. Forwards and backwards now happen about equally often.'}
+const run3=runner('play3',k=>{for(let i=0;i<k;i++){stepBox(b3a);stepBox(b3b)}
+  if(b3a.t-h3[h3.length-1][0]>=.2){h3.push([b3a.t,share(b3a),share(b3b)]);if(h3.length>1500)h3=h3.filter((_,i)=>i%2===0)}
+  if(++f3%6===0)show3();else{drawBox('box3a',b3a);drawBox('box3b',b3b)}});
+$('fresh3').onclick=()=>{run3.stop();fresh3()};
+$('t3').oninput=$('d3').oninput=()=>{read3();show3()};
+function setCat3(v){cat3=v;$('cat3').classList.toggle('on',v);$('cat3').textContent=v?'Remove the catalyst':'Add a catalyst';read3()}
+$('cat3').onclick=()=>setCat3(!cat3);
+
+// ---------- 4. A + B <=> C, well-stirred, Gillespie (METHODS.md § 15) ----------
+const KF=0.002,K0=0.01,EAF=30000,DH=-20000; // forward constant and K at 300 K; J/mol
+function rates(T,cat){const inv=1/T-1/300,kf=KF*Math.exp(-EAF/R*inv)*(cat?5:1),K=K0*Math.exp(-DH/R*inv);return{kf,kr:kf/K,K}}
+// advance state s = {A,B,C} by dt seconds
+function gillespie(s,dt,k,V){let t=0;for(;;){const f=k.kf*s.A*s.B/V,r=k.kr*s.C,tot=f+r;if(tot<=0)return;
+  t+=-Math.log(1-Math.random())/tot;if(t>dt)return;
+  if(Math.random()*tot<f){s.A--;s.B--;s.C++}else{s.A++;s.B++;s.C--}}}
+// C where C = (K/V)(a - C)(b - C), with a = A + C and b = B + C
+function eqC(s,K,V){const k=K/V,a=s.A+s.C,b=s.B+s.C,q=k*(a+b)+1;return(q-Math.sqrt(q*q-4*k*k*a*b))/(2*k)}
+let s4,h4,t4,V4=1,cat4=false,play4=true,visible4=false,note4='';
+const SPAN=40;
+function fresh4(){s4={A:200,B:200,C:0};t4=0;h4=[];note4='';record4();show4()}
+function record4(){const k=rates(+$('t4').value,cat4);h4.push([t4,s4.A,s4.B,s4.C,eqC(s4,k.K,V4)]);while(h4.length&&t4-h4[0][0]>SPAN)h4.shift()}
+function show4(){const T=+$('t4').value,k=rates(T,cat4),ce=eqC(s4,k.K,V4),g=$('dis');g.innerHTML='';$('t4v').textContent=T+' K';$('v4v').textContent=V4+'×';
+  const L=44,Rr=660,Tp=12,B=220,t0=Math.max(0,t4-SPAN),X=t=>L+(t-t0)/SPAN*(Rr-L);let mx=250;h4.forEach(h=>mx=Math.max(mx,h[1],h[2],h[3]));
+  const st=mx>600?200:mx>300?100:50,top=Math.ceil(mx/st)*st,Y=v=>B-v/top*(B-Tp);
+  for(let v=0;v<=top;v+=st){el('line',{x1:L,y1:Y(v),x2:Rr,y2:Y(v),stroke:'var(--b)','stroke-width':.5},g);txt(v,{x:L-4,y:Y(v)+4,class:'ts','text-anchor':'end'},g)}
+  txt('molecules, over the last '+SPAN+' seconds',{x:L,y:B+22,class:'ts'},g);
+  [[1,BLUE,''],[2,ORANGE,'7 3'],[3,PURPLE,''],[4,'var(--text-secondary)','4 4']].forEach(([j,col,dash])=>el('polyline',{points:h4.map(h=>X(h[0]).toFixed(1)+','+Y(h[j]).toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':j===4?1.5:2,'stroke-dasharray':dash},g));
+  $('dN').textContent=fmt(s4.C);$('dE').textContent=fmt(ce);
+  $('dQ').textContent=s4.A&&s4.B?(s4.C*V4/(s4.A*s4.B)).toPrecision(2):'–';$('dK').textContent=k.K.toPrecision(2);
+  const gap=ce-s4.C,tol=2*Math.sqrt(ce)+3;
+  $('narr4').innerHTML=(note4?note4+' ':'')+(gap>tol?'<strong>Moving forwards:</strong> A + B join into C faster than C splits.':gap<-tol?'<strong>Moving backwards:</strong> C splits faster than it forms.':'<strong>At balance:</strong> C forms and splits about equally often.')}
+function change(msg){note4=msg;record4();show4()}
+$('addA').onclick=()=>{if(s4.A<900){s4.A+=100;change('You added A, so it meets B more often.')}};
+$('addC').onclick=()=>{if(s4.C<900){s4.C+=100;change('You added product, so there is more to split.')}};
+$('takeC').onclick=()=>{s4.C=0;change('You took the C away, so nothing can run backwards for a moment.')};
+$('v4').oninput=()=>{const v=+$('v4').value,less=v<V4;V4=v;change(less?'You squeezed it. Joining two into one eases the crowding.':'You gave it more room, so A and B find each other less often.')};
+let lastT=300;$('t4').oninput=()=>{const T=+$('t4').value,up=T>lastT;lastT=T;change(up?'Warmer: both directions speed up, splitting (which soaks up heat) the most.':'Cooler: both directions slow down, splitting the most.')};
+function setCat4(v){cat4=v;$('cat4').classList.toggle('on',v);$('cat4').textContent=v?'Remove the catalyst':'Add a catalyst';change(v?'Catalyst: both directions are 5 times faster. The balance stays put.':'')}
+$('cat4').onclick=()=>setCat4(!cat4);
+$('play4').onclick=()=>{play4=!play4;$('play4').textContent=play4?'Pause':'Play'};
+$('fresh4').onclick=fresh4;
+new IntersectionObserver(es=>visible4=es[0].isIntersecting).observe($('dis'));
+setInterval(()=>{if(!play4||!visible4||document.hidden)return;gillespie(s4,.1,rates(+$('t4').value,cat4),V4);t4+=.1;record4();show4()},100);
+
+// "Try it" buttons on the cards
+const go=id=>$(id).scrollIntoView({behavior:'smooth',block:'center'});
+document.querySelectorAll('.try').forEach(b=>b.onclick=()=>{const k=b.dataset.try;
+  if(k==='haber'){fresh4();$('v4').value=0.25;$('v4').oninput();go('dis')}
+  if(k==='fridge'){$('e2').value=60;$('t2').value=4;setCat2(false);go('arr')}
+  if(k==='catalyst'){run3.stop();setCat3(true);fresh3();go('box3a');run3.start()}});
+
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{show1();show3()});
+read1();fresh1();arr();read3();fresh3();fresh4();
+</script>
+</body>
+</html>

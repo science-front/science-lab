@@ -44,6 +44,13 @@ window.LAB_DEMOS = [
     added: '2026-11-29'
   },
   {
+    slug: 'chemical-equilibrium',
+    title: 'Chemical equilibrium: reactions that never stop',
+    subject: 'Chemistry',
+    summary: 'Watch molecules collide and react, see why a little heat speeds things up so much, find the balance where both directions run equally fast, then disturb it and watch it push back.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'tree-of-life',
     title: 'Common ancestry and the tree of life',
     subject: 'Biology',
