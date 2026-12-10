@@ -12,6 +12,7 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 | Quantum eraser | Physics | `docs/demos/quantum-eraser/` |
 | Black hole up close | Physics | `docs/demos/black-hole/` |
 | Radioactive dating: nature's clocks | Physics | `docs/demos/radioactive-dating/` |
+| Doppler effect: why a passing siren drops in pitch | Physics | `docs/demos/doppler/` |
 | Hydrogen atom | Chemistry | `docs/demos/hydrogen-atom/` |
 | Chemical equilibrium: reactions that never stop | Chemistry | `docs/demos/chemical-equilibrium/` |
 | Common ancestry and the tree of life | Biology | `docs/demos/tree-of-life/` |

@@ -37,6 +37,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'doppler',
+    title: 'Doppler effect: why a passing siren drops in pitch',
+    subject: 'Physics',
+    summary: 'Watch sound waves bunch up ahead of a moving source, hear a siren drive past, break the sound barrier, then see the same idea shift the colour of light.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'hydrogen-atom',
     title: 'Hydrogen atom',
     subject: 'Chemistry',

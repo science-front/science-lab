@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doppler effect: why a passing siren drops in pitch</title>
+  <meta name="description" content="Watch sound waves bunch up ahead of a moving source, hear a siren drive past, break the sound barrier, then see the same idea shift the colour of light.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:110px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 100px;font-size:12px}.row span{min-width:0;flex:0 0 84px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:8px 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:6px 0 0}
+.cap{font-size:12px;color:var(--text-secondary);margin:8px 0 4px}
+canvas.view{width:100%;display:block;background:var(--bg-neutral);border:1px solid var(--border-strong);border-radius:8px;touch-action:pan-y}
+.lamps{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;font-size:13px;color:var(--text-secondary)}
+.lamp{height:90px;border-radius:8px;background:#000;display:flex;align-items:center;justify-content:center}
+.lamp i{width:54px;height:54px;border-radius:50%;display:block}
+.lamp em{color:#bbb;font-style:normal;font-size:13px}
+@media (max-width:620px){.wide{overflow-x:auto}.wide svg{min-width:560px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Physics</div>
+  <h1>Doppler effect: why a passing siren drops in pitch</h1>
+  <p class="lede">An ambulance races past and its siren suddenly sounds lower. The driver hears no change at all. Nothing happened to the siren: what changed is how closely its waves are packed when they reach you. The same idea, with a twist, lets astronomers measure the speed of a star from its colour.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Waves bunch up</b><span>A moving source chases the waves it sent forward and runs away from the ones it sent back.</span></div>
+    <div class="step"><b>2. Pitch follows</b><span>Closer waves arrive more often, so you hear a higher note. Stretched waves sound lower.</span></div>
+    <div class="step"><b>3. Faster than sound</b><span>Outrun your own waves and they pile into a cone: the sonic boom.</span></div>
+    <div class="step"><b>4. Light shifts too</b><span>A source coming closer looks bluer, one moving away looks redder.</span></div>
+  </div>
+
+  <h2>1. Watch the waves</h2>
+  <div class="panel">
+    <div class="narr" id="narr1"></div>
+    <canvas class="view" id="waves" width="800" height="450" role="img" aria-label="A moving source sending out circular waves towards a listener"></canvas>
+    <p class="cap">Orange: source. Blue: listener (drag it). Each circle is one wave crest. Shown in extreme slow motion.</p>
+    <div class="ctl"><button id="play1">Pause</button><button id="again1">Start again</button></div>
+    <div class="row"><label for="ms">Source speed</label><input type="range" id="ms" min="0" max="2" step="0.05" value="0.5"><span id="msv"></span></div>
+    <div class="row"><label for="ml">Listener speed</label><input type="range" id="ml" min="-0.5" max="0.5" step="0.05" value="0"><span id="mlv"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Pitch heard (counted from crests)</div><div class="v" id="wM">–</div><div class="k">times the source's</div></div>
+      <div class="card"><div class="k">Pitch heard (formula)</div><div class="v" id="wT">–</div><div class="k">times the source's</div></div>
+      <div class="card"><div class="k">Source moving at this speed</div><div class="v" id="wS">–</div><div class="k">pitch ahead of it</div></div>
+      <div class="card"><div class="k">Listener moving at this speed</div><div class="v" id="wL">–</div><div class="k">pitch when approaching</div></div>
+    </div>
+    <p class="note">Speeds are fractions of the speed of sound (Mach numbers). The last two cards use the source speed: moving the source and moving the listener at the same speed do <em>not</em> give the same pitch, because the air stays put.</p>
+  </div>
+
+  <h2>2. Hear it drive past</h2>
+  <div class="panel">
+    <div class="narr" id="narr2"></div>
+    <canvas class="view" id="road" width="800" height="200" role="img" aria-label="A siren driving along a road past a listener"></canvas>
+    <p class="cap">Orange: where the siren is now. Hollow ring: where it was when it made the sound you are hearing. Not to scale.</p>
+    <div class="ctl"><button id="play2">▶ Drive past (sound on)</button><span>Sound:</span><button id="siren" aria-pressed="true">Siren</button><button id="tone" aria-pressed="false">Steady tone</button></div>
+    <div class="ctl"><button data-kmh="20">Bicycle</button><button data-kmh="100">Car</button><button data-kmh="300">Fast train</button><button data-kmh="900">Jet</button></div>
+    <div class="row"><label for="v">Speed</label><input type="range" id="v" min="10" max="980" step="10" value="100"><span id="vv"></span></div>
+    <div class="row"><label for="d">Your distance from the road</label><input type="range" id="d" min="3" max="60" step="1" value="8"><span id="dv"></span></div>
+    <p class="cap">Pitch reaching your ears (Hz) against time (seconds). Dashed: what the driver hears.</p>
+    <div class="wide"><svg id="pitch" width="100%" viewBox="0 0 680 240" role="img" aria-label="Heard pitch against time"></svg></div>
+    <div class="cards">
+      <div class="card"><div class="k">Far away, approaching</div><div class="v" id="hA">–</div></div>
+      <div class="card"><div class="k">Far away, leaving</div><div class="v" id="hB">–</div></div>
+      <div class="card"><div class="k">Total drop</div><div class="v" id="hS">–</div><div class="k">semitones (piano keys)</div></div>
+    </div>
+    <p class="note">The cards show the steady tone, or the siren's lower note (435 Hz). The closer you stand to the road, the more suddenly the pitch drops.</p>
+  </div>
+
+  <h2>3. The same idea with light</h2>
+  <div class="panel">
+    <div class="narr" id="narr3"></div>
+    <div class="lamps">
+      <div><div class="lamp" id="lamp0"></div>Green lamp at rest: 530 nm</div>
+      <div><div class="lamp" id="lamp1"></div><span id="lampv"></span></div>
+    </div>
+    <p class="cap">Hydrogen's dark lines in a star's or galaxy's spectrum. Top: at rest. Bottom: as you receive them.</p>
+    <canvas class="view" id="spec" width="800" height="150" role="img" aria-label="Visible spectrum with hydrogen lines at rest and shifted"></canvas>
+    <div class="row"><label for="b">Speed of the source</label><input type="range" id="b" min="-0.5" max="0.5" step="0.005" value="0"><span id="bv"></span></div>
+    <div class="ctl"><button data-beta="-0.2">Approaching at 20%</button><button data-beta="0">At rest</button><button data-beta="0.2">Leaving at 20%</button></div>
+    <div class="cards">
+      <div class="card"><div class="k">Every wavelength is multiplied by</div><div class="v" id="lF">–</div></div>
+      <div class="card"><div class="k">Red hydrogen line (656.3 nm) arrives at</div><div class="v" id="lH">–</div></div>
+      <div class="card"><div class="k">If it passed sideways instead</div><div class="v" id="lT">–</div><div class="k">times: still redder</div></div>
+    </div>
+    <p class="note"><strong>Light is not just fast sound.</strong> There is no "air" for light, so only the speed of the source <em>relative to you</em> matters. And a moving clock runs slow (time dilation), which reddens light a little even when the source moves neither closer nor farther. Screen colours are only an approximation of pure spectral colours.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ul>
+    <li>In section 1, set the source speed to 0. The circles share one centre and the listener hears the true pitch wherever you put it.</li>
+    <li>Set the source to exactly 1. The crests stack into a wall in front of it: the "sound barrier". Go past 1 and the wall becomes a cone.</li>
+    <li>Drag the listener far above the path. The pitch change is weaker, because less of the motion is towards you.</li>
+    <li>In section 2, pick the steady tone and the fast train, then move your distance from 3 m to 60 m.</li>
+    <li>In section 3, find the speed at which the green lamp turns invisible.</li>
+  </ul>
+
+  <h2>What's going on</h2>
+  <p>A source sends out a crest, then another a moment later. If it has moved towards you in between, the second crest starts closer to you and arrives sooner than it otherwise would. For sound in still air, the pitch you hear is the source's pitch × (c + your speed towards the source) ÷ (c − its speed towards you), where c is the speed of sound, about 343 m/s. Only the part of each speed along the line between you counts, which is why the pitch slides rather than jumps as the siren passes.</p>
+  <p>For light the factor is √((1 + β) ÷ (1 − β)) for a source moving straight away at a fraction β of the speed of light. Christian Doppler proposed the effect in 1842; in 1845 C. H. D. Buys Ballot tested it with trumpeters playing on a moving train.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> measures speed from a real Doppler shift. <span class="chip">Same maths</span> or a related idea.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Speed cameras and radar guns</h3>
+      <span class="tag method">Same effect</span>
+      <p>Radio waves bounce off a car and come back shifted twice, once on the way in and once on reflection. The size of the shift gives the car's speed.</p>
+      <button class="try" data-try="car">Try it: car at 100 km/h</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Radar_speed_gun" target="_blank" rel="noopener">Radar speed gun (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Blood flow scans</h3>
+      <span class="tag method">Same effect</span>
+      <p>Doppler ultrasound bounces high-pitched sound off moving blood cells, showing how fast blood flows and in which direction.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Doppler_ultrasonography" target="_blank" rel="noopener">Doppler ultrasonography (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Weather radar</h3>
+      <span class="tag method">Same effect</span>
+      <p>Shifts in echoes from raindrops reveal winds inside a storm, including the rotation that can come before a tornado.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Weather_radar" target="_blank" rel="noopener">Weather radar (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Finding planets around other stars</h3>
+      <span class="tag method">Same effect</span>
+      <p>A planet tugs its star to and fro, so the star's spectral lines wobble. The first planet found around a Sun-like star moved its star by only about 56 m/s.</p>
+      <button class="try" data-try="planet">Try it: 56 m/s</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Doppler_spectroscopy" target="_blank" rel="noopener">Doppler spectroscopy (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Galaxies on the move</h3>
+      <span class="tag">Same maths (nearby only)</span>
+      <p>The Andromeda galaxy's lines are blueshifted: it approaches at about 300 km/s. Distant galaxies are redshifted mainly because space itself expands while their light travels, which looks like a Doppler shift but is a different thing.</p>
+      <button class="try" data-try="andromeda">Try it: Andromeda</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Redshift" target="_blank" rel="noopener">Redshift (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Sonic booms</h3>
+      <span class="tag method">Same effect</span>
+      <p>An aircraft faster than sound drags a cone of piled-up waves across the ground. It is heard as a bang as the cone sweeps past.</p>
+      <button class="try" data-try="boom">Try it: Mach 1.5</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Sonic_boom" target="_blank" rel="noopener">Sonic boom (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Waves.</strong> Each crest is a circle that grows at the speed of sound from the spot where the source was when it sent it. The "counted" pitch comes from timing the circles as they cross the listener, not from the formula.</li>
+      <li><strong>The drive-past sound.</strong> For every instant at your ear, we work out <em>when</em> the sound left the siren (the earlier moment whose travel time matches) and play what the siren was doing then, quieter with distance. The pitch change is never typed in: it comes out of the timing.</li>
+      <li><strong>Light.</strong> Wavelengths are multiplied by √((1 + β) ÷ (1 − β)); sideways motion by 1 ÷ √(1 − β²).</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>Timing the circles in section 1 gives the same pitch as the formula (to better than 0.01%) with the source moving, the listener moving, or both.</li>
+      <li>Counting the vibrations in the generated drive-past sound matches the predicted pitch to within 0.001% at 20, 100, 300 and 900 km/h.</li>
+      <li>At 20% of light speed, 530 nm green arrives as 433 nm approaching and 649 nm leaving, and the two factors multiply to exactly 1, as they should.</li>
+    </ul>
+    <p>Left out: wind, echoes from the ground and buildings, absorption by air, and the way a fast source throws more loudness forwards.</p>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#16-doppler-effect-doppler">METHODS.md § 16</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+// METHODS.md § 16
+const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f2=x=>x.toFixed(2);
+
+/* ---------- 1. wavefronts (world units = canvas pixels) ---------- */
+const C=100,TP=0.4; // wave speed px/s, time between crests s
+let S,L,waves,t1,nextEmit,lastHit,meas,theo,running=true,drag=false;
+const mS=()=>+$('ms').value,mL=()=>+$('ml').value;
+function reset1(keepL){S={x:+$('ms').value?60:300,y:225};if(!keepL||!L)L={x:620,y:300};waves=[];t1=0;nextEmit=0;lastHit=null;meas=theo=null}
+function step1(dt){
+  const t0=t1;t1+=dt;
+  const old={x:L.x,y:L.y};
+  if(!drag)L.x+=mL()*C*dt;
+  while(nextEmit<=t1){waves.push({t:nextEmit,x:S.x+mS()*C*(nextEmit-t0),y:S.y,hit:false});nextEmit+=TP}
+  S.x+=mS()*C*dt;
+  for(const w of waves){
+    if(w.hit)continue;
+    const g0=Math.hypot(old.x-w.x,old.y-w.y)-C*(t0-w.t),g1=Math.hypot(L.x-w.x,L.y-w.y)-C*(t1-w.t);
+    if(g0>0&&g1<=0){
+      w.hit=true;const th=t0+dt*g0/(g0-g1),r=Math.hypot(L.x-w.x,L.y-w.y)||1,nx=(L.x-w.x)/r;
+      if(lastHit&&!drag&&mS()<1){meas=TP/(th-lastHit.t);const a=(1-mL()*nx)/(1-mS()*nx),b=(1-mL()*lastHit.nx)/(1-mS()*lastHit.nx);theo=(a+b)/2}
+      lastHit={t:th,nx};
+    }
+  }
+  waves=waves.filter(w=>C*(t1-w.t)<1000);
+  if(S.x>830){const keep=L;reset1(true);L=keep}
+  if(L.x>800){L.x=0;lastHit=null}if(L.x<0){L.x=800;lastHit=null}
+}
+function draw1(){
+  const g=$('waves').getContext('2d'),M=mS();g.clearRect(0,0,800,450);
+  g.strokeStyle=css('--text-secondary')||'#777';g.lineWidth=1.2;
+  for(const w of waves){const r=C*(t1-w.t);if(r<=0)continue;g.globalAlpha=Math.max(.12,1-r/700);g.beginPath();g.arc(w.x,w.y,r,0,7);g.stroke()}
+  g.globalAlpha=1;
+  if(M>1){const a=Math.asin(1/M),len=Math.min(900,(S.x-60)/Math.cos(a));g.strokeStyle='#E8593C';g.lineWidth=2.5;g.beginPath();
+    g.moveTo(S.x-len*Math.cos(a),S.y-len*Math.sin(a));g.lineTo(S.x,S.y);g.lineTo(S.x-len*Math.cos(a),S.y+len*Math.sin(a));g.stroke()}
+  const dot=(p,c,r)=>{g.fillStyle=c;g.beginPath();g.arc(p.x,p.y,r,0,7);g.fill()};
+  dot(S,'#E8593C',9);dot(L,'#378ADD',11);
+}
+function text1(){
+  const M=mS(),u=mL();
+  $('msv').textContent='Mach '+f2(M);$('mlv').textContent=u===0?'still':f2(Math.abs(u))+(u>0?' →':' ←');
+  $('wM').textContent=M<1&&meas?f2(meas):'–';$('wT').textContent=M<1&&theo?f2(theo):'–';
+  $('wS').textContent=M<1?f2(1/(1-M)):'cone';$('wL').textContent=f2(1+M);
+  let s;
+  if(M===0)s='The source is still: the circles share a centre, and the waves are equally spaced in every direction.';
+  else if(M<1)s='Ahead of the source the crests are squeezed together (higher pitch); behind it they are spread out (lower pitch).';
+  else if(M===1)s='The source keeps pace with its own waves, so every forward crest lands on top of the others: a wall of pressure.';
+  else s='Faster than sound: the source arrives before its waves. They pile up on a cone with a half-angle of '+Math.round(Math.asin(1/M)*180/Math.PI)+'°. Outside the cone you hear nothing yet.';
+  if($('narr1').textContent!==s)$('narr1').textContent=s;
+}
+const pos=e=>{const c=$('waves'),r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*450/r.height}};
+$('waves').onpointerdown=e=>{drag=true;L=pos(e);lastHit=null;meas=theo=null;$('waves').setPointerCapture(e.pointerId)};
+$('waves').onpointermove=e=>{if(drag)L=pos(e)};
+$('waves').onpointerup=$('waves').onpointercancel=()=>{drag=false;lastHit=null};
+$('play1').onclick=()=>{running=!running;$('play1').textContent=running?'Pause':'Play'};
+$('again1').onclick=()=>reset1();
+$('ms').oninput=$('ml').oninput=()=>{reset1(true);for(let i=0;i<180;i++)step1(1/60);text1()};
+
+/* ---------- 2. drive-past ---------- */
+const CS=343,DUR=8;
+let kind='siren',ac=null,node=null,playStart=null;
+const speed=()=>+$('v').value/3.6,dist=()=>+$('d').value;
+// emission time (relative to closest approach) of the sound arriving at time t: solves c(t-te) = sqrt((v te)^2 + d^2)
+function emitTime(t,v,d){const a=CS*CS-v*v,b=CS*CS*t;return(b-Math.sqrt(b*b-a*(CS*CS*t*t-d*d)))/a}
+const PER=1.1,F1=435,F2=580;
+const mod=t=>((t%PER)+PER)%PER;
+function srcFreq(te,k){return k==='tone'?F1:(mod(te)<PER/2?F1:F2)}
+function srcCycles(te,k){if(k==='tone')return F1*te;const m=mod(te);return Math.round((te-m)/PER)*(F1+F2)*PER/2+(m<PER/2?F1*m:F1*PER/2+F2*(m-PER/2))}
+function render(rate,v,d,k){
+  const n=Math.round(rate*DUR),out=new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const te=emitTime(i/rate-DUR/2,v,d),r=Math.hypot(v*te,d),ph=2*Math.PI*srcCycles(te,k);
+    const fade=Math.min(1,i/(rate*.1),(n-i)/(rate*.3));
+    out[i]=(Math.sin(ph)+(k==='siren'?.25*Math.sin(3*ph):0))*.3*Math.min(1,(d+15)/(r+15))*fade;
+  }
+  return out;
+}
+// heard pitch = source pitch x d(te)/dt
+function heard(t,v,d,k){const te=emitTime(t,v,d),r=Math.hypot(v*te,d);return srcFreq(te,k)/(1+v*(v*te/r)/CS)}
+const PX=t=>46+(t/DUR)*620;
+let yMax=1000,yMin=100;
+const PY=f=>205-(f-yMin)/(yMax-yMin)*190;
+function chart(){
+  const v=speed(),d=dist(),M=v/CS;
+  yMin=Math.floor(F1/(1+M)*.85/50)*50;yMax=Math.ceil((kind==='siren'?F2:F1)/(1-M)*1.08/50)*50;
+  let s='';
+  const stepY=(yMax-yMin)>1500?500:(yMax-yMin)>600?200:100;
+  for(let f=Math.ceil(yMin/stepY)*stepY;f<=yMax;f+=stepY)s+=`<line x1="46" x2="666" y1="${PY(f)}" y2="${PY(f)}" stroke="var(--border)"/><text x="40" y="${PY(f)+4}" font-size="11" text-anchor="end" fill="var(--text-secondary)">${f}</text>`;
+  for(let t=0;t<=DUR;t++)s+=`<text x="${PX(t)}" y="224" font-size="11" text-anchor="middle" fill="var(--text-secondary)">${t}</text>`;
+  let p='',q='';
+  for(let i=0;i<=1600;i++){const t=i/1600*DUR,te=emitTime(t-DUR/2,v,d);p+=(i?'L':'M')+PX(t).toFixed(1)+' '+PY(heard(t-DUR/2,v,d,kind)).toFixed(1);q+=(i?'L':'M')+PX(t).toFixed(1)+' '+PY(srcFreq(te,kind)).toFixed(1)}
+  s+=`<path d="${q}" fill="none" stroke="var(--text-secondary)" stroke-dasharray="4 4"/><path d="${p}" fill="none" stroke="var(--accent)" stroke-width="2.5"/><line id="now" x1="46" x2="46" y1="12" y2="208" stroke="#E8593C" stroke-width="1.5"/>`;
+  $('pitch').innerHTML=s;
+  $('vv').textContent=$('v').value+' km/h';$('dv').textContent=d+' m';
+  $('hA').textContent=Math.round(F1/(1-M))+' Hz';$('hB').textContent=Math.round(F1/(1+M))+' Hz';$('hS').textContent=(12*Math.log2((1+M)/(1-M))).toFixed(1);
+}
+function narr2(t){
+  let s;
+  if(t===null)s='Press the button and listen. At '+$('v').value+' km/h the siren travels at '+Math.round(speed()/CS*100)+'% of the speed of sound.';
+  else{const te=emitTime(t-DUR/2,speed(),dist()),x=speed()*te,near=Math.abs(x)<dist();
+    s=near?'Passing: its motion is turning from "towards you" to "away from you", so the pitch is sliding down.':x<0?'Approaching: the waves reach you squeezed together, higher than the driver hears.':'Leaving: the waves are stretched, lower than the driver hears.'}
+  if($('narr2').textContent!==s)$('narr2').textContent=s;
+}
+function drawRoad(t){
+  const g=$('road').getContext('2d'),v=speed(),T=(t===null?0:t)-DUR/2,te=emitTime(T,v,dist()),X=tt=>400+tt/(DUR/2)*370;
+  g.clearRect(0,0,800,200);
+  g.strokeStyle=css('--border-strong')||'#aaa';g.lineWidth=2;g.beginPath();g.moveTo(0,60);g.lineTo(800,60);g.stroke();
+  g.fillStyle='#378ADD';g.beginPath();g.arc(400,160,11,0,7);g.fill();
+  g.fillStyle=css('--text-secondary')||'#777';g.font='18px system-ui,sans-serif';g.fillText('you',418,166);
+  g.strokeStyle='#E8593C';g.setLineDash([5,5]);g.beginPath();g.moveTo(X(te),60);g.lineTo(400,160);g.stroke();g.setLineDash([]);
+  g.beginPath();g.arc(X(te),60,10,0,7);g.stroke();
+  g.fillStyle='#E8593C';g.beginPath();g.arc(X(T),60,10,0,7);g.fill();
+}
+function stop(){if(node){node.onended=null;node.stop();node=null}playStart=null;$('play2').textContent='▶ Drive past (sound on)';const n=$('now');if(n){n.setAttribute('x1',46);n.setAttribute('x2',46)}drawRoad(null);narr2(null)}
+function play(){
+  if(playStart!==null){stop();return}
+  const A=window.AudioContext||window.webkitAudioContext;
+  if(A){ac=ac||new A();ac.resume();
+    const data=render(ac.sampleRate,speed(),dist(),kind),buf=ac.createBuffer(1,data.length,ac.sampleRate);buf.getChannelData(0).set(data);
+    node=ac.createBufferSource();node.buffer=buf;node.connect(ac.destination);node.start()}
+  playStart=performance.now();$('play2').textContent='■ Stop';
+}
+function change2(){stop();chart()}
+$('play2').onclick=play;
+$('v').oninput=$('d').oninput=change2;
+document.querySelectorAll('[data-kmh]').forEach(b=>b.onclick=()=>{$('v').value=b.dataset.kmh;change2()});
+for(const id of['siren','tone'])$(id).onclick=()=>{kind=id;$('siren').setAttribute('aria-pressed',id==='siren');$('tone').setAttribute('aria-pressed',id==='tone');change2()};
+
+/* ---------- 3. light ---------- */
+const LIGHT=299792458,H=[410.2,434.0,486.1,656.3];
+const factor=b=>Math.sqrt((1+b)/(1-b));
+// approximate screen colour of a wavelength (after Dan Bruton)
+function rgb(w){
+  if(w<380||w>750)return null;
+  let r=0,g=0,b=0;
+  if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;
+  const k=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(750-w)/50:1,c=x=>Math.round(255*Math.pow(x*k,.8));
+  return`rgb(${c(r)},${c(g)},${c(b)})`;
+}
+function lamp(el,w){const c=rgb(w);el.innerHTML=c?`<i style="background:${c};box-shadow:0 0 28px 8px ${c}"></i>`:`<em>invisible: ${w<380?'ultraviolet':'infrared'}</em>`}
+let beta=0;
+function light(){
+  const D=factor(beta),w=530*D,v=Math.abs(beta)*LIGHT;
+  const speedTxt=beta===0?'at rest':(Math.abs(beta)>=.005?f2(Math.abs(beta)*100).replace(/\.?0+$/,'')+'% of c':v<1000?Math.round(v)+' m/s':Math.round(v/1000)+' km/s');
+  $('bv').textContent=speedTxt+(beta>0?', leaving':beta<0?', approaching':'');
+  lamp($('lamp1'),w);$('lampv').textContent='As you see it: '+(Math.abs(D-1)<.01&&beta!==0?w.toFixed(4):Math.round(w))+' nm';
+  $('lF').textContent=D.toFixed(Math.abs(D-1)<.01&&beta!==0?7:3);
+  $('lH').textContent=(656.3*D).toFixed(Math.abs(D-1)<.01&&beta!==0?4:1)+' nm';
+  $('lT').textContent=(1/Math.sqrt(1-beta*beta)).toFixed(3);
+  $('narr3').textContent=beta===0?'Move the slider. Light needs enormous speeds before your eye can notice: this slider is in fractions of the speed of light, c, about 300,000 km/s.':
+    Math.abs(D-1)<.01?'At '+speedTxt+' the colour looks exactly the same. The shift is '+Math.abs(656.3*(D-1)).toPrecision(2)+' nm on the red line: far too small to see, but a precise spectrograph can measure it.':
+    beta>0?'Moving away: every wavelength is stretched, sliding towards the red end. This is a redshift.':'Coming closer: every wavelength is squeezed, sliding towards the violet end. This is a blueshift.';
+  const g=$('spec').getContext('2d'),X=l=>(l-380)/370*800;
+  for(let x=0;x<800;x++){g.fillStyle=rgb(380+x/800*370)||'#000';g.fillRect(x,0,1,150)}
+  g.fillStyle='#000';g.fillRect(0,68,800,14);
+  for(const l of H){g.fillRect(X(l)-2,0,4,68);const o=l*D;if(o>=380&&o<=750)g.fillRect(X(o)-2,82,4,68)}
+}
+$('b').oninput=()=>{beta=+$('b').value;light()};
+const setBeta=x=>{beta=x;$('b').value=x;light()};
+document.querySelectorAll('[data-beta]').forEach(b=>b.onclick=()=>setBeta(+b.dataset.beta));
+
+/* ---------- uses ---------- */
+const show=id=>$(id).scrollIntoView({behavior:'smooth',block:'center'});
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.try;
+  if(k==='car'){$('v').value=100;change2();show('road')}
+  else if(k==='boom'){$('ms').value=1.5;$('ml').value=0;$('ms').oninput();show('waves')}
+  else{setBeta(k==='planet'?56/LIGHT:-300000/LIGHT);show('spec')}
+});
+
+let last=performance.now(),tick=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(running)step1(dt);draw1();if(++tick%6===0)text1();
+  if(playStart!==null){const t=(now-playStart)/1000;
+    if(t>=DUR)stop();else{const n=$('now');n.setAttribute('x1',PX(t));n.setAttribute('x2',PX(t));drawRoad(Math.max(0,t));narr2(Math.max(0,t))}}
+  requestAnimationFrame(loop);
+}
+reset1();for(let i=0;i<180;i++)step1(1/60);text1();
+chart();drawRoad(null);narr2(null);lamp($('lamp0'),530);light();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -726,3 +726,31 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - Flat discs, one size and mass for all species, no rotation or vibration, no orientation rule except the 1/2 for
   AB + AB. Barriers are far lower than typical real ones so reactions are visible. Small boxes fluctuate.
   Section 4 has no positions and treats A + B → C without the third body a real association often needs.
+
+## 16. Doppler effect (`doppler`)
+
+### Model
+- **Section 1:** crests are circles of radius c(t − t_e) about the emission point; c = 100 px/s, one crest per 0.4 s.
+  Arrivals are found by the sign change of (distance − radius), interpolated within the step (`step1()`). The formula
+  card is f′/f = (1 − u_L·n/c)/(1 − u_S·n/c), n from emission point to listener, averaged over the two crests timed.
+- **Section 2:** c = 343 m/s, source on a straight road at distance d. The emission time solves
+  c(t − t_e) = √((v t_e)² + d²) in closed form (`emitTime()`); the audio is the source waveform sampled at t_e
+  (`render()`), so the shift comes from timing alone. Amplitude ∝ (d + 15)/(r + 15), a softened 1/r so that it stays
+  audible. Siren: 435 / 580 Hz, 0.55 s each, plus a quarter-strength third harmonic.
+- **Section 3:** λ′ = λ√((1 + β)/(1 − β)); transverse λ′ = γλ. Colours: Bruton's approximation, black outside
+  380–750 nm.
+
+### Checks run
+- Section 1, (source Mach, listener Mach) = (0, 0), (0.5, 0) on and off axis, (0, 0.3), (0.4, −0.3), (0.3, 0.2):
+  timed vs formula agree to < 0.01%.
+- Section 2, steady tone, zero crossings in 50-cycle windows vs the mean of dt_e/dt × f₀: largest difference 0.0001%
+  at (km/h, d) = (20, 8), (100, 8), (300, 8), (900, 30). End frequencies approach f₀/(1 ∓ v/c).
+- Section 3: 432.7 and 649.1 nm at β = ∓0.2; factor(β)·factor(−β) = 1.
+
+### Facts on the page
+- Doppler 1842, Buys Ballot 1845, 51 Pegasi b about 56 m/s, Andromeda about 300 km/s: from background knowledge, not
+  re-read against the sources. The six Wikipedia links returned HTTP 200 on 2026-12-10.
+
+### Limitations
+- Still air, no ground reflection or absorption, no convective amplification. Section 2 is subsonic only. The wave
+  picture is two-dimensional. Screen colours cannot reproduce spectral colours.
