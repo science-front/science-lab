@@ -809,8 +809,16 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
   equalled a separate repeated-relaxation solver; all five agreed on reachability and returned valid paths.
   A* explored 102 cells on average, Dijkstra 235.
 
+### "Which sort would you actually use?"
+- 30 lists each of sizes 10, 20, 50, 200, 1000 for random, nearly sorted, sorted, backwards and four-value input.
+  Fewest steps: insertion (nearly sorted; ties bubble when sorted), quicksort (random, 10 and 20), merge (most others),
+  insertion (four values, 10). Fewest writes: selection. Heapsort never won.
+- 20,000 lists (length 2 to 41, all five kinds): insertion never used more comparisons or writes than bubble.
+- Smallest item last, n = 200: bubble 20,298 steps, insertion 597.
+
 ### Facts on the page
-- Wikipedia (Timsort, Introsort, OSPF, A*, Breadth-first search): links and the quoted facts checked 2026-12-10.
+- Wikipedia (Timsort, Introsort, OSPF, A*, Breadth-first search, Bubble, Selection, Merge sort, Heapsort): links
+  checked 2026-12-10.
 
 ### Limitations
 - Step counts, not running times: no caches, branch prediction or constant factors.

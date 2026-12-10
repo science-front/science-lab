@@ -61,11 +61,12 @@ th:first-child,td:first-child{text-align:left}
         <option value="reversed">Backwards</option>
         <option value="sorted">Already sorted</option>
         <option value="few">Only 4 different values</option>
+        <option value="turtle">Smallest item at the end</option>
       </select></div>
     <div class="row"><label for="size">Number of bars</label><input type="range" id="size" min="10" max="200" step="2" value="60"><span id="sizev"></span></div>
     <div class="row"><label for="spd">Speed</label><input type="range" id="spd" min="0" max="100" step="1" value="45"><span id="spdv"></span></div>
     <div class="lanes" id="sortLanes"></div>
-    <p class="cap">Taller bar = bigger number. Orange: the bars being compared. Red: the bar just written. A step is one comparison or one write into the list.</p>
+    <p class="cap">Taller bar = bigger number. Orange: the bars being compared. Red: the bar just written. A step is one comparison or one write into the list. See also <a href="#which">which sort would you actually use?</a></p>
   </div>
 
   <h2>2. How the work grows</h2>
@@ -109,6 +110,49 @@ th:first-child,td:first-child{text-align:left}
   <p><strong>Sorting.</strong> Bubble, insertion and selection sort handle the list roughly one pair at a time, so doubling the list about quadruples the work: it grows as n². Merge sort and quicksort split the list into smaller lists, sort those and combine. There are about log₂n levels of splitting with about n work at each, giving n·log n. For a million items that is the difference between hundreds of billions of comparisons and about twenty million.</p>
   <p>No sort that works only by comparing pairs can do better than about n·log₂n comparisons on average, because each yes-or-no answer can at best halve the number of possible orderings still in play, and there are n! of them.</p>
   <p><strong>Pathfinding.</strong> All five keep a list of squares waiting to be explored and differ only in which one they take next. Breadth-first takes the oldest, so it spreads like a ripple. Depth-first takes the newest, so it runs down one corridor until stuck. Dijkstra takes the cheapest to reach from the start. Greedy takes the one that looks closest to the goal. A* adds the two: cost so far plus the estimated cost still to go. As long as the estimate is never too high, A* still finds a cheapest route.</p>
+
+  <h2 id="which">Which sort would you actually use?</h2>
+  <p>Losing a race on shuffled data does not make a sort useless. It depends on what the data looks like, how long the list is and what costs you most. The step counts below are from this page's versions.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Insertion sort</h3>
+      <span class="tag method">Very useful, in its place</span>
+      <p><strong>Use it</strong> for short lists, nearly sorted lists, or items arriving one at a time, as when you arrange playing cards in your hand. On 200 nearly sorted items it needs under 300 steps, while merge sort needs over 2,000. <strong>Avoid it</strong> for long shuffled lists.</p>
+      <button class="try" data-sort="nearly:200">Try it: nearly sorted</button>
+    </div>
+    <div class="use">
+      <h3>Merge sort</h3>
+      <span class="tag method">Safe all-rounder</span>
+      <p><strong>Use it</strong> when you need the same good speed on any input, when equal items must keep their original order (sort by name, then by class), or when the data is too big for memory and has to be merged from files. <strong>Cost:</strong> it needs a spare list as large as the data.</p>
+      <button class="try" data-sort="reversed:200">Try it: backwards</button>
+    </div>
+    <div class="use">
+      <h3>Quicksort</h3>
+      <span class="tag method">Fast in practice</span>
+      <p><strong>Use it</strong> for large mixed-up data when memory is tight: it sorts within the list itself, and on real computers often runs faster than its step count suggests. <strong>Watch out:</strong> an unlucky or simple version slows badly, as this one does with many repeated values.</p>
+      <button class="try" data-sort="few:200">Try it: many repeats</button>
+    </div>
+    <div class="use">
+      <h3>Heapsort</h3>
+      <span class="tag">Insurance</span>
+      <p>It won none of our tests. <strong>Use it</strong> anyway when a slow case would be unacceptable and there is no room for a spare list: it is always n·log n. That suits real-time and small embedded systems, and it is the fallback inside introsort.</p>
+      <button class="try" data-sort="random:200">Try it: shuffled</button>
+    </div>
+    <div class="use">
+      <h3>Selection sort</h3>
+      <span class="tag">Narrow niche</span>
+      <p>Slow to compare, but frugal with writes: about 390 to sort 200 shuffled items, the fewest of the six. <strong>Use it</strong> only if writing is far more costly than reading, as with some flash memory that wears out. It takes just as long on a list that is already sorted.</p>
+      <button class="try" data-sort="sorted:200">Try it: already sorted</button>
+    </div>
+    <div class="use">
+      <h3>Bubble sort</h3>
+      <span class="tag">Mainly for teaching</span>
+      <p>It does finish early on a sorted or almost sorted list, but insertion sort does that at least as well. In 20,000 test lists, bubble sort never needed fewer comparisons or writes than insertion sort. One small item at the end is enough to cripple it.</p>
+      <button class="try" data-sort="turtle:200">Try it: one item out of place</button>
+    </div>
+  </div>
+  <p><strong>So is any of them never the best choice?</strong> Of these six, bubble sort: whatever it can do, insertion sort does as well or better. Its merit is that it is easy to explain. In everyday programming the best choice is usually the sort built into your language, which combines several of these ideas.</p>
+  <p class="cap">Sources: Wikipedia on <a href="https://en.wikipedia.org/wiki/Bubble_sort" target="_blank" rel="noopener">bubble sort</a>, <a href="https://en.wikipedia.org/wiki/Selection_sort" target="_blank" rel="noopener">selection sort</a>, <a href="https://en.wikipedia.org/wiki/Merge_sort" target="_blank" rel="noopener">merge sort</a> and <a href="https://en.wikipedia.org/wiki/Heapsort" target="_blank" rel="noopener">heapsort</a>.</p>
 
   <h2>Where it's used</h2>
   <p class="uses-key"><span class="chip method">Same effect</span> uses the algorithm you raced. <span class="chip">Same maths</span> builds on it or on a related idea.</p>
@@ -198,6 +242,7 @@ function makeList(n,kind){const a=Array.from({length:n},(_,i)=>i+1);
  const shuffle=()=>{for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}};
  if(kind==='random')shuffle();
  else if(kind==='reversed')a.reverse();
+ else if(kind==='turtle')a.push(a.shift());
  else if(kind==='nearly'){for(let s=0;s<Math.max(1,Math.round(n/20));s++){const i=Math.floor(Math.random()*(n-1)),j=Math.min(n-1,i+1+Math.floor(Math.random()*3));[a[i],a[j]]=[a[j],a[i]]}}
  else if(kind==='few'){for(let i=0;i<n;i++)a[i]=Math.ceil((i+1)*4/n)*Math.floor(n/4);shuffle()}
  return a}
@@ -215,13 +260,14 @@ function drawSort(){const bg=css('--t'),done=css('--accent'),n=input.length,max=
   for(let i=0;i<n;i++){let col=fin?done:bg;const m=L.mark;if(!fin&&m){if(m[0]&&m[1]===i)col='#d8352a';else if(!m[0]&&(m[1]===i||m[2]===i))col='#f09a2a'}g.fillStyle=col;const h=L.a[i]/max*(H-6);g.fillRect(i*bw,H-h,Math.max(1,bw-(bw>3?1:0)),h)}
   L.place.textContent=fin?['🥇 1st','🥈 2nd','🥉 3rd','4th','5th','6th'][L.rank-1]:'';
   L.stat.innerHTML=`${fmt(L.c)} comparisons<br>${fmt(L.w)} writes`}}
-const KIND_NOTE={random:'The input is shuffled.',nearly:'Only a few neighbours are out of place.',reversed:'The list is exactly backwards, the worst case for bubble and insertion sort.',sorted:'The list is already in order.',few:'There are many repeats: only 4 different values.'};
+const KIND_NOTE={random:'The input is shuffled.',nearly:'Only a few neighbours are out of place.',reversed:'The list is exactly backwards, the worst case for bubble and insertion sort.',sorted:'The list is already in order.',few:'There are many repeats: only 4 different values.',turtle:'Sorted, except that the smallest item is at the end. Bubble sort can move it only one place per pass.'};
 function narrateSort(){const n=input.length,fin=lanes.filter(L=>L.pos>=L.total&&sortStep>0).sort((a,b)=>a.total-b.total),all=fin.length===lanes.length;
  let s;
  if(!sortStep)s=`${n} bars. ${KIND_NOTE[$('kind').value]} Guess the winner, then press Race.`;
  else if(!fin.length)s=`Step ${fmt(sortStep)}. All six are still working.`;
  else if(!all)s=`Step ${fmt(sortStep)}. ${fin[0].s.name} finished first, after ${fmt(fin[0].total)} steps. ${6-fin.length} still working.`;
- else{const last=fin[fin.length-1];s=`${fin[0].s.name} won with ${fmt(fin[0].total)} steps. ${last.s.name} came last with ${fmt(last.total)}, ${(last.total/Math.max(1,fin[0].total)).toFixed(1)}× as many.`}
+ else{const last=fin[fin.length-1],tied=v=>fin.filter(L=>L.total===v).map(L=>L.s.name).join(' and '),won=tied(fin[0].total),lost=tied(last.total);
+  s=`${won} ${won.includes(' and ')?'tied for first':'won'} with ${fmt(fin[0].total)} steps. ${lost} came last with ${fmt(last.total)}, ${(last.total/Math.max(1,fin[0].total)).toFixed(1)}× as many.`}
  $('narrS').textContent=s}
 const speedOf=id=>Math.round(10*Math.pow(10,+$(id).value/100*(id==='spd'?3.3:2.3)));
 $('goS').onclick=()=>{if(sortStep&&lanes.every(L=>L.pos>=L.total))resetSort(false);sortRunning=!sortRunning;$('goS').textContent=sortRunning?'❚❚ Pause':'▶ Race'};
@@ -331,8 +377,9 @@ maps.forEach(m=>{m.cv.onpointerdown=e=>{const c=cellAt(m.cv,e);drag=c===M.s?'s':
  m.cv.onpointermove=e=>{if(drag)edit(cellAt(m.cv,e))};m.cv.onpointerup=m.cv.onpointercancel=()=>{drag=null}});
 
 /* ---------- uses, loop, start ---------- */
-document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{const k=b.dataset.try;let target;
- if(k==='nearly'||k==='few'){$('kind').value=k;resetSort(true);$('goS').onclick();target=$('narrS')}
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{let k=b.dataset.try,target;
+ if(b.dataset.sort){const[kind,size]=b.dataset.sort.split(':');$('size').value=size;$('sizev').textContent=size;k=kind}
+ if(b.dataset.sort||k==='nearly'||k==='few'){$('kind').value=k;resetSort(true);$('goS').onclick();target=$('narrS')}
  else{$('map').value=k;resetPath(true);$('goP').onclick();target=$('narrP')}
  target.scrollIntoView({behavior:'smooth',block:'start'})});
 let last=performance.now();
