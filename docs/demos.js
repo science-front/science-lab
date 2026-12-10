@@ -44,6 +44,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'wave-interference',
+    title: 'Wave interference: when two waves make silence',
+    subject: 'Physics',
+    summary: 'Add two waves and watch them double or vanish, find the calm lines in a ripple tank with two sources, and hear two nearly equal notes beat against each other.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'hydrogen-atom',
     title: 'Hydrogen atom',
     subject: 'Chemistry',

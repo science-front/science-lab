@@ -754,3 +754,33 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 ### Limitations
 - Still air, no ground reflection or absorption, no convective amplification. Section 2 is subsonic only. The wave
   picture is two-dimensional. Screen colours cannot reproduce spectral colours.
+
+## 17. Wave interference (`wave-interference`)
+
+### Model
+- **Section 1:** y = sin 2π(x/200 − t) plus b·sin(2π(x/200 ∓ t) + φ); sum amplitude √(1 + b² + 2b cos φ) when both
+  travel the same way.
+- **Section 2:** 2-D scalar wave equation, leapfrog, (cΔt/Δx)² = 0.25, grid 320×200 plus a 48-cell absorbing margin
+  with damping σ = 0.12 (depth/48)³ (`makeTank()`). Sources are additive (soft) point sources, amplitude ramped over
+  100 steps; period 2λ steps. Calm lines are drawn from theory only: sign changes of cos(Δ/2),
+  Δ = φ + 2π(r_A − r_B)/λ (`delta()`).
+- **Display only:** brightness is scaled by √(distance + 20) from the source midpoint so far ripples stay visible.
+  "Average strength" is the square root of an exponential average of u² (time constant one period).
+- **Section 3:** two Web Audio sine oscillators, 440 Hz and 440 + Δf; the plot is the min and max of their sum in each
+  pixel column.
+
+### Checks run
+- Single source, zero crossings along a ray: λ measured 13.91, 21.94, 39.77 cells for 14, 22, 40.
+- √r × amplitude along the ray (30 to 240 cells): within 0.5% and 0.7% of its mean at λ = 14, 22; 11% at λ = 40
+  (reflection from the margin; σ ∝ depth² gave 17%).
+- Energy minima on an arc of radius 200 (±27°) vs predicted calm directions, (λ, d, φ) = (22, 60, 0), (14, 60, 0),
+  (30, 100, 0), (22, 60, 90°): largest difference 0.45°; energy at the minima below 0.05% of the arc's maximum.
+- Section 1 sum amplitude matches the formula (to 1e-11); opposite directions give nodes every λ/2.
+- Beats: envelope nulls per second = Δf for Δf = 1, 3, 6, 12.
+
+### Facts on the page
+- Young, early 1800s, and the uses cards: from background knowledge, not re-read against the sources.
+
+### Limitations
+- No dispersion or friction (unlike real water ripples), small grid dispersion at short λ, some reflection at long λ.
+  The two soft sources do not scatter each other's waves.

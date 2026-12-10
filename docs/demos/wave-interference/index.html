@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wave interference: when two waves make silence</title>
+  <meta name="description" content="Add two waves and watch them double or vanish, find the still lines in a ripple tank with two sources, and hear two nearly equal notes beat against each other.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:110px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 100px;font-size:12px}.row span{min-width:0;flex:0 0 84px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:8px 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:6px 0 0}
+.cap{font-size:12px;color:var(--text-secondary);margin:8px 0 4px}
+canvas.view{width:100%;display:block;background:var(--bg-neutral);border:1px solid var(--border-strong);border-radius:8px;touch-action:pan-y}
+#tank{background:#0b1d2e;touch-action:none;cursor:crosshair}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Physics</div>
+  <h1>Wave interference: when two waves make silence</h1>
+  <p class="lede">Drop two pebbles into a pond and the ripples cross. In some places the water leaps twice as high; in others it stays flat, although both waves are passing through. Sound and light do the same, which is how headphones cancel noise and soap bubbles get their colours.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Waves add</b><span>Where two waves meet, their heights simply add up. Then each carries on unchanged.</span></div>
+    <div class="step"><b>2. In or out of step</b><span>Crest on crest makes a bigger wave. Crest on trough cancels.</span></div>
+    <div class="step"><b>3. A fixed pattern</b><span>Two steady sources leave lines of calm that stay put, set only by the distance to each.</span></div>
+    <div class="step"><b>4. Beats</b><span>Two nearly equal notes drift in and out of step, so the sound throbs.</span></div>
+  </div>
+
+  <h2>1. Add two waves</h2>
+  <div class="panel">
+    <div class="narr" id="narr1"></div>
+    <canvas class="view" id="line" width="800" height="360" role="img" aria-label="Two waves and their sum"></canvas>
+    <p class="cap">Blue: wave A. Orange: wave B. Bottom: their sum, point by point.</p>
+    <div class="ctl"><button id="play1">Pause</button><span>Wave B travels:</span><button id="same" aria-pressed="true">Same way as A</button><button id="opp" aria-pressed="false">Opposite way</button></div>
+    <div class="row"><label for="ph">B is shifted by</label><input type="range" id="ph" min="0" max="360" step="5" value="0"><span id="phv"></span></div>
+    <div class="row"><label for="ab">Height of B</label><input type="range" id="ab" min="0" max="1" step="0.05" value="1"><span id="abv"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Height of the sum</div><div class="v" id="sA">–</div><div class="k">times wave A's</div></div>
+      <div class="card"><div class="k">Energy it carries</div><div class="v" id="sE">–</div><div class="k">times wave A's alone</div></div>
+    </div>
+  </div>
+
+  <h2>2. Two sources in a ripple tank</h2>
+  <div class="panel">
+    <div class="narr" id="narr2"></div>
+    <canvas class="view" id="tank" width="640" height="400" role="img" aria-label="Ripple tank with two wave sources and a draggable probe"></canvas>
+    <p class="cap">A and B: the two sources. White ring: your probe (drag it). Dashed lines: where theory says the water should stay calm.</p>
+    <div class="ctl"><span>Show:</span><button id="vRip" aria-pressed="true">Ripples</button><button id="vAvg" aria-pressed="false">Average strength</button><button id="srcB" aria-pressed="true">Source B on</button><button id="lines" aria-pressed="true">Calm lines</button><button id="play2">Pause</button></div>
+    <div class="row"><label for="lam">Wavelength</label><input type="range" id="lam" min="14" max="40" step="1" value="22"><span id="lamv"></span></div>
+    <div class="row"><label for="sep">Distance A to B</label><input type="range" id="sep" min="10" max="120" step="2" value="60"><span id="sepv"></span></div>
+    <div class="row"><label for="off">B starts late or early</label><input type="range" id="off" min="0" max="360" step="15" value="0"><span id="offv"></span></div>
+    <p class="cap">Water height at the probe over time.</p>
+    <canvas class="view" id="scope" width="800" height="110" role="img" aria-label="Water height at the probe against time"></canvas>
+    <div class="cards">
+      <div class="card"><div class="k">Probe to A</div><div class="v" id="pA">–</div><div class="k">wavelengths</div></div>
+      <div class="card"><div class="k">Probe to B</div><div class="v" id="pB">–</div><div class="k">wavelengths</div></div>
+      <div class="card"><div class="k">Waves arrive out of step by</div><div class="v" id="pD">–</div><div class="k">of a cycle</div></div>
+      <div class="card"><div class="k">So at the probe they</div><div class="v" id="pV">–</div></div>
+    </div>
+    <p class="note">Only the <em>difference</em> between the two distances matters (plus any head start): a whole number of wavelengths means the crests arrive together, a half extra means crest meets trough.</p>
+  </div>
+
+  <h2>3. Hear them beat</h2>
+  <div class="panel">
+    <div class="narr" id="narr3"></div>
+    <canvas class="view" id="beat" width="800" height="180" role="img" aria-label="Sum of two notes over one second"></canvas>
+    <p class="cap">One second of the two notes added together. It is so crowded with vibrations that you see mainly its outline.</p>
+    <div class="ctl"><button id="play3">▶ Play both notes</button><button data-df="0">In tune</button><button data-df="1">1 Hz apart</button><button data-df="6">6 Hz apart</button></div>
+    <div class="row"><label for="df">Second note</label><input type="range" id="df" min="-12" max="12" step="0.5" value="3"><span id="dfv"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">First note</div><div class="v">440 Hz</div></div>
+      <div class="card"><div class="k">Beats per second</div><div class="v" id="bN">–</div></div>
+      <div class="card"><div class="k">Pitch you seem to hear</div><div class="v" id="bP">–</div></div>
+    </div>
+  </div>
+
+  <h2>Try this</h2>
+  <ul>
+    <li>In section 1, shift B by 180°. The sum goes flat. Then lower B's height and watch the cancelling become incomplete.</li>
+    <li>Send B the opposite way. The sum stops travelling: it is a <em>standing wave</em>, like a guitar string, with points that never move.</li>
+    <li>In section 2, choose Average strength and drag the probe along a dark line, then onto a bright one.</li>
+    <li>Switch source B off while the probe sits on a calm line. Removing a source makes that spot <em>move more</em>.</li>
+    <li>Slide the head start of B and watch the whole fan of calm lines swing round.</li>
+    <li>In section 3, start at 6 Hz apart and bring the slider towards 0, as a musician does when tuning.</li>
+  </ul>
+
+  <h2>What's going on</h2>
+  <p>For small waves, the water (or air, or light field) responds to two disturbances by adding them. This is the <em>principle of superposition</em>. Two waves of the same wavelength add to a height of √(1 + b² + 2b cos φ), where b is the second wave's height and φ the shift between them.</p>
+  <p>No energy is destroyed at a calm spot. The energy that is missing from the dark lines turns up in the bright ones. Thomas Young used interference of light in the early 1800s to argue that light is a wave. Strangely, it also happens with single particles: see the <a href="../double-slit/">double-slit experiment</a>. For waves from a moving source, see the <a href="../doppler/">Doppler effect</a>.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> relies on waves adding and cancelling. <span class="chip">Same maths</span> or a related idea.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Noise-cancelling headphones</h3>
+      <span class="tag method">Same effect</span>
+      <p>A microphone picks up the noise and the speaker plays a copy flipped upside down. It works best for steady, low-pitched drones.</p>
+      <button class="try" data-try="noise">Try it: shift by 180°</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Active_noise_control" target="_blank" rel="noopener">Active noise control (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Steerable radar and 5G antennas</h3>
+      <span class="tag method">Same effect</span>
+      <p>A phased array gives each small antenna a slight head start or delay, which swings the beam without moving any part.</p>
+      <button class="try" data-try="steer">Try it: delay source B</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Phased_array" target="_blank" rel="noopener">Phased array (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Tuning instruments</h3>
+      <span class="tag method">Same effect</span>
+      <p>A tuner or musician listens for beats between a string and a reference note. As the beats slow to nothing, the string is in tune.</p>
+      <button class="try" data-try="tune">Try it: 1 Hz apart</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Beat_(acoustics)" target="_blank" rel="noopener">Beat (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Anti-glare coatings</h3>
+      <span class="tag method">Same effect</span>
+      <p>A very thin layer on a lens makes two reflections that are out of step, so they largely cancel and more light gets through.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Anti-reflective_coating" target="_blank" rel="noopener">Anti-reflective coating (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Soap bubble colours</h3>
+      <span class="tag method">Same effect</span>
+      <p>Light reflects from both faces of the film. Which colours reinforce depends on the film's thickness, so the colours swirl as it drains.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Thin-film_interference" target="_blank" rel="noopener">Thin-film interference (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Catching gravitational waves</h3>
+      <span class="tag method">Same effect</span>
+      <p>LIGO recombines laser light from two long arms. A passing gravitational wave changes the arm lengths very slightly, which changes how the beams interfere.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/LIGO" target="_blank" rel="noopener">LIGO (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Section 1.</strong> Two sine waves are drawn, and the bottom curve is their sum at each point.</li>
+      <li><strong>Ripple tank.</strong> The water is a grid of points. At every step each point is pushed by how its four neighbours differ from it (the wave equation). The two sources shake one point each. Nothing in this step knows about interference: the calm lines appear on their own. A soft border soaks up waves so the walls hardly reflect.</li>
+      <li><strong>Dashed lines</strong> come from theory alone: places where the two distances differ by the right amount for crest to meet trough.</li>
+      <li><strong>Beats.</strong> Your browser plays two pure tones. The picture is their sum.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>One source in the tank: the measured wavelength is within 0.7% of the one set, at 14, 22 and 40 cells.</li>
+      <li>Two sources: the calm directions found in the simulation agree with the path-difference rule to within half a degree, in four set-ups, including one with a head start.</li>
+      <li>The border is not perfect. Ripple strength follows the expected fall with distance to within 1% at wavelengths of 14 and 22 cells, but wobbles by up to 11% at 40 cells because some wave bounces back.</li>
+      <li>The sum in section 1 matches √(1 + b² + 2b cos φ), and counting the throbs in the summed notes gives 1, 3, 6 and 12 per second, as expected.</li>
+    </ul>
+    <p>Left out: real water ripples travel at speeds that depend on their wavelength, and lose energy to friction. Here every wavelength travels at the same speed, as sound does.</p>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#17-wave-interference-wave-interference">METHODS.md § 17</a>.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+// METHODS.md § 17
+const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f2=x=>x.toFixed(2),TAU=2*Math.PI;
+const press=(el,on)=>el.setAttribute('aria-pressed',on);
+const say=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
+
+/* ---------- 1. two waves on a line ---------- */
+let dir=1,run1=true,t1=0;
+const waveA=(x,t)=>Math.sin(TAU*(x/200-t));
+const waveB=(x,t,b,phi,d)=>b*Math.sin(TAU*(x/200-d*t)+phi);
+const sumAmp=(b,phi)=>Math.sqrt(Math.max(0,1+b*b+2*b*Math.cos(phi)));
+function draw1(){
+  const g=$('line').getContext('2d'),b=+$('ab').value,phi=+$('ph').value*Math.PI/180;g.clearRect(0,0,800,360);
+  const curve=(y0,f,col,w)=>{g.strokeStyle=css('--border-strong')||'#aaa';g.lineWidth=1;g.beginPath();g.moveTo(0,y0);g.lineTo(800,y0);g.stroke();
+    g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(let x=0;x<=800;x+=4)g[x?'lineTo':'moveTo'](x,y0-40*f(x));g.stroke()};
+  curve(55,x=>waveA(x,t1),'#378ADD',3);
+  curve(150,x=>waveB(x,t1,b,phi,dir),'#E8593C',3);
+  curve(275,x=>waveA(x,t1)+waveB(x,t1,b,phi,dir),css('--text-primary')||'#222',4);
+}
+function text1(){
+  const b=+$('ab').value,deg=+$('ph').value,A=sumAmp(b,deg*Math.PI/180);
+  $('phv').textContent=deg+'°';$('abv').textContent=f2(b)+' × A';
+  const moving=dir<0;
+  $('sA').textContent=moving?'varies':f2(A);$('sE').textContent=moving?f2(1+b*b):f2(A*A);
+  let s;
+  if(b===0)s='Only wave A is left, so the sum is just A.';
+  else if(moving)s=b===1?'Two equal waves running opposite ways make a standing wave: it swings up and down without travelling, and some points never move.':'The waves run opposite ways with unequal heights: the sum sloshes forward unevenly, and nowhere is perfectly still.';
+  else if(A<0.05)s='Crest meets trough everywhere: the two waves cancel completely, although both are still there.';
+  else if(Math.cos(deg*Math.PI/180)>0.99)s='In step: crest lands on crest, so the heights add.';
+  else s=A>1?'Partly in step: the sum is bigger than A alone.':'Mostly out of step: the sum is no bigger than A alone.';
+  say('narr1',s);
+}
+$('ph').oninput=$('ab').oninput=()=>{text1();draw1()};
+for(const[id,d]of[['same',1],['opp',-1]])$(id).onclick=()=>{dir=d;press($('same'),d===1);press($('opp'),d===-1);text1();draw1()};
+$('play1').onclick=()=>{run1=!run1;$('play1').textContent=run1?'Pause':'Play'};
+
+/* ---------- 2. ripple tank: finite-difference wave equation ---------- */
+const W=320,H=200,M=48,NX=W+2*M,NY=H+2*M,C2=0.25; // visible cells, absorbing margin, (c dt/dx)^2
+function makeTank(){
+  const n=NX*NY,s={u:new Float32Array(n),p:new Float32Array(n),n:0,ph:0};
+  const a=new Float32Array(n),b=new Float32Array(n);
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+    const d=Math.max(0,M-x,x-(NX-1-M),M-y,y-(NY-1-M))/M,sig=0.12*d*d*d,i=y*NX+x;
+    a[i]=1/(1+sig);b[i]=1-sig;
+  }
+  // src: list of {x,y,phi} in visible-cell coordinates
+  s.step=(lam,src)=>{
+    const u=s.u,p=s.p;
+    for(let y=1;y<NY-1;y++){let i=y*NX+1;for(let x=1;x<NX-1;x++,i++){
+      p[i]=(2*u[i]-b[i]*p[i]+C2*(u[i-1]+u[i+1]+u[i-NX]+u[i+NX]-4*u[i]))*a[i];}}
+    s.n++;s.ph+=Math.sqrt(C2)*TAU/lam; // phase advances by omega per step
+    const ramp=Math.min(1,s.n/100);
+    for(const q of src)p[(q.y+M)*NX+q.x+M]+=ramp*Math.sin(s.ph+q.phi);
+    s.u=p;s.p=u;
+  };
+  s.at=(x,y)=>s.u[(y+M)*NX+x+M];
+  return s;
+}
+const tank=makeTank(),rms=new Float32Array(W*H),trace=[];
+let run2=true,avgView=false,bOn=true,showLines=true,probe={x:250,y:60},drag=false;
+const lam=()=>+$('lam').value,off=()=>+$('off').value*Math.PI/180;
+const sources=()=>{const h=+$('sep').value/2,A={x:70,y:100-h,phi:0},B={x:70,y:100+h,phi:off()};return bOn?[A,B]:[A]};
+const posA=()=>({x:70,y:100-$('sep').value/2}),posB=()=>({x:70,y:100+$('sep').value/2});
+// phase by which B's wave is ahead of A's on arrival
+const delta=(x,y,A,B,l,phi)=>phi+TAU*(Math.hypot(x-A.x,y-A.y)-Math.hypot(x-B.x,y-B.y))/l;
+function step2(){
+  tank.step(lam(),sources());
+  const al=1/(2*lam()/Math.sqrt(C2)),u=tank.u;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=u[(y+M)*NX+x+M],k=y*W+x;rms[k]+=al*(v*v-rms[k])}
+  trace.push(tank.at(Math.round(probe.x),Math.round(probe.y)));if(trace.length>400)trace.shift();
+}
+const off2=document.createElement('canvas');off2.width=W;off2.height=H;
+const g2=off2.getContext('2d'),img=g2.createImageData(W,H);
+function draw2(){
+  const d=img.data,A=posA(),B=posB(),l=lam(),phi=off(),lines=showLines&&bOn;
+  let prev=new Array(W);
+  for(let y=0;y<H;y++){let left=0;for(let x=0;x<W;x++){
+    const k=y*W+x,r=Math.hypot(x-70,y-100)+20,gain=Math.sqrt(r); // brighten far ripples for display only
+    let v;
+    if(avgView)v=Math.min(1,Math.sqrt(rms[k])*gain*0.26);
+    else v=Math.max(-1,Math.min(1,tank.at(x,y)*gain*0.17));
+    let R,G,Bl;
+    if(avgView){R=11+224*v;G=29+206*v;Bl=46+150*v}
+    else if(v>0){R=11+150*v;G=29+200*v;Bl=46+209*v}
+    else{R=11*(1+v);G=29*(1+v);Bl=46*(1+v)}
+    if(lines){
+      const c=Math.cos(delta(x,y,A,B,l,phi)/2)>0;
+      if(((x&&c!==left)||(y&&c!==prev[x]))&&((x+y)%8<5)){R=255;G=170;Bl=60}
+      left=c;prev[x]=c;
+    }
+    d[4*k]=R;d[4*k+1]=G;d[4*k+2]=Bl;d[4*k+3]=255;
+  }}
+  g2.putImageData(img,0,0);
+  const g=$('tank').getContext('2d');g.drawImage(off2,0,0,640,400);
+  g.font='bold 14px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  const dot=(p,t,on)=>{g.fillStyle=on?'#E8593C':'#666';g.beginPath();g.arc(2*p.x,2*p.y,10,0,7);g.fill();g.fillStyle='#fff';g.fillText(t,2*p.x,2*p.y)};
+  dot(A,'A',true);dot(B,'B',bOn);
+  g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(2*probe.x,2*probe.y,9,0,7);g.stroke();
+  const s=$('scope').getContext('2d');s.clearRect(0,0,800,110);
+  s.strokeStyle=css('--border-strong')||'#aaa';s.lineWidth=1;s.beginPath();s.moveTo(0,55);s.lineTo(800,55);s.stroke();
+  const gain=Math.sqrt(Math.hypot(probe.x-70,probe.y-100)+20)*9;
+  s.strokeStyle=css('--accent')||'#1f6f5c';s.lineWidth=2.5;s.beginPath();
+  trace.forEach((v,i)=>s[i?'lineTo':'moveTo'](800-2*(trace.length-1-i),55-Math.max(-52,Math.min(52,v*gain))));s.stroke();
+}
+function text2(){
+  const A=posA(),B=posB(),l=lam(),rA=Math.hypot(probe.x-A.x,probe.y-A.y),rB=Math.hypot(probe.x-B.x,probe.y-B.y);
+  const cyc=delta(probe.x,probe.y,A,B,l,off())/TAU,frac=Math.abs(cyc-Math.round(cyc));
+  $('lamv').textContent=l+' cells';$('sepv').textContent=f2($('sep').value/l)+' wavelengths';
+  const o=+$('off').value;$('offv').textContent=o===0||o===360?'in step':o+'° early';
+  $('pA').textContent=f2(rA/l);$('pB').textContent=bOn?f2(rB/l):'–';$('pD').textContent=bOn?f2(frac):'–';
+  const v=!bOn?'– (one source)':frac<0.15?'reinforce':frac>0.35?'cancel':'partly add';
+  $('pV').textContent=v;
+  say('narr2',!bOn?'One source: plain circular ripples, weakening as they spread. Switch B on and see what changes.':
+    frac<0.15?'The probe is on a busy spot: the two waves arrive nearly in step, so the water swings strongly.':
+    frac>0.35?'The probe is on a calm line: crest from one source meets trough from the other, and they almost cancel. A little movement is left because the nearer wave is slightly stronger.':
+    'The probe is between a busy line and a calm one: the waves only partly add.');
+}
+const pos=e=>{const r=$('tank').getBoundingClientRect(),c=(v,m)=>Math.max(2,Math.min(m-3,Math.round(v)));return{x:c((e.clientX-r.left)*W/r.width,W),y:c((e.clientY-r.top)*H/r.height,H)}};
+const move=e=>{probe=pos(e);trace.length=0;text2();draw2()};
+$('tank').onpointerdown=e=>{drag=true;$('tank').setPointerCapture(e.pointerId);move(e)};
+$('tank').onpointermove=e=>{if(drag)move(e)};
+$('tank').onpointerup=$('tank').onpointercancel=()=>{drag=false};
+const change2=()=>{text2();draw2()};
+$('lam').oninput=$('sep').oninput=$('off').oninput=change2;
+for(const[id,v]of[['vRip',false],['vAvg',true]])$(id).onclick=()=>{avgView=v;press($('vRip'),!v);press($('vAvg'),v);draw2()};
+$('srcB').onclick=()=>{bOn=!bOn;press($('srcB'),bOn);$('srcB').textContent=bOn?'Source B on':'Source B off';change2()};
+$('lines').onclick=()=>{showLines=!showLines;press($('lines'),showLines);draw2()};
+$('play2').onclick=()=>{run2=!run2;$('play2').textContent=run2?'Pause':'Play'};
+
+/* ---------- 3. beats ---------- */
+const F0=440;
+let ac=null,osc=null;
+const df=()=>+$('df').value;
+const two=(t,f1,f2)=>Math.sin(TAU*f1*t)+Math.sin(TAU*f2*t);
+function draw3(){
+  const g=$('beat').getContext('2d'),f=F0+df();g.clearRect(0,0,800,180);
+  g.strokeStyle=css('--accent')||'#1f6f5c';g.lineWidth=1;g.beginPath();
+  for(let x=0;x<800;x++){let lo=2,hi=-2;for(let i=0;i<24;i++){const v=two((x+i/24)/800,F0,f);if(v<lo)lo=v;if(v>hi)hi=v}
+    g.moveTo(x+.5,90-40*hi);g.lineTo(x+.5,90-40*lo+1)}
+  g.stroke();
+  const n=Math.abs(df());
+  $('dfv').textContent=f+' Hz';$('bN').textContent=n;$('bP').textContent=(F0+f)/2+' Hz';
+  say('narr3',n===0?'Both notes are 440 Hz and stay in step: one steady tone, no beats.':
+    'The notes are '+n+' Hz apart, so they slip in and out of step '+(n===1?'once':n+' times')+' every second. You hear one note that swells and fades.');
+}
+function stop3(){if(osc){osc.forEach(o=>o.stop());osc=null}$('play3').textContent='▶ Play both notes'}
+$('play3').onclick=()=>{
+  if(osc){stop3();return}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac=ac||new A();ac.resume();
+  const vol=ac.createGain();vol.gain.value=0.12;vol.connect(ac.destination);
+  osc=[F0,F0+df()].map(f=>{const o=ac.createOscillator();o.frequency.value=f;o.connect(vol);o.start();return o});
+  $('play3').textContent='■ Stop';
+};
+function change3(){if(osc)osc[1].frequency.value=F0+df();draw3()}
+$('df').oninput=change3;
+document.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{$('df').value=b.dataset.df;change3()});
+
+/* ---------- uses ---------- */
+const show=id=>$(id).scrollIntoView({behavior:'smooth',block:'center'});
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.try;
+  if(k==='noise'){$('ab').value=1;$('ph').value=180;$('same').onclick();show('line')}
+  else if(k==='steer'){if(!bOn)$('srcB').onclick();$('off').value=90;change2();show('tank')}
+  else{$('df').value=1;change3();show('beat')}
+});
+
+let last=performance.now(),tick=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(run1){t1+=dt*0.5;draw1()}
+  if(run2){step2();step2();draw2();if(++tick%10===0)text2()}
+  requestAnimationFrame(loop);
+}
+text1();draw1();for(let i=0;i<700;i++)step2();text2();draw2();draw3();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
