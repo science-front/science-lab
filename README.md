@@ -13,6 +13,8 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 | Black hole up close | Physics | `docs/demos/black-hole/` |
 | Hydrogen atom | Chemistry | `docs/demos/hydrogen-atom/` |
 | Common ancestry and the tree of life | Biology | `docs/demos/tree-of-life/` |
+| Natural selection and drift | Biology | `docs/demos/natural-selection/` |
+| Everyone's common ancestor | Biology | `docs/demos/common-ancestor/` |
 | Fourier epicycles | Maths | `docs/demos/fourier-epicycles/` |
 | Galton board | Maths | `docs/demos/galton-board/` |
 | Chaos: the double pendulum | Maths | `docs/demos/chaos/` |

@@ -27,6 +27,8 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
 .note{font-size:13px;margin:6px 0 0}
 .clock{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
 .clock .card .v{font-size:15px}
+/* phones: the many-paths chart is wide, so let it scroll sideways at a readable size */
+@media (max-width:620px){.wide{overflow-x:auto}.wide svg{min-width:560px}}
 </style>
 </head>
 <body>
@@ -70,7 +72,7 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
     <div class="row"><label>Population size</label><input type="range" id="n2" min="0" max="100" step="1" value="40"><span id="n2v"></span></div>
     <div class="row"><label>Effect of the mutation</label><input type="range" id="s2" min="-2" max="5" step="0.1" value="0"><span id="s2v"></span></div>
     <div class="ctl"><button id="run1k">Run 1,000 new mutations</button><button id="run10k">Run 10,000</button><span id="runInfo"></span></div>
-    <svg id="traj" width="100%" viewBox="0 0 680 220" role="img" aria-label="Paths of many mutations: most fall to zero quickly, a few climb to the whole population"></svg>
+    <div class="wide"><svg id="traj" width="100%" viewBox="0 0 680 220" role="img" aria-label="Paths of many mutations: most fall to zero quickly, a few climb to the whole population"></svg></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>spread to everyone</span><span><i style="background:var(--b)"></i>lost</span><span>(the first 200 runs are drawn)</span></div>
     <div class="cards">
       <div class="card"><div class="k">Spread to everyone</div><div class="v" id="rFix">–</div><div class="k" id="rFix2"></div></div>
@@ -168,7 +170,7 @@ svg text.ts{font-size:12px;fill:var(--text-secondary)}
     </ul>
     <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#10-natural-selection-and-drift-natural-selection">METHODS.md § 10</a>.</p>
   </details>
-  <p class="note">Part of the evolution series: <a href="../tree-of-life/">Common ancestry and the tree of life</a> · Natural selection and drift.</p>
+  <p class="note">Part of the evolution series: <a href="../tree-of-life/">Common ancestry and the tree of life</a> · Natural selection and drift · <a href="../common-ancestor/">Everyone's common ancestor</a>.</p>
 
   <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
 </div>

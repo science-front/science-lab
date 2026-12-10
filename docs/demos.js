@@ -51,6 +51,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'common-ancestor',
+    title: "Everyone's common ancestor",
+    subject: 'Biology',
+    summary: 'Trace a whole population\'s family lines back until they meet in one ancestor. Mitochondrial Eve, Y-chromosomal Adam, and why everyone alive shares ancestors from only a few thousand years ago.',
+    added: '2026-12-10'
+  },
+  {
     slug: 'fourier-epicycles',
     title: 'Fourier epicycles',
     subject: 'Maths',

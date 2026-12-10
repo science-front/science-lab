@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Everyone's common ancestor</title>
+  <meta name="description" content="Trace the family lines of a whole population back in time until they meet in one ancestor. Mitochondrial Eve, Y-chromosomal Adam, and why the common ancestor of everyone alive lived surprisingly recently.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--text-secondary)}
+.row label{min-width:150px}.row input{flex:1;min-width:0}.row span{min-width:96px;text-align:right;color:var(--text-primary);font-weight:500}
+@media (max-width:520px){.row{gap:8px}.row label{min-width:0;flex:0 0 110px;font-size:12px}.row span{min-width:0;flex:0 0 80px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+svg text.ts{font-size:12px;fill:var(--text-secondary)}
+svg text.tl{font-size:12px;fill:var(--text-primary);font-weight:500}
+#narr,#narr4{font-size:15px;color:var(--text-primary);min-height:48px;margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;margin:6px 0 0}
+.real{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+/* phones: wide charts scroll sideways at a readable size */
+@media (max-width:620px){.wide{overflow-x:auto}.wide svg{min-width:560px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Biology</div>
+  <h1>Everyone's common ancestor</h1>
+  <p class="lede">Follow your mother, her mother, her mother, and so on back in time. Do the same for every person alive. Sooner or later all these lines meet in one woman. Who was she, how long ago did she live, and was she special? Build family trees of a whole population and find out.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One mother each</b><span>Everyone alive today has exactly one mother, who had one mother, and so on: a single line into the past.</span></div>
+    <div class="step"><b>2. Lines merge</b><span>Siblings share a mother, cousins a grandmother. Going back, the lines of different people join.</span></div>
+    <div class="step"><b>3. Down to one</b><span>Joins keep happening until a single woman is left: the common mother-line ancestor of everyone.</span></div>
+    <div class="step"><b>4. Not alone</b><span>She wasn't the only woman alive. The others' mother-lines just happened to die out along the way.</span></div>
+  </div>
+
+  <h2>1. Trace the mother-lines back</h2>
+  <div class="panel">
+    <div id="narr">Press Play to start tracing.</div>
+    <div class="wide"><svg id="tree" width="100%" viewBox="0 0 680 440" role="img" aria-label="Generations of a population, today at the bottom. Lines connect each woman to her mother; the mother-lines of everyone alive today are highlighted and merge as they go back."></svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>on a mother-line of someone alive today</span><span><i style="background:var(--b)"></i>no mother-line to anyone today</span><span><i style="background:#D85A30"></i>the common ancestor</span></div>
+    <div class="ctl">
+      <button id="play">Play</button>
+      <button id="step">One generation back</button>
+      <button id="fresh">New population</button>
+    </div>
+    <div class="row"><label>Women per generation</label><input type="range" id="n1" min="4" max="20" step="1" value="10"><span id="n1v"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Generations back</div><div class="v" id="cGen">0</div></div>
+      <div class="card"><div class="k">Separate mother-lines left</div><div class="v" id="cLines">–</div></div>
+      <div class="card"><div class="k">Average wait for this size</div><div class="v" id="cExp">–</div><div class="k" id="cExp2"></div></div>
+    </div>
+    <p class="note">Each generation has the same number of women, and each woman's mother is picked at random from the generation before. Every woman in an older generation has a fair chance of being picked, so some have several daughters and some none. That's all it takes.</p>
+  </div>
+
+  <h2>2. How far back?</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">One family tree is a story; a thousand show the pattern. Each run traces every woman in the population back until their mother-lines meet, and records how many generations that took.</p>
+    <div class="row"><label>Population size</label><input type="range" id="n2" min="0" max="100" step="1" value="37"><span id="n2v"></span></div>
+    <div class="ctl"><button id="run1k">Trace 1,000 populations</button><span id="runInfo"></span></div>
+    <div class="wide"><svg id="hist" width="100%" viewBox="0 0 680 230" role="img" aria-label="Histogram of how many generations back the common ancestor lived, over many runs"></svg></div>
+    <div class="cards">
+      <div class="card"><div class="k">Average generations back</div><div class="v" id="rMean">–</div><div class="k" id="rMean2"></div></div>
+      <div class="card"><div class="k">Spread from run to run</div><div class="v" id="rSd">–</div><div class="k" id="rSd2"></div></div>
+      <div class="card"><div class="k">Time spent waiting for the last two lines to meet</div><div class="v" id="rLast">–</div><div class="k" id="rLast2"></div></div>
+    </div>
+    <p class="note">The rule of thumb: in a population of N women, the common mother-line ancestor lived about <strong>2N generations</strong> ago. About half of that time is spent waiting for the final two lines to meet, and the spread is large: a run can easily give half or double the average.</p>
+  </div>
+
+  <h2>3. Mitochondrial Eve and Y-chromosomal Adam</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">This isn't just a game. Mitochondria, the power units in our cells, are passed down only from mothers, so mitochondrial DNA follows exactly the mother-lines above. The Y chromosome passes only from father to son and follows the father-lines. Geneticists compare these DNA sequences in people from around the world and work back to the common ancestors, nicknamed <strong>Mitochondrial Eve</strong> and <strong>Y-chromosomal Adam</strong>.</p>
+    <div class="real">
+      <div class="card"><div class="k">Mitochondrial Eve</div><div class="v">about 100,000–230,000 years ago</div><div class="k">range of published estimates (<a href="https://en.wikipedia.org/wiki/Mitochondrial_Eve" target="_blank" rel="noopener">Wikipedia</a>)</div></div>
+      <div class="card"><div class="k">Y-chromosomal Adam</div><div class="v">about 160,000–300,000 years ago</div><div class="k">estimates published 2014–2015 (<a href="https://en.wikipedia.org/wiki/Y-chromosomal_Adam" target="_blank" rel="noopener">Wikipedia</a>)</div></div>
+    </div>
+    <p class="note"><strong>What if?</strong> Use the rule from section 2 to see what kind of population gives such dates. (Real estimates come from counting differences in the DNA, not from this formula.)</p>
+    <div class="row"><label>Women in the population</label><input type="range" id="ne" min="1000" max="20000" step="500" value="4000"><span id="nev"></span></div>
+    <div class="row"><label>Years per generation</label><input type="range" id="gt" min="20" max="35" step="1" value="27"><span id="gtv"></span></div>
+    <div class="cards">
+      <div class="card"><div class="k">Expected common mother-line ancestor</div><div class="v" id="eYears">–</div><div class="k" id="eYears2"></div></div>
+      <div class="card"><div class="k">Range covering 90% of random histories</div><div class="v" id="eRange">–</div><div class="k">from the same model</div></div>
+    </div>
+    <p class="note">A steady population of a few thousand women gives dates like the real ones. Geneticists do estimate small "effective" population sizes for our ancestors, in the thousands to tens of thousands, but such numbers measure genetic variety, not a head count: there were probably many more people. Because Eve's and Adam's lines are separate random histories, and men's and women's family patterns differ, there's no reason the two should have lived at the same time, and current estimates put Adam somewhat earlier.</p>
+    <p class="note"><strong>Was Eve special?</strong> No. She was one of many women alive at the time. Many of the others also have descendants today, through sons or through mixed lines; only their unbroken mother-to-daughter lines died out. And "Eve" is a moving title: as mother-lines keep dying out, the common ancestor of the people alive in the future will be a more recent woman, one of Eve's descendants.</p>
+  </div>
+
+  <h2>4. With both parents, the answer is surprisingly recent</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Mother-lines are only one thread of your family tree. Counting <em>all</em> ancestors, through mothers and fathers, the number doubles every generation: 2 parents, 4 grandparents, 8, 16, … After about 30 generations that is over a billion places in your tree, more than the people who were alive, so the same people fill many places and everyone's trees overlap. Here every person has two random parents from the generation before.</p>
+    <div id="narr4">Press Run to trace a whole population's family trees back.</div>
+    <div class="row"><label>Population size</label><input type="range" id="n4" min="0" max="100" step="1" value="50"><span id="n4v"></span></div>
+    <div class="ctl"><button id="run4">Run</button><span id="run4Info"></span></div>
+    <div class="wide"><svg id="bip" width="100%" viewBox="0 0 680 250" role="img" aria-label="For each generation back: share of people who are ancestors of everyone alive today, and share with no descendants today"></svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>ancestor of everyone alive today</span><span><i style="background:var(--t)"></i>ancestor of nobody alive today</span><span>The rest are ancestors of some but not all.</span></div>
+    <div class="cards">
+      <div class="card"><div class="k">First ancestor of everyone</div><div class="v" id="bM">–</div><div class="k" id="bM2"></div></div>
+      <div class="card"><div class="k">Everyone is an ancestor of all or none</div><div class="v" id="bI">–</div><div class="k" id="bI2"></div></div>
+      <div class="card"><div class="k">Share who are ancestors of everyone, at that point</div><div class="v" id="bS">–</div><div class="k" id="bS2"></div></div>
+    </div>
+    <p class="note">In a well-mixed population of N people, the first common ancestor of everyone appears only about log₂N generations back, and not much further back, about 1.77 × log₂N generations for very large populations, every single person is either an ancestor of all of today's population or of none of it (Joseph Chang, 1999). Real humans are spread across continents and mostly marry nearby, which slows the mixing. Even so, a 2004 computer model by Rohde, Olson and Chang put the common ancestor of everyone alive today only a few thousand years ago (<a href="https://en.wikipedia.org/wiki/Identical_ancestors_point" target="_blank" rel="noopener">Identical ancestors point</a>).</p>
+    <p class="note"><strong>How can both be true?</strong> Eve lived over 100,000 years ago, yet everyone shares ancestors from a few thousand years ago. Eve is the common ancestor along <em>one particular path</em>, mother to daughter; the recent common ancestors are reached by any path at all. And being someone's ancestor doesn't mean you passed them any DNA: after 10–20 generations most of your ancestors have contributed none of your DNA, which is why people are still genetically varied.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Watch the merges.</strong> In section 1, press Play. Early on, several lines often merge in one step. Near the end, the last two lines can wander side by side for a long time before they meet.</li>
+    <li><strong>Count the dead ends.</strong> When the common ancestor appears, look at the other women in her generation. All of them had a fair chance, and some had daughters, but none of their mother-lines reach today.</li>
+    <li><strong>Double the population.</strong> In section 2, compare 100 and 200 women. The average wait doubles, close to 2N each time.</li>
+    <li><strong>Look at the spread.</strong> Run section 2 a few times. The histogram is wide: that randomness is one reason estimates for Eve range from about 100,000 to over 200,000 years.</li>
+    <li><strong>Try both parents.</strong> In section 4, set the population to 1,000, then to 4,000. Four times the people adds only about 2 generations to the first common ancestor, because log₂ grows so slowly.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p><strong>Coalescence.</strong> Looking backwards, two lines meet when two people turn out to have the same mother. With N women per generation, two lines have a 1 in N chance of picking the same mother each generation, so they meet after about N generations on average. With k lines there are k(k − 1)/2 pairs that could meet, so merges are much faster when there are many lines. Adding up the waits from N lines down to 1 gives about 2N(1 − 1/N), or about 2N generations; about N of that is the final wait for the last two lines. This backward-looking picture is called <strong>coalescent theory</strong> (John Kingman, 1982).</p>
+  <p><strong>Why lines die out.</strong> Every generation, some women have no daughters by chance, and their mother-lines end. It's the same random drift that decides the fate of a new mutation in <a href="../natural-selection/">Natural selection and drift</a>, seen in reverse: given enough time, one line takes over the whole population.</p>
+  <p><strong>Both parents.</strong> With two parents per person, family trees branch so fast that they mix within a few dozen generations in a well-mixed population. The common ancestor of all appears after about log₂N generations, and soon after that each person in the past is either an ancestor of everyone today or of no one. About 80% end up as ancestors of everyone and about 20% of no one: the 20% is the chance that a line of descendants dies out, which satisfies x = e<sup>−2(1−x)</sup> when each person has on average two children.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip">Same maths</span> uses coalescent theory to read the past from DNA. <span class="chip method">Same effect</span> is the same merging of family lines in real populations.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Mitochondrial Eve</h3>
+      <span class="tag">Same maths</span>
+      <p>Comparing mitochondrial DNA from people worldwide traces all mother-lines to one woman who lived in Africa, roughly 100,000–230,000 years ago by different estimates.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Mitochondrial_Eve" target="_blank" rel="noopener">Mitochondrial Eve (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Y-chromosomal Adam</h3>
+      <span class="tag">Same maths</span>
+      <p>The same idea along father-lines, using the Y chromosome. Estimates published in 2014–2015 range from about 160,000 to 300,000 years ago.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Y-chromosomal_Adam" target="_blank" rel="noopener">Y-chromosomal Adam (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>DNA ancestry tests</h3>
+      <span class="tag method">Same effect</span>
+      <p>Tests of mitochondrial DNA or the Y chromosome place you on a branch of the mother-line or father-line tree, and can show how far back you and another tester share an ancestor.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Genealogical_DNA_test" target="_blank" rel="noopener">Genealogical DNA test (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Tracking virus outbreaks</h3>
+      <span class="tag">Same maths</span>
+      <p>Virus genomes from many patients are traced back to their common ancestor to estimate when and where an outbreak began and how fast it grew. Projects like Nextstrain do this almost in real time.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Viral_phylodynamics" target="_blank" rel="noopener">Viral phylodynamics (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Reading population crashes</h3>
+      <span class="tag">Same maths</span>
+      <p>A population that was once very small leaves short family trees and little genetic variety. Cheetahs carry the signature of such a bottleneck, which helps explain their health problems today.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Population_bottleneck" target="_blank" rel="noopener">Population bottleneck (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Everyone's recent ancestors</h3>
+      <span class="tag method">Same effect</span>
+      <p>Computer models of the real world's geography and migration suggest that everyone alive today shares common ancestors from just a few thousand years ago, as in section 4.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Identical_ancestors_point" target="_blank" rel="noopener">Identical ancestors point (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <h2>What the simulation does</h2>
+  <p>It uses the Wright–Fisher model: generations don't overlap, the population size stays fixed, and each person's mother (or, in section 4, both parents) is picked at random from the generation before. Real populations grow and shrink, are spread out geographically, and have families of different sizes; these change the numbers but not the basic picture.</p>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Section 1.</strong> For each generation going back, every woman picks a mother at random from the N women of the generation before. The highlighted lines are the ones reached from today's women. Each row is ordered so that mothers sit above their daughters, which keeps the picture tidy without changing who is related to whom.</li>
+      <li><strong>Section 2.</strong> Only the number of separate lines is tracked: k lines pick k random mothers, and the number of different mothers picked is the new k. Once two lines are left, the wait until they pick the same mother is drawn in one go (each generation has a 1 in N chance).</li>
+      <li><strong>Exact average.</strong> For populations up to 3,000 the page also computes the exact average wait for this model, by working out the chance of going from k lines to j lines in one generation.</li>
+      <li><strong>Section 3.</strong> The 90% range uses the spread of the waiting time in coalescent theory: the sum of the waits from many lines down to one, simulated 20,000 times.</li>
+      <li><strong>Section 4.</strong> Every person keeps a list of which of today's people descend from them (a string of bits, one per person today). Each generation back, a person's list is the combination of their children's lists.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>Average wait, from 20,000 simulated populations each: 17.5 generations for 10 women (exact 17.50), 97.0 for 50 (exact 97.0), 398 for 200 (exact 396.5, coalescent theory 398). The spread matched coalescent theory (±53 against ±54 for 50 women; ±217 against ±215 for 200).</li>
+      <li>About half the wait is for the last two lines: 51% measured for 50 and 200 women, 50% in theory.</li>
+      <li>Both parents: the first ancestor of everyone came 6.9, 10.6 and 13.0 generations back for 100, 1,000 and 5,000 people (log₂N = 6.6, 10.0, 12.3). At the all-or-none point, 81%, 80% and 80% were ancestors of everyone (theory 79.7%).</li>
+    </ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#11-everyones-common-ancestor-common-ancestor">METHODS.md § 11</a>.</p>
+  </details>
+  <p class="note">Part of the evolution series: <a href="../tree-of-life/">Common ancestry and the tree of life</a> · <a href="../natural-selection/">Natural selection and drift</a> · Everyone's common ancestor.</p>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function txt(t,a,p){const e=el('text',a,p);e.textContent=t;return e}
+const fmt=n=>Math.round(n).toLocaleString('en');
+const ri=n=>Math.floor(Math.random()*n);
+
+// ---------- theory (METHODS.md § 11) ----------
+// Exact mean number of generations for k lines to reach one, in haploid Wright–Fisher with N per generation.
+// P(k→j) = chance that k random picks among N hit exactly j different mothers; built up one pick at a time,
+// so the distribution after k picks is P(k→·). E_k = (1 + Σ_{j<k} P(k→j) E_j) / (1 − P(k→k)). O(N²).
+function exactMean(N,n){n=n||N;const E=new Float64Array(n+1);let d=new Float64Array(n+2);d[1]=1;E[1]=0;
+ for(let k=2;k<=n;k++){const nd=new Float64Array(n+2);for(let j=1;j<k;j++)if(d[j]){nd[j]+=d[j]*j/N;nd[j+1]+=d[j]*(N-j)/N}d=nd;
+  let s=1;for(let j=1;j<k;j++)s+=d[j]*E[j];E[k]=s/(1-d[k])}
+ return E[n]}
+// Coalescent (Kingman) approximation: waits N/C(k,2) = 2N/(k(k−1)) generations with k lines.
+const coalMean=(N,n)=>2*N*(1-1/n);
+function coalSd(N,n){let v=0;for(let k=2;k<=n;k++){const m=2*N/(k*(k-1));v+=m*m}return Math.sqrt(v)}
+
+// ---------- 1. trace the mother-lines ----------
+let N1,mom,slot,lin,shown,found,playing=false,timer=null,expN1;
+function fresh(){N1=+$('n1').value;mom=[];slot=[[...Array(N1).keys()]];lin=[new Set([...Array(N1).keys()])];shown=0;found=-1;
+ // build generations until the lines meet (and one more for context)
+ for(let g=0;g<4000;g++){const m=new Int32Array(N1);for(let i=0;i<N1;i++)m[i]=ri(N1);mom.push(m);
+  const L=new Set();lin[g].forEach(i=>L.add(m[i]));lin.push(L);
+  // order the older row so that mothers sit above the average position of their daughters
+  // (daughters on a highlighted line count first, so highlighted lines run as straight as possible)
+  const sum=new Float64Array(N1),cnt=new Int32Array(N1),sL=new Float64Array(N1),cL=new Int32Array(N1);
+  for(let i=0;i<N1;i++){sum[m[i]]+=slot[g][i];cnt[m[i]]++;if(lin[g].has(i)){sL[m[i]]+=slot[g][i];cL[m[i]]++}}
+  const key=[...Array(N1).keys()].map(j=>cL[j]?sL[j]/cL[j]:cnt[j]?sum[j]/cnt[j]:Math.random()*N1),ord=[...Array(N1).keys()].sort((a,b)=>key[a]-key[b]),s=new Array(N1).fill(-1),used=new Uint8Array(N1);
+  // highlighted mothers take the free slot nearest their daughters; everyone else fills the remaining slots in order
+  ord.filter(j=>cL[j]).forEach(j=>{const t=Math.round(key[j]);for(let d=0;d<N1;d++){for(const c of [t-d,t+d])if(c>=0&&c<N1&&!used[c]&&s[j]<0){s[j]=c;used[c]=1}if(s[j]>=0)break}});
+  let free=0;ord.filter(j=>!cL[j]).forEach(j=>{while(used[free])free++;s[j]=free;used[free]=1});slot.push(s);
+  if(found<0&&L.size===1)found=g+1;if(found>=0&&g+1>=found+1)break}
+ $('cExp').textContent=fmt(expN1=exactMean(N1))+' generations';$('cExp2').textContent='exact average for '+N1+' women; rule of thumb 2N = '+2*N1;
+ draw();narrate()}
+function draw(){const g=$('tree');g.innerHTML='';const W=680,H=440,L=96,R=W-20,T=26,B=H-34,rows=Math.max(shown,6),dy=(B-T)/rows,dx=(R-L)/Math.max(1,N1-1),
+ X=(gen,i)=>L+slot[gen][i]*dx,Y=gen=>B-gen*dy,r=Math.max(2.2,Math.min(6,dx*0.22,dy*0.32));
+ txt('today',{x:L-12,y:B+4,class:'tl','text-anchor':'end'},g);
+ if(shown>0)txt(shown+' gen. ago',{x:L-12,y:Y(shown)+4,class:'ts','text-anchor':'end'},g);
+ // links: every woman to her mother (faint), mother-lines of today's women (bold)
+ // (when rows get tight, the faint links are left out so the mother-lines stay readable)
+ const faint=dy>=9;
+ for(let gen=0;gen<shown;gen++){const m=mom[gen];for(let i=0;i<N1;i++){const on=lin[gen].has(i);if(!on&&!faint)continue;
+  el('line',{x1:X(gen,i),y1:Y(gen),x2:X(gen+1,m[i]),y2:Y(gen+1),stroke:on?'var(--accent)':'var(--b)','stroke-width':on?2:1,'stroke-opacity':on?.95:.8},g)}}
+ for(let gen=0;gen<=shown;gen++)for(let i=0;i<N1;i++){const on=lin[gen].has(i),eve=gen===found&&on;
+  if(!on&&!faint)continue;
+  el('circle',{cx:X(gen,i),cy:Y(gen),r:eve?Math.max(5,r*1.7):r,fill:eve?'#D85A30':on?'var(--accent)':'var(--card)',stroke:eve?'#D85A30':on?'var(--accent)':'var(--t)','stroke-width':1},g);
+  if(eve){const lx=X(gen,i),lab=txt('the common ancestor',{x:lx,y:Y(gen)-r*1.7-6,class:'tl','text-anchor':lx<L+80?'start':lx>R-80?'end':'middle'},g)}}
+ $('cGen').textContent=shown;$('cLines').textContent=lin[shown].size+' of '+N1}
+function narrate(){const k=lin[shown].size;let m;
+ if(shown===0)m='<strong>Today.</strong> '+N1+' women, each with her own mother-line going back into the past.';
+ else if(shown===found){const dead=N1-1;m='<strong>Found her, '+shown+' generations back.</strong> All '+N1+' women alive today descend from this one woman through their mothers. The other '+dead+' women of her generation have no unbroken mother-line to anyone today.'}
+ else{const prev=lin[shown-1].size;m='<strong>'+shown+' generation'+(shown>1?'s':'')+' back.</strong> '+(prev>k?(prev-k)+' merge'+(prev-k>1?'s':'')+': ':'No merges this time: ')+'today\'s women now trace back to '+k+' different women.'+(k===2?' Only two lines left; the last merge is often the slowest.':'')}
+ $('narr').innerHTML=m}
+function back(){if(shown>=found){stop();return}shown++;draw();narrate();if(shown>=found)stop()}
+function stop(){playing=false;$('play').textContent='Play';clearTimeout(timer)}
+function loop(){if(!playing)return;back();if(playing)timer=setTimeout(loop,Math.max(120,500-shown*10))}
+$('play').onclick=()=>{if(playing){stop();return}if(shown>=found)fresh();playing=true;$('play').textContent='Pause';loop()};
+$('step').onclick=()=>{stop();if(shown>=found)fresh();else back()};
+$('fresh').onclick=()=>{stop();fresh()};
+$('n1').oninput=()=>{$('n1v').textContent=$('n1').value;stop();fresh()};
+
+// ---------- 2. many populations ----------
+const nOf=v=>{const x=Math.pow(10,1+3*v/100);return x<100?Math.round(x):x<1000?Math.round(x/10)*10:Math.round(x/100)*100}; // 10 to 10,000, log scale
+let stamp=new Uint32Array(16),tick=0;
+function trace(N){if(stamp.length<N)stamp=new Uint32Array(N);let k=N,t=0;
+ while(k>2){tick++;if(tick>4e9){stamp.fill(0);tick=1}let d=0;for(let i=0;i<k;i++){const m=ri(N);if(stamp[m]!==tick){stamp[m]=tick;d++}}k=d;t++}
+ let t2=0;if(k===2)t2=Math.floor(Math.log(1-Math.random())/Math.log(1-1/N))+1; // last two: wait until they pick the same mother
+ return[t+t2,t2]}
+function runMany(R){const N=nOf(+$('n2').value),t0=performance.now(),T=new Float64Array(R);let s=0,s2=0,last=0;
+ for(let r=0;r<R;r++){const[t,t2]=trace(N);T[r]=t;s+=t;s2+=t*t;last+=t2}
+ const mean=s/R,sd=Math.sqrt(Math.max(0,s2/R-mean*mean)),ex=N<=3000?exactMean(N):null;
+ $('rMean').textContent=fmt(mean)+' generations';$('rMean2').textContent=(ex!==null?'exact for this model: '+fmt(ex)+'; ':'')+'theory 2N(1 − 1/N) = '+fmt(coalMean(N,N));
+ $('rSd').textContent='± '+fmt(sd);$('rSd2').textContent='coalescent theory: ± '+fmt(coalSd(N,N));
+ $('rLast').textContent=Math.round(last/s*100)+'%';$('rLast2').textContent='theory: N out of 2N(1 − 1/N) = '+Math.round(N/coalMean(N,N)*100)+'%';
+ $('runInfo').textContent=R.toLocaleString('en')+' populations of '+fmt(N)+' in '+((performance.now()-t0)/1000).toFixed(1)+' s';drawHist(T,N,mean)}
+function drawHist(T,N,mean){const g=$('hist');g.innerHTML='';const L=46,R=670,Tp=14,B=186,bins=32,w=0.25,c=new Array(bins).fill(0);
+ for(const t of T)c[Math.min(bins-1,Math.floor(t/N/w))]++;const mx=Math.max(...c),X=v=>L+v/(bins*w)*(R-L),Y=f=>B-f/mx*(B-Tp);
+ c.forEach((n,i)=>el('rect',{x:X(i*w)+1,y:Y(n),width:(R-L)/bins-2,height:B-Y(n),fill:'var(--accent)','fill-opacity':.75},g));
+ el('line',{x1:L,y1:B,x2:R,y2:B,stroke:'var(--t)','stroke-width':.8},g);
+ for(let v=0;v<=8;v++)txt(v===0?'0':v+'N',{x:X(v),y:B+15,class:'ts','text-anchor':'middle'},g);
+ txt('generations back to the common ancestor (N = '+fmt(N)+')',{x:(L+R)/2,y:B+34,class:'ts','text-anchor':'middle'},g);
+ const xm=X(Math.min(8,mean/N)),x2=X(2*(1-1/N));el('line',{x1:x2,y1:Tp,x2:x2,y2:B,stroke:'#D85A30','stroke-width':1.5,'stroke-dasharray':'4 3'},g);
+ txt('theory ≈ 2N',{x:x2+5,y:Tp+10,class:'ts'},g);el('line',{x1:xm,y1:Tp+16,x2:xm,y2:B,stroke:'var(--text-primary)','stroke-width':1.2},g);txt('average',{x:xm+5,y:Tp+28,class:'ts'},g)}
+$('run1k').onclick=()=>{$('runInfo').textContent='running…';setTimeout(()=>runMany(1000),20)};
+$('n2').oninput=()=>$('n2v').textContent=fmt(nOf(+$('n2').value));
+
+// ---------- 3. what if? ----------
+// Coalescent time for a large whole population, in units of N: sum over k ≥ 2 of exponential waits with rate k(k−1)/2.
+// Simulated to k = 400; the rest (mean 2/400) is added as its expectation.
+const Q=(()=>{const a=new Float64Array(20000);for(let r=0;r<a.length;r++){let t=2/400;for(let k=2;k<=400;k++)t+=-Math.log(1-Math.random())*2/(k*(k-1));a[r]=t}a.sort();return p=>a[Math.floor(p*(a.length-1))]})();
+function whatIf(){const N=+$('ne').value,G=+$('gt').value;$('nev').textContent=fmt(N);$('gtv').textContent=G;
+ $('eYears').textContent='about '+fmt(Math.round(2*N*G/1000)*1000)+' years ago';$('eYears2').textContent='2N = '+fmt(2*N)+' generations × '+G+' years';
+ $('eRange').textContent=fmt(Math.round(Q(.05)*N*G/1000)*1000)+' to '+fmt(Math.round(Q(.95)*N*G/1000)*1000)+' years'}
+$('ne').oninput=whatIf;$('gt').oninput=whatIf;
+
+// ---------- 4. both parents ----------
+// desc[i] = bit set of today's people descended from person i (W words of 32 bits). Going back one generation,
+// each person's set is OR-ed into both of their (randomly chosen, different) parents.
+const n4Of=v=>{const x=Math.pow(10,2+1.7*v/100);return x<1000?Math.round(x/10)*10:Math.round(x/100)*100}; // 100 to 5,000
+function biparental(N){const W=Math.ceil(N/32),last=N%32?(1<<(N%32))-1>>>0:0xffffffff;let cur=new Uint32Array(N*W);for(let i=0;i<N;i++)cur[i*W+(i>>5)]|=1<<(i&31);
+ const all=[],none=[];let mrca=-1,iap=-1;
+ for(let g=1;g<=400;g++){const nx=new Uint32Array(N*W);
+  for(let c=0;c<N;c++){const o=c*W;let any=0;for(let w=0;w<W;w++)if(cur[o+w]){any=1;break}if(!any)continue;
+   const p=ri(N);let q=ri(N-1);if(q>=p)q++;const a=p*W,b=q*W;for(let w=0;w<W;w++){const v=cur[o+w];nx[a+w]|=v;nx[b+w]|=v}}
+  let nA=0,nN=0;for(let i=0;i<N;i++){const o=i*W;let full=true,zero=true;for(let w=0;w<W;w++){const v=nx[o+w];if(v)zero=false;if(v!==(w===W-1?last:0xffffffff))full=false}if(full)nA++;if(zero)nN++}
+  all.push(nA/N);none.push(nN/N);if(mrca<0&&nA>0)mrca=g;if(iap<0&&nA+nN===N)iap=g;cur=nx;if(iap>0&&g>=iap+3)break}
+ return{all,none,mrca,iap}}
+function run4(){const N=n4Of(+$('n4').value),t0=performance.now(),r=biparental(N),l2=Math.log2(N);
+ $('bM').textContent=r.mrca+' generations back';$('bM2').textContent='Chang: about log₂N = '+l2.toFixed(1);
+ $('bI').textContent=r.iap+' generations back';$('bI2').textContent='Chang\'s rule for very large N: 1.77 × log₂N = '+(1.77*l2).toFixed(1)+'; at these sizes it comes 3–4 generations later';
+ $('bS').textContent=Math.round(r.all[r.iap-1]*100)+'%';$('bS2').textContent='theory for large N: about 80%';
+ $('narr4').innerHTML='<strong>'+fmt(N)+' people.</strong> Just '+r.mrca+' generations back, one person is already an ancestor of all '+fmt(N)+' people alive today. By '+r.iap+' generations back, every person then alive is an ancestor of everyone today or of no one.';
+ $('run4Info').textContent='done in '+((performance.now()-t0)/1000).toFixed(1)+' s';drawBip(r,N)}
+function drawBip(r,N){const g=$('bip');g.innerHTML='';const L=46,R=670,T=14,B=200,G=r.all.length,X=i=>L+i/G*(R-L),Y=f=>B-f*(B-T);
+ [0,.2,.4,.6,.8,1].forEach(f=>{el('line',{x1:L,y1:Y(f),x2:R,y2:Y(f),stroke:'var(--b)','stroke-width':.5},g);txt(Math.round(f*100)+'%',{x:L-4,y:Y(f)+4,class:'ts','text-anchor':'end'},g)});
+ for(let i=0;i<=G;i+=Math.max(1,Math.ceil(G/12)))txt(String(i),{x:X(i),y:B+15,class:'ts','text-anchor':'middle'},g);
+ txt('generations back',{x:(L+R)/2,y:B+34,class:'ts','text-anchor':'middle'},g);
+ [[r.mrca,'first ancestor of all'],[r.iap,'all or none']].forEach(([v,s],k)=>{el('line',{x1:X(v),y1:T,x2:X(v),y2:B,stroke:'#D85A30','stroke-width':1.2,'stroke-dasharray':'4 3'},g);txt(s,{x:X(v)+(k?4:-4),y:k?T+24:T+10,class:'ts','text-anchor':k?'start':'end'},g)});
+ const line=(a,col)=>el('polyline',{points:[[0,0]].concat(a.map((f,i)=>[i+1,f])).map(([i,f])=>X(i).toFixed(1)+','+Y(f).toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':2},g);
+ line(r.all,'var(--accent)');line(r.none,'var(--t)')}
+$('run4').onclick=()=>{$('run4Info').textContent='running…';setTimeout(run4,20)};
+$('n4').oninput=()=>$('n4v').textContent=fmt(n4Of(+$('n4').value));
+
+$('n1v').textContent=$('n1').value;$('n2v').textContent=fmt(nOf(+$('n2').value));$('n4v').textContent=fmt(n4Of(+$('n4').value));
+fresh();whatIf();runMany(1000);run4();
+</script>
+</body>
+</html>

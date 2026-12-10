@@ -438,3 +438,115 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - No ancestral population variation, so gene trees always match the species tree in the simulation.
 - UPGMA only; dates for real apes are DNA divergence dates, which are somewhat older than the population
   splits because ancestral populations were already varied.
+
+---
+
+## 10. Natural selection and drift (`natural-selection`)
+
+### Model
+- **Wright–Fisher with selection:** N diploid individuals = 2N gene copies; generations don't overlap.
+  With m carriers, each copy of the next generation carries the mutation with chance
+  p' = m(1+s) / (m(1+s) + 2N − m) (`pNext()`), so the next count is Binomial(2N, p').
+  s is the carriers' relative advantage per copy (s < 0 is harmful, s = 0 neutral). Genotypes are
+  not modelled beyond this (no dominance); individuals in the grid are just copies 2i and 2i+1.
+- **Part 1 (follow one mutation):** each of the 2N copies is drawn one by one with chance p', so the grid
+  shows real individuals. Starts with exactly one mutant copy at a random place.
+- **Part 2 (many runs):** the count is drawn directly with `binom()`. Runs stop at loss (0), fixation (2N),
+  or a cap of 40·2N generations (never reached in tests). The first 200 paths are kept for drawing.
+  N slider is logarithmic: `nOf(v)` = 10 × 10^(2.7·v/100), rounded to 5 (10 to about 5,000).
+- **Part 3 (the clock):** neutral, infinite-sites. Each generation, Poisson(2N·μ) new mutations arrive, each as
+  a single copy; every active mutation then drifts independently (Binomial(2N, m/2N)). Counts fixations
+  over G = 200,000 generations for N = 20 and N = 200 with μ = 0.0005. Theory (Kimura 1968): substitution
+  rate = 2Nμ × 1/(2N) = μ, independent of N.
+
+### Theory shown on the page
+- Fixation chance of one new copy (Kimura 1962, diffusion approximation): u = (1 − e^(−2s)) / (1 − e^(−4Ns)),
+  and 1/(2N) when s = 0 (`kimura()`).
+- Neutral, given fixation: mean time ≈ 4N generations. Given loss: mean time ≈ 2·ln(2N) (Kimura & Ohta 1969).
+- "Who's in charge?" label from 4Ns: |4Ns| < 1 luck, > 10 selection, in between both.
+
+### Numerics
+- `binom(n, p)`: uses symmetry for p > 0.5. When n·p < 30 it is exact, by skipping ahead with geometric gaps
+  (cost ~ n·p, which matters because most runs sit at a few copies). Otherwise a rounded normal
+  N(np, np(1−p)), clamped to [0, n]; with mean ≥ 30 the error is far below the Monte Carlo noise.
+- `poisson()`: Knuth's product method (means are small: 2Nμ ≤ 0.2).
+- The diffusion formula is an approximation. For checks with small N or large |s|, the exact Wright–Fisher
+  fixation chance was computed by solving the Markov chain (Gauss–Seidel on the 2N+1 states):
+  N = 50, s = 0.05 → 9.355% (Kimura 9.517%); N = 10, s = −0.02 → 3.317% (Kimura 3.330%);
+  N = 50, s = −0.01 → 0.314%; N = 200, s = 0.02 → 3.894%.
+
+### Checks run
+- `binom` mean and variance correct for (n, p) = (100, 0.01), (200, 0.3), (10000, 0.0002), (10000, 0.4).
+- Neutral N = 50: fixed 1.015% (and 0.997% over 400,000 runs) vs 1%; time to fix 193 vs 4N = 200;
+  time to loss 8.5 vs 2·ln(2N) = 9.2 (the formula is an asymptotic approximation).
+- Neutral N = 200: 0.260% vs 0.25%; time to fix 759 vs 800; time to loss 11.2 vs 12.0.
+- N = 50, s = +0.01: 2.30% vs 2.29%. N = 50, s = −0.01: 0.335% vs exact 0.314% (z = 0.7).
+  N = 200, s = 0.02: 3.896% vs exact 3.894%.
+- Two cases first looked ~2.6 SE low against Kimura; against the exact chain values, 100k–400k runs gave
+  z between −0.3 and +0.1, so it was the approximation plus chance, not a bug.
+- Clock, three runs each: 96 / 98 / 96 fixations at N = 20 (about 4,000 mutations born) and 101 / 91 / 95
+  at N = 200 (about 40,000 born); rates 0.00048–0.000505 vs μ = 0.0005.
+
+### Limitations
+- One locus, no recombination, no dominance, constant N, random mating, no migration.
+- Part 3 is strictly neutral; the real molecular clock also has nearly-neutral mutations and rate variation.
+
+---
+
+## 11. Everyone's common ancestor (`common-ancestor`)
+
+### Model
+- **Mother-lines (sections 1–3):** haploid Wright–Fisher, N women per generation, each woman's mother drawn
+  uniformly from the previous generation. Looking backwards, k lines become the number of distinct mothers
+  among k uniform picks. The time T until one line is left is the age of the common mother-line ancestor.
+- **Both parents (section 4):** N people per generation; each picks two different parents uniformly
+  (no sexes, so it is Chang's 1999 model). Each person in the past holds a bit set of today's people
+  descended from them; going back, each child's set is OR-ed into both parents. Records per generation the
+  share who are ancestors of all (full set) and of none (empty set). MRCA = first generation with a full set;
+  "all or none" (identical ancestors point, IAP) = first generation where every set is full or empty.
+
+### Theory
+- Kingman coalescent with N copies: with k lines, a merge happens at rate C(k,2)/N, so the mean wait is
+  2N/(k(k−1)); E[T] = Σ_{k=2}^{n} 2N/(k(k−1)) = 2N(1 − 1/n), and Var[T] = Σ (2N/(k(k−1)))².
+  Pair mean = N. For the whole population (n = N): mean ≈ 2N, SD ≈ 1.077N, last-two wait ≈ half.
+- **Exact mean for this model** (`exactMean()`): the chance P(k→j) that k uniform picks among N hit j distinct
+  values is built up pick by pick (occupancy recursion: from j occupied, the next pick lands in an occupied
+  slot with chance j/N). The distribution after k picks is P(k→·), so one pass gives every row. Then
+  E_k = (1 + Σ_{j<k} P(k→j) E_j) / (1 − P(k→k)). O(N²) time, O(N) memory; used for N ≤ 3,000.
+- **Section 3 range:** T/N for large N is Σ_{k≥2} Exp(rate C(k,2)), simulated 20,000 times to k = 400 with the
+  tail's mean (2/400) added. Quantiles: 5% 0.79, median 1.75, 95% 4.12 (mean 2).
+- **Both parents:** Chang (1999), Adv. Appl. Prob. 31:1002–1026: T_MRCA/log₂N → 1, T_IAP/log₂N → 1.77 in
+  probability. The share of ancestors of everyone at the IAP tends to 1 − ρ where ρ = e^(−2(1−ρ)), ρ ≈ 0.2032
+  (extinction probability of a Poisson(2) branching process).
+
+### Numerics
+- Section 1 builds generations until the lines meet (cap 4,000). Layout: each older row is ordered by the
+  mean slot of a woman's daughters (highlighted daughters first); highlighted mothers take the free slot
+  nearest that position, the rest fill the remaining slots in order. This keeps lines straight and changes
+  nothing about who is related. When rows are closer than 9 px, faint links and off-line women are hidden.
+- Section 2 tracks only the count k with a stamp array for distinct picks; with two lines left, the wait is
+  drawn in one step as Geometric(1/N). Cost per run is about N + (a few N) picks, so 1,000 runs at N = 10,000 take
+  about a second.
+- Section 4 skips children with empty sets; N = 5,000 takes about 0.15 s per run.
+
+### Checks run
+- Exact pair mean: `exactMean(N, 2)` = N for N = 10 and 100 (to 1e−13).
+- 20,000 runs each (4,000 for N = 1,000): mean T = 17.51 ± 0.07 vs exact 17.50 (N = 10; coalescent 18);
+  97.03 ± 0.37 vs 96.97 (N = 50; 98); 398.1 ± 1.5 vs 396.5 (N = 200; 398); 1990 ± 17 vs 1996 (N = 1,000).
+  SD 10.1 / 52.9 / 217 / 1100 vs coalescent 10.8 / 53.8 / 215 / 1077. Last-two share 0.551 / 0.511 / 0.507 / 0.505
+  (theory N / 2N(1 − 1/N) = 0.556 / 0.510 / 0.503 / 0.501).
+- Both parents (60 / 20 / 6 runs): MRCA 6.95 / 10.55 / 13.0 vs log₂N 6.64 / 9.97 / 12.29 for N = 100 / 1,000 / 5,000;
+  IAP 14.2 / 21.5 / 25.2 vs 1.77·log₂N 11.8 / 17.6 / 21.8 (the 1.77 is a limit; finite N runs a few generations
+  later, matching the Wikipedia example of 24–25 generations for N = 4,000); share of ancestors of all at the IAP
+  0.808 / 0.797 / 0.797 vs 0.797.
+
+### Real-world figures on the page
+- Mitochondrial Eve about 100,000–230,000 years ago (range of published estimates, Wikipedia infobox);
+  Y-chromosomal Adam about 160,000–300,000 years ago (estimates published 2014–2015, Wikipedia).
+- Rohde, Olson & Chang (2004), Nature 431:562–566: with geography and migration, the common ancestor of all
+  living humans perhaps only a few thousand years ago.
+
+### Limitations
+- Constant population size, random mating, no geography, non-overlapping generations, equal chances to be a
+  parent. Section 3's calculator is a what-if: real dates come from mutation counts and mutation-rate
+  calibration, not from 2N × generation time.
