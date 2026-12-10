@@ -372,10 +372,22 @@ Energy E = ω₁² + ½ω₂² + ω₁ω₂ cos Δ − 2g cos θ₁ − g cos θ
 - **True tree:** a random ultrametric (clock-like) tree. Start with n present-day species (height 0) and
   join random pairs at increasing heights; n − 1 join heights are uniform random numbers, sorted and
   scaled so the oldest join is 20 Myr (minimum 0.5 Myr). The topology is random-joining (Kingman-like).
-- **DNA evolution:** Jukes–Cantor (JC69). On a branch of length t (Myr) with rate μ (changes per letter
-  per Myr), each letter independently ends up different from its start with probability
-  P = ¾·(1 − e^(−4μt/3)), in which case it becomes one of the other three letters at random. This is the
-  exact JC transition probability, so multiple hits and back-mutations are included.
+- **DNA evolution:** Jukes–Cantor (JC69) as a random process. Along a branch of length t (Myr), each
+  letter is hit at random moments (a Poisson process with rate μ per Myr, drawn as exponential waiting
+  times); each hit changes it to one of the other three letters at random. This gives exactly the JC
+  chance P = ¾·(1 − e^(−4μt/3)) that a letter ends up different, with multiple hits and back-mutations.
+  - The hit times for the first 24 letters are stored on each branch (`c.ev`), so the "Watch evolution
+    happen" animation replays the very mutations that produced the DNA used in "Be the scientist".
+  - An earlier version drew each letter's end state directly from P; the statistics are identical, but
+    the timing of mutations wasn't available for the animation.
+
+### Story animation
+- Time runs from 21 Myr ago (1 Myr before the first split) to today, over about 15 s.
+- At time τ, a branch from a split at height h_p to a node at h_c is drawn up to max(h_c, τ). The
+  populations alive at τ are the branches with h_c < τ ≤ h_p, plus leaves.
+- Each living population's DNA strip = the parent's DNA at the split, plus the branch's mutations with
+  time ≥ τ (`stripAt()`). Letters differing from the root's are highlighted; mutation times appear as ticks.
+- Check: at τ = 0 every leaf's strip equals the first 24 letters of its real sequence.
 
 ### Numerics
 - **Distances:** p = share of differing letters; JC-corrected d = −¾·ln(1 − 4p/3), the estimated number
@@ -413,10 +425,13 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 ### Checks run
 - JC: measured p vs ¾·(1 − e^(−8μt/3)) for two species t apart: 7.54% vs 7.59%, 30.90% vs 31.00%,
   65.03% vs 64.85% (10,000 letters, 20 runs); JC estimates 0.0795 / 0.3983 / 1.514 vs true 0.08 / 0.40 / 1.50.
-- 60 random 6-species trees at μ = 0.48%/Myr: whole tree correct in 37% (100 letters), 73% (1,000),
-  92% (10,000) of runs; mean signed dating error within ±0.5%. Misses are near-simultaneous splits.
-- μ = 3.4%/Myr, 10,000 letters: dates biased −35.4% without the JC correction, +0.2% with it.
+- 300 random 6-species trees at μ = 0.48%/Myr: whole tree correct in 29% (100 letters), 73% (1,000),
+  91% (10,000) of runs; mean signed dating error within ±1%. Misses are near-simultaneous splits.
+  (A 60-tree run earlier gave 37 / 73 / 92%: the spread is sampling noise.)
+- μ = 3.4%/Myr, 10,000 letters: dates biased −35% to −39% without the JC correction, +0.1–0.2% with it.
+- Event-based evolution re-checked: 7.53% vs 7.59%, 30.82% vs 31.00%, 64.94% vs 64.85%.
 - Correctly rebuilt trees are drawn in the same leaf order as the true tree (15 of 15 checked).
+- Animation: populations shown at 21 / 20 / 5 / 0 Myr were 1 / 2 / 4 / 6 for a 6-species tree, as expected.
 
 ### Limitations
 - One shared mutation rate; no rate variation between sites or lineages; no insertions or deletions.
