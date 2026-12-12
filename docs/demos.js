@@ -107,6 +107,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'pea-genetics',
+    title: 'Genes in a pea pod: dominant and recessive',
+    subject: 'Biology',
+    summary: 'Breed peas and watch green and wrinkled ones reappear from yellow, round parents. See why a recessive trait needs two copies, and find the 9:3:3:1 ratio.',
+    added: '2026-12-12'
+  },
+  {
     slug: 'fourier-epicycles',
     title: 'Fourier epicycles',
     subject: 'Maths',

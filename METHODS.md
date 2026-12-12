@@ -872,3 +872,37 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - Day length ignores refraction and the Sun's size (real days are a few minutes longer).
 - Section 3 holds tilt, eccentricity, ecliptic and precession rate fixed and ignores proper motion, so far dates are
   approximate. Section 4 takes the orbit values as inputs; it does not compute their history.
+
+## 20. Pea genetics (`pea-genetics`)
+
+### Model
+- Two genes with complete dominance: colour (Y yellow, y green) and shape (R round, r wrinkled).
+- Each parent passes one allele per gene, each with chance 1/2. The genes assort independently.
+- A genotype is a 2- or 4-letter string; `join()` puts the dominant letter first.
+
+### Numerics
+- `expected(a, b)` pairs every gamete of one parent with every gamete of the other, so all ratios
+  are counted, not typed in. Sampling uses `Math.random()`.
+- χ² = Σ (seen − expected)² / expected over the kinds with non-zero expectation.
+- Section 4 keeps an answer possible while every child seen so far could come from it. A kind of
+  child that never appears rules nothing out: a carrier's n children all miss it with chance 1/2ⁿ.
+
+### Checks run (2026-12-12, in the browser)
+- Exact: YyRr × YyRr 9:3:3:1; Yy × Yy 1/4 green; YyRr × yyrr 1:1:1:1.
+- Yy × Yy, 10⁶ children: 25.03% green (theory 25, s.e. 0.04).
+- YyRr × YyRr, 4 × 10⁶ children: 9.00 : 3.00 : 3.01 : 1.00 of 16, χ² = 3.6.
+- 5,000 runs of 1,000: mean χ² 3.07 (theory 3), above 7.815 in 5.1% (theory 5%).
+- All 81 parent pairs, 20,000 children each: impossible kinds never appeared; largest deviation 2.9 s.e.
+- Mendel's 315 / 101 / 108 / 32 against 9:3:3:1: χ² = 0.47.
+
+### Facts on the page (checked 2026-12-12)
+- Gene papers confirmed by DOI on Crossref (title and year only, full text not read):
+  Bhattacharyya et al. 1990 (wrinkled, starch-branching enzyme), Sato et al. 2007 (stay-green).
+- Cystic fibrosis, Labrador colour, test cross, linkage and ABO Wikipedia pages exist.
+- Mendel's counts and the ABO description are from background knowledge, not re-read against a source.
+
+### Limitations
+- No linkage, mutation or gene interaction. Real seed colour and shape depend on more than one gene;
+  only the two Mendel followed are modelled.
+- Seed colour and shape belong to the embryo, so each pea shows its own genes; pod or flower traits
+  would show a generation later.

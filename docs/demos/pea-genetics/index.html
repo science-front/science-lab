@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Genes in a pea pod: dominant and recessive</title>
+  <meta name="description" content="Breed peas and see why a green or wrinkled pea needs two copies of a gene, how a trait can hide in the parents, and where the 9:3:3:1 ratio comes from.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.box h3{font-size:14px;margin:0 0 4px;color:var(--text-primary)}
+.box p{font-size:13px;margin:4px 0}
+.pun{border-collapse:collapse;margin:8px auto;font-size:13px}
+.pun th,.pun td{border:1px solid var(--border);text-align:center;padding:4px;width:76px;color:var(--text-primary);font-weight:500}
+.pun th{background:var(--bg-neutral)}
+.pun td.hit{outline:3px solid var(--accent);outline-offset:-3px;background:var(--bg-neutral)}
+@media (max-width:420px){.pun th,.pun td{width:58px;padding:3px 1px;font-size:12px}}
+.pea{display:block;margin:0 auto}
+.tray{display:flex;flex-wrap:wrap;gap:2px;min-height:60px;max-height:260px;overflow:auto;align-content:flex-start;background:var(--bg-neutral);border-radius:8px;padding:8px;margin-top:8px}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13px;color:var(--text-secondary);margin-top:10px}
+.bar{position:relative;height:14px;background:var(--bg-neutral);border-radius:4px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:4px}
+.bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text-primary)}
+.ctl button.on{border-color:var(--accent);color:var(--accent)}
+.wrapx{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Biology</div>
+  <h1>Genes in a pea pod: dominant and recessive</h1>
+  <p class="lede">Two yellow, round peas are planted and grow up. Some of their children are green. Some are wrinkled. Where did that come from? In the 1860s Gregor Mendel counted thousands of peas and worked out the answer: traits are carried in pairs of hidden instructions, and one can sit unseen behind another.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two copies</b><span>Every pea has two copies of each gene, one from each parent.</span></div>
+    <div class="step"><b>2. One is passed on</b><span>A parent hands each child just one of its two copies, picked at random.</span></div>
+    <div class="step"><b>3. Dominant shows</b><span>One Y is enough to make a pea yellow. One R is enough to make it round.</span></div>
+    <div class="step"><b>4. Recessive hides</b><span>A pea is green or wrinkled only when both copies are the recessive one: yy or rr.</span></div>
+  </div>
+
+  <h2>1. One trait: colour</h2>
+  <div class="panel">
+    <div class="narr" id="narr1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Parent A <select id="a1"><option>YY</option><option selected>Yy</option><option>yy</option></select></label>
+      <label>Parent B <select id="b1"><option>YY</option><option selected>Yy</option><option>yy</option></select></label>
+      <button id="breed1">Breed one pea</button>
+      <button id="many1">Breed 100</button>
+      <button id="reset1">Reset</button>
+    </div>
+    <div class="wrapx"><table class="pun" id="pun1"></table></div>
+    <div class="cards">
+      <div class="card"><div class="k">Peas bred</div><div class="v" id="n1">0</div></div>
+      <div class="card"><div class="k">Yellow</div><div class="v" id="y1">–</div></div>
+      <div class="card"><div class="k">Green</div><div class="v" id="g1">–</div></div>
+      <div class="card"><div class="k">Green expected</div><div class="v" id="e1">–</div></div>
+    </div>
+    <p class="note">The table is called a <strong>Punnett square</strong>. Parent A's two copies run down the side, parent B's run along the top, and each box is one equally likely child.</p>
+  </div>
+
+  <h2>2. Inside the pea: why one copy is enough</h2>
+  <div class="panel">
+    <div class="narr" id="narr2" aria-live="polite"></div>
+    <div class="ctl"><span>Colour genes:</span><span id="pickC"></span></div>
+    <div class="ctl"><span>Shape genes:</span><span id="pickS"></span></div>
+    <div id="bigpea"></div>
+    <div class="two">
+      <div class="box"><h3>Colour</h3><p id="whyC"></p></div>
+      <div class="box"><h3>Shape</h3><p id="whyS"></p></div>
+    </div>
+    <p class="note">"Dominant" does not mean stronger, better or more common. It only means that one copy is enough to show. The recessive copy is not destroyed: it is still there and can be passed on.</p>
+  </div>
+
+  <h2>3. Two traits at once</h2>
+  <div class="panel">
+    <div class="narr" id="narr3" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Parent A <select id="a3"></select></label>
+      <label>Parent B <select id="b3"></select></label>
+      <button id="breed3">Breed one pea</button>
+      <button id="many3">Breed 100</button>
+      <button id="k3">Breed 1,000</button>
+      <button id="reset3">Reset</button>
+    </div>
+    <div class="wrapx"><table class="pun" id="pun3"></table></div>
+    <div class="tray" id="tray" aria-label="The most recent peas bred"></div>
+    <div class="bars" id="bars"></div>
+    <p class="note" id="stat3"></p>
+    <p class="note">Filled bars are your peas. Black marks show what the Punnett square predicts. The tray shows the latest 300 peas, and the bars count all of them.</p>
+  </div>
+
+  <h2>4. Puzzle: what is this pea hiding?</h2>
+  <div class="panel">
+    <div class="narr" id="narr4" aria-live="polite"></div>
+    <div id="mystery"></div>
+    <div class="ctl">
+      <button id="test">Cross with a green, wrinkled pea (8 children)</button>
+      <button id="new4">New mystery pea</button>
+    </div>
+    <div class="tray" id="kids" aria-label="Children of the mystery pea"></div>
+    <div class="ctl"><span>Its genes are:</span><span id="guess"></span></div>
+    <p class="note">A green, wrinkled pea (yyrr) can only pass on y and r, so whatever its children show beyond that came from the mystery pea. Breeders call this a <strong>test cross</strong>.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Hide a trait completely.</strong> In section 1, cross YY with yy. Every child is yellow, yet every one carries a y. Now set both parents to Yy and green comes back.</li>
+    <li><strong>Be unlucky.</strong> Reset, then breed four peas one at a time from Yy × Yy. You will often get no green pea, or two. The 1 in 4 is a chance for each pea, not a promise for each four.</li>
+    <li><strong>Find the 9 : 3 : 3 : 1.</strong> In section 3, keep YyRr × YyRr and breed 1,000 a few times.</li>
+    <li><strong>Look at one trait alone.</strong> In the same results, ignore shape: about 3 yellow to 1 green. Ignore colour: about 3 round to 1 wrinkled.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p>A <strong>gene</strong> is a stretch of DNA with a job. The versions of a gene are called <strong>alleles</strong>: here Y and y, or R and r. The pair a pea carries is its <strong>genotype</strong> (Yy), and what you can see is its <strong>phenotype</strong> (yellow). A pea with two identical copies is <strong>homozygous</strong>; with two different ones, <strong>heterozygous</strong>.</p>
+  <p>Each parent passes one allele of each gene to a child. For Yy × Yy the four equally likely pairs are YY, Yy, yY and yy. Only yy is green, so green is 1 in 4. With two genes that are passed on independently, the chances multiply: green <em>and</em> wrinkled is 1/4 × 1/4 = 1 in 16, and the four kinds come out 9 : 3 : 3 : 1.</p>
+  <p><strong>The catch:</strong> genes do not always travel independently. Genes that lie close together on the same chromosome tend to be inherited together, which is called <a href="https://en.wikipedia.org/wiki/Genetic_linkage" target="_blank" rel="noopener">genetic linkage</a>. Many traits also depend on several genes at once, or on one gene that hides another, so they do not follow these neat ratios.</p>
+  <p>Mendel's own count from this two-trait cross was 315 round yellow, 108 round green, 101 wrinkled yellow and 32 wrinkled green, out of 556 peas. A 9 : 3 : 3 : 1 split of 556 would be about 313, 104, 104 and 35.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> the same dominant and recessive inheritance in another living thing. <span class="chip">Same maths</span> uses the same chance calculation.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Carrier testing</h3>
+      <span class="tag method">Same effect</span>
+      <p>Cystic fibrosis is recessive. Carriers have one changed copy and do not have the disease. When both parents are carriers, each child has a 1 in 4 chance of having it, like green from Yy × Yy.</p>
+      <button class="try" data-try="carrier">Try it: two carriers</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Cystic_fibrosis" target="_blank" rel="noopener">Cystic fibrosis (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Blood group O</h3>
+      <span class="tag method">Same effect</span>
+      <p>The O version of the ABO gene is recessive, so two parents with group A or B can have a child with group O. A and B are both dominant over O, and neither hides the other: together they give AB.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/ABO_blood_group_system" target="_blank" rel="noopener">ABO blood group system (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Labrador coat colour</h3>
+      <span class="tag">Same maths</span>
+      <p>Two genes set a Labrador's colour and are passed on independently. But a yellow dog's gene pair hides the other gene's effect, so two black BbEe parents average 9 black : 3 chocolate : 4 yellow.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Labrador_Retriever_coat_colour_genetics" target="_blank" rel="noopener">Labrador coat colour genetics (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Breeders' test crosses</h3>
+      <span class="tag method">Same effect</span>
+      <p>To find out whether an animal or plant showing a dominant trait hides a recessive copy, breeders can cross it with one that shows the recessive trait, and look at the young.</p>
+      <button class="try" data-try="puzzle">Try it: the puzzle</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Test_cross" target="_blank" rel="noopener">Test cross (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Gametes.</strong> For each gene, a random number picks one of the parent's two alleles, each with chance 1/2. The two genes are picked separately.</li>
+      <li><strong>The child.</strong> It gets one pick from each parent. It is yellow if it has at least one Y, and round if it has at least one R.</li>
+      <li><strong>The predictions.</strong> The page lists every equally likely combination (the Punnett square) and counts them. No ratios are typed in by hand.</li>
+      <li><strong>The fit.</strong> χ² compares your counts with the prediction. With four kinds of pea, pure chance keeps it below 7.8 about 95 times in 100.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks">
+      <li>Listing every combination gives exactly 9 : 3 : 3 : 1 for YyRr × YyRr, 1 in 4 green for Yy × Yy, and 1 : 1 : 1 : 1 for YyRr × yyrr.</li>
+      <li>In 1,000,000 simulated Yy × Yy children, 25.03% were green (predicted 25%, give or take 0.04).</li>
+      <li>In 4,000,000 two-trait children the four kinds came to 9.00, 3.00, 3.01 and 1.00 out of 16.</li>
+      <li>Over 5,000 runs of 1,000 peas, χ² averaged 3.07 and passed 7.8 in 5.1% of runs. Pure chance predicts 3 and 5%.</li>
+    </ul>
+    <p>The genes are real. Mendel's wrinkled peas carry a broken gene for a starch-branching enzyme (<a href="https://doi.org/10.1016/0092-8674(90)90721-P" target="_blank" rel="noopener">Bhattacharyya and others, 1990</a>). His green peas carry a broken version of a gene needed to break down chlorophyll, called "stay-green" (<a href="https://doi.org/10.1073/pnas.0705521104" target="_blank" rel="noopener">Sato and others, 2007</a>). Geneticists call the colour gene <em>I</em>. This page uses Y and y, as many textbooks do.</p>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#20-pea-genetics-pea-genetics">METHODS.md § 20</a>.</p>
+  </details>
+
+  <p class="note">See also: <a href="../natural-selection/">Natural selection and drift</a>, on what happens to a new version of a gene in a whole population.</p>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+// METHODS.md § 20. A genotype is a 2- or 4-letter string: "Yy" or "YyRr".
+const norm=(a,b)=>a<b?a+b:b+a; // "A" sorts before "a", so the dominant letter comes first
+const gametes=g=>g.length===2?[g[0],g[1]]:[g[0]+g[2],g[0]+g[3],g[1]+g[2],g[1]+g[3]];
+const join=(x,y)=>norm(x[0],y[0])+(x.length>1?norm(x[1],y[1]):'');
+const pick=g=>{let s=g[Math.random()<.5?0:1];if(g.length>2)s+=g[Math.random()<.5?2:3];return s};
+const cross=(a,b)=>join(pick(a),pick(b));
+const yellow=g=>g.includes('Y'), round=g=>!g.includes('r')||g.includes('R');
+const KINDS=['yellow, round','yellow, wrinkled','green, round','green, wrinkled'];
+const kind=g=>(yellow(g)?0:2)+(round(g)?0:1);
+// exact chance of each kind: count every equally likely pairing of gametes
+function expected(a,b){const e=[0,0,0,0],A=gametes(a),B=gametes(b);for(const x of A)for(const y of B)e[kind(join(x,y))]+=1/(A.length*B.length);return e}
+
+// Pea drawing: yellow or green, smooth circle or dented outline
+function pea(g,size){const fill=yellow(g)?'#e8c33c':'#6fa83a',edge=yellow(g)?'#a5821a':'#46731f';
+ let d='';for(let i=0;i<=72;i++){const t=i/72*2*Math.PI,r=round(g)?44:41+4.5*Math.sin(7*t)+2.5*Math.sin(11*t+1);d+=(i?'L':'M')+(50+r*Math.cos(t)).toFixed(1)+' '+(50+r*Math.sin(t)).toFixed(1)}
+ const creases=round(g)?'':`<path d="M28 38Q45 46 40 66M58 24Q52 44 74 50M54 62Q62 70 58 82" fill="none" stroke="${edge}" stroke-width="3" stroke-linecap="round"/>`;
+ const label=(yellow(g)?'yellow':'green')+(g.length>2||!round(g)?(round(g)?', round':', wrinkled'):'')+' pea';
+ return `<svg class="pea" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${label}"><path d="${d}Z" fill="${fill}" stroke="${edge}" stroke-width="3"/>${creases}<ellipse cx="35" cy="32" rx="11" ry="7" fill="#fff" opacity=".35" transform="rotate(-35 35 32)"/></svg>`}
+
+function punnett(el,a,b,hit){const A=gametes(a),B=gametes(b),sz=A.length>2?34:44;
+ el.innerHTML='<tr><th>A ↓ B →</th>'+B.map(y=>`<th>${y}</th>`).join('')+'</tr>'+A.map((x,i)=>`<tr><th>${x}</th>`+B.map((y,j)=>{const c=join(x,y);return `<td class="${hit&&hit[0]===i&&hit[1]===j?'hit':''}">${pea(c,sz)}${c}</td>`}).join('')+'</tr>').join('')}
+// pick a box for the highlight that matches a bred child (any of the matching boxes)
+function boxOf(a,b,child){const A=gametes(a),B=gametes(b),m=[];A.forEach((x,i)=>B.forEach((y,j)=>{if(join(x,y)===child)m.push([i,j])}));return m[Math.floor(Math.random()*m.length)]}
+const pct=(k,n)=>n?k.toLocaleString()+' ('+(100*k/n).toFixed(0)+'%)':'–';
+
+// Section 1
+let n1=0,g1=0;
+function show1(msg,child){const a=$('a1').value,b=$('b1').value,pg=expected(a,b)[2];
+ punnett($('pun1'),a,b,child&&boxOf(a,b,child));
+ $('n1').textContent=n1.toLocaleString();$('y1').textContent=pct(n1-g1,n1);$('g1').textContent=pct(g1,n1);$('e1').textContent=(100*pg)+'%';
+ $('narr1').textContent=msg||(pg===0?`${a} × ${b}: every child gets at least one Y, so every child is yellow.`:pg===1?`${a} × ${b}: neither parent has a Y to give, so every child is green.`:pg===.25?'Both parents are yellow, but each hides a y. A child that gets the y from both is green.':'One parent is green (yy) and the other hides a y. Each child has an even chance of being green.')}
+function breed1(m){const a=$('a1').value,b=$('b1').value;let c;for(let i=0;i<m;i++){c=cross(a,b);n1++;if(!yellow(c))g1++}
+ show1(m>1?`${m} more peas bred. ${g1} of ${n1} so far are green.`:`Parent A and parent B handed down ${c}: a ${yellow(c)?'yellow':'green'} pea.`,m>1?null:c)}
+function reset1(){n1=g1=0;show1()}
+$('breed1').onclick=()=>breed1(1);$('many1').onclick=()=>breed1(100);$('reset1').onclick=reset1;$('a1').onchange=$('b1').onchange=reset1;
+
+// Section 2
+let gc='Yy',gs='Rr';
+const WHY_C={YY:'Two working copies of the colour gene. The pea breaks down its green chlorophyll as it ripens, and the yellow underneath shows.',Yy:'One working copy (Y) and one broken one (y). The working copy does the whole job: chlorophyll is broken down and the pea turns yellow.',yy:'Two broken copies. Nothing gets the chlorophyll breakdown going properly, so the pea stays green.'};
+const WHY_S={RR:'Two working copies make an enzyme that builds branched starch. The pea fills out and stays smooth when it dries.',Rr:'One working copy (R) makes enough of the enzyme, so the pea is still smooth and round.',rr:'No working copy. The pea makes less starch and holds more sugar, so it takes up extra water while growing and shrivels as it dries.'};
+function show2(){$('bigpea').innerHTML=pea(gc+gs,150);$('whyC').textContent=WHY_C[gc];$('whyS').textContent=WHY_S[gs];
+ $('narr2').textContent=`${gc}${gs}: a ${yellow(gc)?'yellow':'green'}, ${round(gs)?'round':'wrinkled'} pea.`+(gc==='Yy'||gs==='Rr'?' You cannot see from outside that it carries a recessive copy.':'');
+ for(const [id,list,cur] of [['pickC',['YY','Yy','yy'],gc],['pickS',['RR','Rr','rr'],gs]])$(id).querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.textContent===cur);b.setAttribute('aria-pressed',b.textContent===cur)})}
+for(const [id,list] of [['pickC',['YY','Yy','yy']],['pickS',['RR','Rr','rr']]])for(const v of list){const b=document.createElement('button');b.textContent=v;b.onclick=()=>{id==='pickC'?gc=v:gs=v;show2()};$(id).append(b,' ')}
+
+// Section 3
+const ALL=[];for(const c of ['YY','Yy','yy'])for(const s of ['RR','Rr','rr'])ALL.push(c+s);
+for(const id of ['a3','b3']){for(const g of ALL)$(id).add(new Option(g,g));$(id).value='YyRr'}
+let counts=[0,0,0,0],n3=0,tray=[];
+const chi2=(c,e,n)=>c.reduce((s,v,i)=>e[i]?s+(v-n*e[i])**2/(n*e[i]):s,0);
+function show3(child){const a=$('a3').value,b=$('b3').value,e=expected(a,b);
+ punnett($('pun3'),a,b,child&&boxOf(a,b,child));
+ $('tray').innerHTML=tray.map(g=>pea(g,22)).join('');
+ $('bars').innerHTML=KINDS.map((k,i)=>`<span>${k}</span><span class="bar"><i style="width:${n3?100*counts[i]/n3:0}%"></i><b style="left:${100*e[i]}%"></b></span><span>${counts[i].toLocaleString()} · expect ${+(16*e[i]).toFixed(2)}/16</span>`).join('');
+ const several=e.filter(x=>x).length>1;
+ $('stat3').textContent=n3>=100&&several?`${n3.toLocaleString()} peas. Fit to prediction: χ² = ${chi2(counts,e,n3).toFixed(1)} (${e.filter(x=>x).length-1} degrees of freedom).`:`${n3.toLocaleString()} peas bred.`;
+ $('narr3').textContent=a==='YyRr'&&b==='YyRr'?'Both parents are yellow and round, and both hide y and r. Expect 9 : 3 : 3 : 1.':`${a} × ${b}: the square shows every equally likely child.`}
+function breed3(m){const a=$('a3').value,b=$('b3').value;let c;for(let i=0;i<m;i++){c=cross(a,b);n3++;counts[kind(c)]++;tray.push(c)}
+ tray=tray.slice(-300);show3(m>1?null:c);if(m===1)$('narr3').textContent=`This child is ${c}: ${KINDS[kind(c)]}.`;$('tray').scrollTop=1e6}
+function reset3(){counts=[0,0,0,0];n3=0;tray=[];show3()}
+$('breed3').onclick=()=>breed3(1);$('many3').onclick=()=>breed3(100);$('k3').onclick=()=>breed3(1000);$('reset3').onclick=reset3;$('a3').onchange=$('b3').onchange=reset3;
+
+// Section 4: a yellow, round pea with unknown genes, crossed with yyrr
+let secret,kids=[],solved=false;
+const OPTS=['YYRR','YYRr','YyRR','YyRr'];
+function new4(){secret=OPTS[Math.floor(Math.random()*4)];kids=[];solved=false;show4()}
+// which answers could still produce every child seen so far
+const fits=g=>{const e=expected(g,'yyrr');return kids.every(c=>e[kind(c)]>0)};
+function show4(msg){$('mystery').innerHTML=solved?pea(secret,90):pea('YYRR',90);
+ $('kids').innerHTML=kids.map(g=>pea(g,30)).join('');
+ const left=OPTS.filter(fits);
+ $('narr4').textContent=msg||(!kids.length?'This pea is yellow and round. It could be hiding y, r, both or neither. Breed it to find out.':left.length===1?`${kids.length} children. Only one answer fits them all. Which is it?`:`${kids.length} children. A green or wrinkled child proves a hidden copy. Seeing none only makes one less likely.`)}
+// A missing kind of child never proves a letter is absent: a carrier's n children all miss it with chance 1/2ⁿ
+const doubt=()=>{const n=kids.length,miss=[];if(!kids.some(c=>!yellow(c)))miss.push('y');if(!kids.some(c=>!round(c)))miss.push('r');
+ return `That is very likely rather than proven: a pea hiding ${miss.join(' or ')} would give ${n} children that never show it only 1 time in ${(2**n).toLocaleString()}.`};
+$('test').onclick=()=>{for(let i=0;i<8;i++)kids.push(cross(secret,'yyrr'));show4()};
+$('new4').onclick=new4;
+for(const v of OPTS){const b=document.createElement('button');b.textContent=v;b.onclick=()=>{
+ if(!kids.length)return show4('Breed it first: from outside, all four answers look the same.');
+ if(!fits(v))return show4(`Not ${v}: it could not have had all of these children.`);
+ if(v===secret){solved=true;return show4(`Correct, it is ${v}. ${OPTS.filter(fits).length===1?'The children ruled out every other answer.':doubt()}`)}
+ show4(`${v} fits the children so far, but it is not the answer. Breed more.`)};$('guess').append(b,' ')}
+
+document.querySelectorAll('.use .try').forEach(btn=>btn.onclick=()=>{let to='pun1';
+ if(btn.dataset.try==='carrier'){$('a1').value=$('b1').value='Yy';reset1();show1('Read Y as the usual copy and y as the changed one: each child has a 1 in 4 chance of yy.')}else{new4();to='mystery'}
+ $(to).scrollIntoView({behavior:'smooth',block:'center'})});
+
+show1();show2();show3();new4();
+</script>
+</body>
+</html>
