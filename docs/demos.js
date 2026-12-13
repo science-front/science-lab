@@ -51,6 +51,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'spin',
+    title: 'Spin: why pulling your arms in speeds you up',
+    subject: 'Physics',
+    summary: 'Twist a ring, a disc and a ball, pull your arms in on a spinning chair, time a somersault dive, and see why a particle going straight has angular momentum.',
+    added: '2026-12-13'
+  },
+  {
     slug: 'seasons-eclipses',
     title: 'Seasons and eclipses: the tilted Earth',
     subject: 'Astronomy',

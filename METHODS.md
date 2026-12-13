@@ -962,3 +962,34 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
 - All 16 proof lines equal their proof's first line at all 179 angles.
 - The nine listed claims: six accepted, the three marked suspicious rejected.
 - Seven hand-written expressions matched built-in maths; eight malformed or foreign inputs rejected.
+
+## 24. Spin (`spin`)
+
+Follows NCERT Class 11 Physics, chapter 6 (rotation about a fixed axis).
+
+### Model
+- Section 1: I = kMR² with k = 1 (ring), 1/2 (disc), 2/5 (solid ball). Constant torque for 4 s,
+  so ω = τt/I and θ = τt²/2I in closed form. Drawn 5 times slower to avoid wagon-wheel aliasing.
+- Section 2: massless 1 m rod, two 0.5 kg point beads; I = 0.5[(d−a)² + (d+a)²] for beads at ±d and
+  axis offset a. Each setting gets the same angular impulse J = 0.1 N m s, ω = J/I.
+- Section 3: flywheel as a disc, cord pull of 2 m; defaults are Example 6.12.
+- Section 4: I = 1.2 + 2·3·r² for hands at radius r; L fixed at the value for 40 rev/min, r = 0.8 m.
+  Moving the weights is treated as internal, friction-free. The "textbook case" button sets I to 2/5
+  (Exercise 6.12).
+- Section 5: centre of mass from 11 m, 3 m/s upward, entry at 1 m, so the flight lasts 1.767 s.
+  L = 40 kg m²/s, I from 14 (straight) to 4 kg m² (tucked), changing over 0.15 s. These are
+  illustrative values, not measurements of a diver. Clean entry: within 30° of head first after
+  between 1 and 2 turns. Angle integrated in steps of at most 2 ms.
+- Section 6: free particle, m = 1 kg; L = m(x v_y − y v_x).
+
+### Checks run (2026-12-13, in the browser)
+- Monte Carlo Σmr²/MR², 2×10⁶ points: ball 0.40019 ± 0.00019, disc 0.49969 ± 0.00020, ring 1.00000.
+- Wheel stepped with h = 1 µs: work 50.000 J, kinetic energy 50.000 J, α = 12.5 rad/s².
+- Chair: ∫2mω²r dr from 0.2 to 0.8 m = 110.5396 J = change in L²/2I.
+- Textbook button: I ratio 0.4002, 99.95 rev/min (slider step 1 mm).
+- Dive with no tuck: 289.282° stepped and L·T/I. Tucking at 0.2 s, a clean entry needs a tuck of
+  0.59 to 0.73 s.
+- Straight line, 1,000 random cases: L = mvd and area per second = vd/2 to 1e-14.
+
+### Limitations
+- No friction or air resistance; point masses for the hands and beads; rigid diver shapes.
