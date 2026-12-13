@@ -1027,6 +1027,47 @@ Follows NCERT Class 11 Physics, chapter 6 (torque, equilibrium of a rigid body).
 - Rigid bodies, point riders, no friction at hinge or pivot, no air resistance. The ladder carries no
   climber, and real feet grip differently when still and when sliding.
 
+## 26. Centre of mass (`centre-of-mass`)
+
+Follows NCERT Class 11 Physics, chapter 6 (sections 6.2 to 6.4 and centre of gravity). g = 9.8 m/s².
+
+### Model
+- Masses: R = Σmᵢrᵢ / Σmᵢ. Presets: Example 6.1 (equilateral triangle, side 0.5 m) and Exercise 6.2 (HCl,
+  1.27 Å, mass ratio 35.5).
+- Shapes: uniform thin plates. Polygons use the shoelace centroid; a disc (radius R) with a hole (radius r,
+  centre at d) has x = −d r²/(R² − r²). Circles are drawn as 90-sided polygons. The hung shape is a damped
+  pendulum (θ̈ = −30 sin(θ − θ₀) − 4 θ̇) toward the angle with the centre below the pin. The damping is
+  for the picture, not a real period. The plumb line is stored once it has settled.
+- Throw: two point masses on a light 1 m rod, moved under gravity in 1 ms steps with a RATTLE-style
+  constraint (positions corrected along the old rod direction, weighted by 1/m; relative velocity along the
+  rod removed). A burst removes the constraint and applies equal and opposite impulses μ × 3 m/s along x,
+  μ the reduced mass. The centre of mass is computed from the two balls; the grey parabola is analytic.
+  It stops when either ball touches the ground.
+- Trolley (Exercise 6.3): X_trolley = X − m(s − L/2)/(M + m), L = 4 m, X = Vt. The picture follows X and
+  the floor scrolls.
+- Radium-226 decay: Q = 4.871 MeV shared in the inverse ratio of mass numbers 222 and 4 (non-relativistic).
+- Binary stars: circular orbits 1 AU apart, T = 1/√(m_A + m_B) years with masses in Suns.
+- Truck (beyond the chapter): 5 t with centre 1 m high plus a point load, track 2 m, one rigid block, no
+  sliding. Tips when tan(tilt) > (track/2)/h. The fall is a point-pendulum about the edge, for illustration.
+
+### Checks run (2026-12-13, in the browser)
+- Masses: 10⁴ random triples, Σm(r − R) within 2e-13. Example 6.1: (0.2778, 0.1925) m. HCl: 1.235 Å from H,
+  0.035 Å from Cl.
+- Shapes: centres agree with a 2 mm grid integration of the inside test (L: 0.8333, 0.8333; holed disc:
+  −R/6; bent strip 0.7123, outside the material). 1,200 random pins: centre below the pin to 2e-13 px.
+- Throw: 500 random throws (250 burst at the top), centre of mass vs parabola < 1e-12 m before and after the
+  burst; rod length error 2e-15 m, energy drift 3e-14 (relative), rod angle vs ωt < 1e-3 rad.
+- Trolley: 10⁴ random cases, mass-weighted position equals X to 2e-15 m.
+- Decay: alpha 4.785 MeV, radon 0.086 MeV, speeds in ratio 55.5. Sun and Jupiter at 5.204 AU: centre
+  742,700 km from the Sun's centre.
+- Truck: 10⁴ random loads, the line from the centre at the tipping angle meets the edge to 5e-16 m.
+- Source links opened and checked against the card text (all on Wikipedia).
+
+### Limitations
+- Point masses, a massless rod, no air resistance or friction. Real vehicles lean on their springs and tyres
+  and topple at a smaller angle than the rigid block here. The 28° bus test is on a whole loaded bus, not on
+  a truck like this one.
+
 ## 27. 3D arrows (`cross-product`)
 
 Follows NCERT Class 11 Physics, chapter 6 (vector product, angular velocity, torque and angular momentum,

@@ -58,6 +58,13 @@ window.LAB_DEMOS = [
     added: '2026-12-13'
   },
   {
+    slug: 'centre-of-mass',
+    title: 'Centre of mass: the point that keeps it simple',
+    subject: 'Physics',
+    summary: 'Drag masses and watch their centre follow, hang odd shapes from a pin, burst a tumbling dumbbell in mid-air, walk on a trolley, and tip a truck until it topples.',
+    added: '2026-12-13'
+  },
+  {
     slug: 'balance',
     title: 'Balance: why the door handle is far from the hinge',
     subject: 'Physics',
