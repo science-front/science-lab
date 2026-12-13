@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rotation: Class 11 Physics, chapter 6</title>
+  <meta name="description" content="Four interactive demos, in reading order, for NCERT Class 11 Physics chapter 6: centre of mass, the cross product, torque and equilibrium, and moment of inertia.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+ol.path{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:12px}
+ol.path a{display:flex;gap:14px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;transition:border-color .15s}
+ol.path a:hover{border-color:var(--accent)}
+.n{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+ol.path h2{margin:2px 0 4px;font-size:17px;color:var(--text-primary)}
+ol.path p{margin:0;font-size:14px}
+.sec{font-size:12px;color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Physics</div>
+  <h1>Rotation: Class 11 Physics, chapter 6</h1>
+  <p class="lede">Until now, things could be treated as points. Real things have size, and they can turn as well as move. These demos follow the NCERT chapter <em>System of particles and rotational motion</em>. Take them in order: each leans on the one before.</p>
+  <ol class="path" id="path"></ol>
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script src="../../demos.js"></script>
+<script>
+  const chapter = window.LAB_CHAPTERS.find(c => c.slug === 'rotation');
+  chapter.parts.forEach((part, i) => {
+    const d = window.LAB_DEMOS.find(x => x.slug === part.slug);
+    const li = document.createElement('li');
+    li.innerHTML = '<a><span class="n"></span><div><span class="sec"></span><h2></h2><p></p></div></a>';
+    li.querySelector('a').href = '../../demos/' + d.slug + '/';
+    li.querySelector('.n').textContent = i + 1;
+    li.querySelector('.sec').textContent = part.sections;
+    li.querySelector('h2').textContent = d.title;
+    li.querySelector('p').textContent = d.summary;
+    document.getElementById('path').appendChild(li);
+  });
+</script>
+</body>
+</html>

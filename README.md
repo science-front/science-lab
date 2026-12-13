@@ -40,7 +40,8 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 ```
 docs/                    everything that gets published (GitHub Pages serves this folder)
   index.html             home page: the catalogue of demos
-  demos.js               the catalogue list (title, subject, summary)
+  demos.js               the catalogue list (title, subject, summary) and chapter guides
+  chapters/<slug>/       a chapter guide: its demos in reading order
   shared/lab.css         shared colours, fonts and controls (light and dark mode)
   demos/<slug>/index.html  one self-contained page per demo
 ```

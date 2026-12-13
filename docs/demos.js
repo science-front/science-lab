@@ -191,3 +191,19 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   }
 ];
+
+// Demos that follow one textbook chapter, in reading order. Each chapter has a page in chapters/<slug>/.
+window.LAB_CHAPTERS = [
+  {
+    slug: 'rotation',
+    title: 'Rotation: Class 11 Physics, chapter 6',
+    subject: 'Physics',
+    summary: 'Four demos in reading order: centre of mass, 3D arrows, balance and spin.',
+    parts: [
+      { slug: 'centre-of-mass', sections: 'Sections 6.1 to 6.4' },
+      { slug: 'cross-product', sections: 'Sections 6.5 to 6.7' },
+      { slug: 'balance', sections: 'Section 6.8' },
+      { slug: 'spin', sections: 'Sections 6.9 to 6.12' }
+    ]
+  }
+];
