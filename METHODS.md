@@ -993,3 +993,36 @@ Follows NCERT Class 11 Physics, chapter 6 (rotation about a fixed axis).
 
 ### Limitations
 - No friction or air resistance; point masses for the hands and beads; rigid diver shapes.
+
+## 25. Balance (`balance`)
+
+Follows NCERT Class 11 Physics, chapter 6 (torque, equilibrium of a rigid body). g = 9.8 m/s².
+
+### Model
+- Door: width 0.9 m, 20 kg, I = Mw²/3 about the hinge, no friction. τ = rF sin θ is constant because the
+  push keeps its angle to the door; after time t the door has turned τt²/2I (stopped at 150°).
+- See-saw: a plank pivoted at its centre, so only the riders have torque. It is drawn level when the net
+  torque is within half a step (5 mm) of the right rider's position. The tilt is a drawing, not dynamics.
+- Metre stick: torques about the knife edge in g cm, with the stick's weight at 50 cm. The balance point
+  is the centre of mass. Drawn level within 0.051 cm × total mass. Defaults are Exercise 6.16 (66 g).
+- Couple: 2 kg, 1 m rod, I = ML²/12, forces at right angles to the rod for 1.5 s, stepped with 1 ms
+  semi-implicit Euler (F = ma for the centre, τ = Iα about it). "Both the same way" is the contrast case.
+- Ladder at rest (Example 6.9): N = mg, F = F₁ = mgd/2h, F₂ = √(N² + F²).
+- Ladder sliding (beyond the chapter): angle q from the floor, wall frictionless, floor friction μN with
+  the same μ for static and sliding. q̈ (L/3 − μ(L/2) sin q cos q) = −(g/2) cos q + μ sin q (g − (L/2) q̇² sin q),
+  N = m(g + (L/2)(q̈ cos q − q̇² sin q)). It slips when d/2h > μ. Stepped at 0.1 ms; stopped when the wall
+  force reaches zero, because the motion after that needs a different model.
+
+### Checks run (2026-12-13, in the browser)
+- Door: 10⁴ random cases, rF sin θ vs r × F to 2e-14 N m; 1 s push stepped at 10 µs, work 23.704 J,
+  kinetic energy 23.704 J.
+- Stick: Exercise 6.16 balance point 45.0 cm; 10⁴ random loadings, net torque at the computed point < 2e-11.
+- Couple: 1,000 random cases, total torque about a random point = F × separation to 4e-16 N m. Stepped rod
+  turned 1.621 rad (formula 1.620), centre moved 0.
+- Ladder: 1,000 random cases, force and torque sums < 7e-13. Example 6.9: F₁ = 34.65 N, F₂ = 199.04 N, 79.97°.
+- Frictionless slide from d = 1 m and 2 m: leaves the wall at sin q / sin q₀ = 0.6665 (theory 2/3), energy
+  drift under 1e-4. With μ = 0.3 from d = 2.5 m: mechanical energy lost 8.73 J, friction work 8.72 J.
+
+### Limitations
+- Rigid bodies, point riders, no friction at hinge or pivot, no air resistance. The ladder carries no
+  climber, and real feet grip differently when still and when sliding.

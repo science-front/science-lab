@@ -14,6 +14,7 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 | Radioactive dating: nature's clocks | Physics | `docs/demos/radioactive-dating/` |
 | Doppler effect: why a passing siren drops in pitch | Physics | `docs/demos/doppler/` |
 | Wave interference: when two waves make silence | Physics | `docs/demos/wave-interference/` |
+| Balance: why the door handle is far from the hinge | Physics | `docs/demos/balance/` |
 | Spin: why pulling your arms in speeds you up | Physics | `docs/demos/spin/` |
 | Seasons and eclipses: the tilted Earth | Astronomy | `docs/demos/seasons-eclipses/` |
 | Hydrogen atom | Chemistry | `docs/demos/hydrogen-atom/` |

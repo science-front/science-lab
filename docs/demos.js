@@ -51,6 +51,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'balance',
+    title: 'Balance: why the door handle is far from the hinge',
+    subject: 'Physics',
+    summary: 'Push a door anywhere at any angle, weigh a metre stick with two coins, twist a rod with a couple, and slide a ladder until it slips.',
+    added: '2026-12-13'
+  },
+  {
     slug: 'spin',
     title: 'Spin: why pulling your arms in speeds you up',
     subject: 'Physics',
