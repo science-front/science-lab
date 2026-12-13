@@ -906,3 +906,59 @@ split about 25 Myr ago (Wikipedia, Rhesus macaque).
   only the two Mendel followed are modelled.
 - Seed colour and shape belong to the embryo, so each pea shows its own genes; pod or flower traits
   would show a generation later.
+
+## 21. Trig ratios (`trig-ratios`)
+
+### Model
+- Right triangle from angle and hypotenuse: opposite = h sin A, adjacent = h cos A. Each ratio is
+  one side divided by another (`DEF`).
+- At 0° and 90° the vanishing side is set to exactly 0, so `ratio()` returns `null` ("not defined")
+  instead of a huge rounding artefact.
+- Section 4 uses Pythagorean triples, so answers are exact fractions. Section 5 is the unit circle.
+
+### Checks run (2026-12-13, in the browser)
+- All 30 table entries equal the computed ratios (or are undefined where computed so), within 1e-12.
+- 1,000 random angles × 1,000 triangle sizes: ratios from the sides matched to 3.3e-16 relative.
+- All 270 question types contain the right answer and offer four different fractions.
+
+### Limitations
+- The graph in section 3 is clipped at 4. Angles beyond 90° appear only in section 5.
+
+## 22. Heights and distances (`heights-distances`)
+
+### Model
+- One sighting: height = d tan θ + eye height (1.5 m).
+- Two sightings s apart on a line: height = s / (cot θB − cot θA) + eye height. The page rounds both
+  angles to 0.1° before using them, like a real reading.
+- The car moves at constant speed from the 30° point (t = 0) to the 60° point (t = 6 s).
+- Error curve: tan(θ + e) / tan θ − 1. Distance is taken as exact; eye height is left out.
+- Scenes are drawn with equal horizontal and vertical scale, so on-screen angles are true.
+
+### Checks run (2026-12-13, in the browser)
+- 100,000 random set-ups with exact angles: relative error at most 7.8e-15.
+- With 0.1° rounding (river 18–32 m, tower 18–40 m): worst height error 0.24 m for a 25 m step back,
+  1.37 m for 3 m.
+- Car: 60° at 6.000 s and the foot at 9.000 s for towers of 30, 50 and 75 m.
+- The five practice answers match numerical trigonometry.
+
+### Facts on the page (checked 2026-12-13)
+- Great Trigonometrical Survey (begun 1802, measured Everest's height) and the jyā → sinus history
+  checked against the Wikipedia text. The other linked Wikipedia pages were confirmed to exist.
+- Eratosthenes' date and the forestry use are from background knowledge.
+
+### Limitations
+- Level ground, upright towers, straight light: no curvature or refraction.
+
+## 23. Trig identities (`trig-identities`)
+
+### Model
+- Section 1: squares on the three sides; dividing all areas by one of them gives the three identities.
+- Section 2: a recursive-descent parser (`parse()`) for numbers, A, brackets, `+ - * / ^` and seven
+  functions, angles in degrees. No `eval`.
+- `judge()` compares both sides every 0.5° from 0.5° to 89.5°, relative tolerance 1e-9, skipping
+  non-finite values. Agreement is evidence, not proof, and the page says so.
+
+### Checks run (2026-12-13, in the browser)
+- All 16 proof lines equal their proof's first line at all 179 angles.
+- The nine listed claims: six accepted, the three marked suspicious rejected.
+- Seven hand-written expressions matched built-in maths; eight malformed or foreign inputs rejected.

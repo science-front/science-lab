@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trig ratios: the angle decides everything</title>
+  <meta name="description" content="Resize a right triangle and watch its six ratios stay put, find the values at 30°, 45° and 60°, see why some are not defined, and turn a circle into a wave.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl button.on{border-color:var(--accent);color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide{overflow-x:auto}
+.wide svg{display:block;width:100%;height:auto}
+@media (max-width:620px){.wide svg{min-width:560px}}
+table{border-collapse:collapse;margin:10px auto 0;font-size:14px}
+th,td{border:1px solid var(--border);padding:4px 10px;text-align:center;color:var(--text-primary);white-space:nowrap}
+th{background:var(--bg-neutral);font-weight:600}
+td.hit{outline:3px solid var(--accent);outline-offset:-3px}
+.big{font-size:18px;color:var(--text-primary);text-align:center;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Maths</div>
+  <h1>Trig ratios: the angle decides everything</h1>
+  <p class="lede">Draw a right triangle with a 37° corner as small as a stamp or as big as a field. Divide one side by another and you get the same number every time. Around 500 CE the Indian mathematician Aryabhata tabulated one of these numbers as a <em>half-chord</em>, <em>ardha-jya</em>. After a trip through Arabic and Latin, the word reached us as <em>sine</em>.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Pick an angle</b><span>One acute corner of a right triangle fixes its shape.</span></div>
+    <div class="step"><b>2. Name the sides</b><span>Opposite, adjacent and hypotenuse, as seen from that corner.</span></div>
+    <div class="step"><b>3. Divide</b><span>sin = opp ÷ hyp, cos = adj ÷ hyp, tan = opp ÷ adj.</span></div>
+    <div class="step"><b>4. Flip</b><span>cosec, sec and cot are those three turned upside down.</span></div>
+  </div>
+
+  <h2>1. Change the size, then the angle</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="wide"><svg id="s1" viewBox="0 0 700 330" role="img" aria-label="A right triangle with adjustable angle and size"></svg></div>
+    <div class="ctl">
+      <label>Angle A <input type="range" id="ang" min="10" max="80" step="1" value="37"></label>
+      <label>Size <input type="range" id="size" min="3" max="10" step="0.1" value="7"></label>
+      <button id="swap" aria-pressed="false">Stand at corner C instead</button>
+    </div>
+    <div class="cards" id="six"></div>
+  </div>
+
+  <h2>2. Angles you can work out by folding</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl" id="pick"></div>
+    <div class="wide"><svg id="s2" viewBox="0 0 700 270" role="img" aria-label="A square cut along its diagonal, or an equilateral triangle cut in half"></svg></div>
+    <div class="wide"><table id="tbl"></table></div>
+  </div>
+
+  <h2>3. Out to the edges: 0° and 90°</h2>
+  <div class="panel">
+    <div class="narr" id="n3" aria-live="polite"></div>
+    <div class="wide"><svg id="s3" viewBox="0 0 700 300" role="img" aria-label="Graphs of the trigonometric ratios from 0 to 90 degrees"></svg></div>
+    <div class="ctl"><label>Angle <input type="range" id="e" min="0" max="90" step="0.5" value="60"></label><span id="which"></span></div>
+    <p class="note">The graph is cut off at 4. tan, sec, cot and cosec keep growing without any limit as they near the end where their bottom side shrinks to nothing.</p>
+  </div>
+
+  <h2>4. One ratio gives you the rest</h2>
+  <div class="panel">
+    <div class="narr" id="n4" aria-live="polite"></div>
+    <p class="big" id="qq"></p>
+    <div class="ctl" id="opts" style="justify-content:center"></div>
+    <div class="ctl" style="justify-content:center"><button id="next">Another question</button></div>
+    <p class="note">Draw the triangle with the two sides named in the ratio, find the third with Pythagoras, then read off what you need.</p>
+  </div>
+
+  <h2>5. Keep turning: from triangle to wave</h2>
+  <div class="panel">
+    <div class="narr" id="n5" aria-live="polite"></div>
+    <div class="wide"><svg id="s5" viewBox="0 0 700 250" role="img" aria-label="A point going round a circle traces a sine wave"></svg></div>
+    <div class="ctl"><button id="spin">Turn</button><label>Angle <input type="range" id="c" min="0" max="720" step="1" value="40"></label></div>
+    <p class="note">A right triangle only has room for angles under 90°. On a circle of radius 1 the angle can keep going, and the sine is simply the height of the point. It turns negative below the middle. To add many such circles together, see <a href="../fourier-epicycles/">Fourier epicycles</a>.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Grow the triangle.</strong> In section 1, move only the Size slider. Every side changes and not one ratio moves.</li>
+    <li><strong>Swap corners.</strong> Stand at C. Opposite and adjacent trade places, so sin C is cos A. That is where the name <em>co</em>sine comes from: the sine of the complementary angle.</li>
+    <li><strong>Find where sin equals cos.</strong> Look for the crossing in section 3.</li>
+    <li><strong>Test a shortcut.</strong> Is sin 60° twice sin 30°? Check the table, then try it in the <a href="../trig-identities/">identity tester</a>.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p>Two right triangles with the same acute angle have all three angles equal, so they are <strong>similar</strong>: one is a scaled copy of the other. Scaling multiplies both the top and the bottom of a ratio by the same number, which cancels. So each ratio belongs to the angle, not to any particular triangle, and it can be worked out once and listed in a table or built into a calculator.</p>
+  <p>At 0° the opposite side has vanished, and the hypotenuse lies along the adjacent side. So sin 0° = 0 and cos 0° = 1, while cosec and cot would need a division by zero. At 90° it is the adjacent side that vanishes. "Not defined" does not mean a very large number. It means there is no number at all.</p>
+  <p><strong>A note on notation:</strong> sin A is one symbol meaning "the sine of angle A". It is not sin times A.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip">Same maths</span> the same ratios doing a different job.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Mains electricity</h3>
+      <span class="tag">Same maths</span>
+      <p>The voltage of an ideal alternating current supply rises and falls as the sine of an angle that keeps turning, the wave in section 5.</p>
+      <button class="try" data-try="s5">Try it: turn the circle</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Alternating_current" target="_blank" rel="noopener">Alternating current (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Road gradients</h3>
+      <span class="tag">Same maths</span>
+      <p>A road sign's "10%" slope is the tangent of the road's angle: 10 m of climb for every 100 m measured level, an angle of about 5.7°.</p>
+      <button class="try" data-try="s1">Try it: a gentle slope</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Grade_(slope)" target="_blank" rel="noopener">Grade (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Components of a force</h3>
+      <span class="tag">Same maths</span>
+      <p>On a ramp, gravity's pull splits into a part along the slope (weight × sin) and a part pressing into it (weight × cos). Engineers split forces this way all the time.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Inclined_plane" target="_blank" rel="noopener">Inclined plane (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The word itself</h3>
+      <span class="tag">Same maths</span>
+      <p><em>Jya</em>, a bowstring, became <em>jiba</em> in Arabic, was later read as <em>jaib</em>, a fold or bay, and was translated into Latin as <em>sinus</em>.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Sine_and_cosine#Etymology" target="_blank" rel="noopener">Sine and cosine (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Sides</strong> come from the angle and the hypotenuse: opposite = h sin A, adjacent = h cos A.</li>
+      <li><strong>Ratios</strong> on the cards are one side divided by another, not looked up.</li>
+      <li><strong>The edges:</strong> wherever the bottom of a ratio is zero, the page says "not defined" instead of showing the huge number a computer's rounding would give.</li>
+      <li><strong>Questions</strong> in section 4 use right triangles with whole-number sides, so every answer is an exact fraction.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks"></ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#21-trig-ratios-trig-ratios">METHODS.md § 21</a>.</p>
+  </details>
+
+  <p class="note">Series: Trig ratios → <a href="../heights-distances/">Heights and distances</a> → <a href="../trig-identities/">Trig identities</a></p>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+// METHODS.md § 21. Angles are in degrees on the page, radians inside Math.
+const R=Math.PI/180, sin=a=>Math.sin(a*R), cos=a=>Math.cos(a*R);
+const NAMES=['sin','cos','tan','cosec','sec','cot'];
+// each ratio as [top, bottom] of the sides o(pposite), a(djacent), h(ypotenuse)
+const DEF={sin:['o','h'],cos:['a','h'],tan:['o','a'],cosec:['h','o'],sec:['h','a'],cot:['a','o']};
+const SIDE={o:'opposite',a:'adjacent',h:'hypotenuse'};
+function ratio(name,angle){const s={o:angle===0?0:sin(angle),a:angle===90?0:cos(angle),h:1},[t,b]=DEF[name];return s[b]===0?null:s[t]/s[b]}
+const line=(x1,y1,x2,y2,c='var(--b)',w=1.5,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const text=(x,y,s,anchor='middle',extra='')=>`<text class="ts" x="${x}" y="${y}" text-anchor="${anchor}" ${extra}>${s}</text>`;
+
+// Section 1
+let atC=false;
+function draw1(){const A=+$('ang').value,hyp=+$('size').value,o=hyp*sin(A),a=hyp*cos(A);
+ const k=29,x0=350-a*k/2,y0=295,x1=x0+a*k,y1=y0-o*k;
+ const opp=atC?a:o,adj=atC?o:a,v={o:opp,a:adj,h:hyp},me=atC?'C':'A';
+ const bottom=atC?'opposite':'adjacent',right=atC?'adjacent':'opposite';
+ const arc=atC?`<path d="M${x1} ${y1+30}A30 30 0 0 1 ${x1-30*cos(A)} ${y1+30*sin(A)}" fill="none" stroke="var(--accent)" stroke-width="3"/>`
+   :`<path d="M${x0+34} ${y0}A34 34 0 0 0 ${x0+34*cos(A)} ${y0-34*sin(A)}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;
+ $('s1').innerHTML=`<path d="M${x0} ${y0}H${x1}V${y1}Z" fill="var(--bg-neutral)" stroke="var(--text-primary)" stroke-width="2"/><path d="M${x1-12} ${y0}v-12h12" fill="none" stroke="var(--t)"/>`+arc
+  +text(x0-12,y0+4,'A')+text(x1+12,y0+4,'B')+text(x1+12,y1,'C')
+  +text((x0+x1)/2,y0+20,`${bottom} ${a.toFixed(2)}`)
+  +text(x1+10,(y0+y1)/2,`${right} ${o.toFixed(2)}`,'start')
+  +text((x0+x1)/2-10,(y0+y1)/2-8,`hypotenuse ${hyp.toFixed(2)}`,'end');
+ $('six').innerHTML=NAMES.map(n=>{const [t,b]=DEF[n];return `<div class="card"><div class="k">${n} ${me} = ${SIDE[t]} ÷ ${SIDE[b]}</div><div class="v">${v[t].toFixed(2)} ÷ ${v[b].toFixed(2)} = ${(v[t]/v[b]).toFixed(3)}</div></div>`}).join('');
+ $('n1').textContent=atC?`From corner C (angle ${90-A}°) the side that was adjacent is now opposite.`:`Angle A is ${A}°. Slide the size and watch the six answers: they depend on the angle alone.`;}
+$('ang').oninput=$('size').oninput=draw1;
+$('swap').onclick=()=>{atC=!atC;$('swap').classList.toggle('on',atC);$('swap').setAttribute('aria-pressed',atC);draw1()};
+
+// Section 2
+const EXACT={0:['0','1','0','not defined','1','not defined'],30:['1/2','√3/2','1/√3','2','2/√3','√3'],45:['1/√2','1/√2','1','√2','√2','1'],60:['√3/2','1/2','√3','2/√3','2','1/√3'],90:['1','0','not defined','1','not defined','0']};
+const STORY={
+ 0:'No triangle left: the opposite side has shrunk to nothing and the hypotenuse lies flat on the adjacent side.',
+ 30:'Fold an equilateral triangle of side 2 down the middle. The half has a 30° corner opposite the side of length 1, and its height is √(2² − 1²) = √3.',
+ 45:'Cut a square of side 1 along its diagonal. Both acute angles are 45°, and by Pythagoras the diagonal is √2.',
+ 60:'The same half of the equilateral triangle, seen from its other corner: now the side opposite is √3 and the side adjacent is 1.',
+ 90:'No triangle left again: the adjacent side has shrunk to nothing and the hypotenuse stands on the opposite side.'};
+function figure(a){const S=190,x=255,y=235,mark=(cx,cy,from,to)=>`<path d="M${cx+32*cos(from)} ${cy-32*sin(from)}A32 32 0 0 0 ${cx+32*cos(to)} ${cy-32*sin(to)}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;
+ const tri=d=>`<path d="${d}" fill="var(--bg-neutral)" stroke="var(--text-primary)" stroke-width="2"/>`, ghost=d=>`<path d="${d}" fill="none" stroke="var(--t)" stroke-dasharray="5 4"/>`;
+ if(a===45)return ghost(`M${x} ${y}V${y-S}H${x+S}`)+tri(`M${x} ${y}H${x+S}V${y-S}Z`)+mark(x,y,0,45)+text(x+S/2,y+20,'1')+text(x+S+14,y-S/2,'1')+text(x+S/2-14,y-S/2-8,'√2')+text(x+50,y-12,'45°');
+ if(a===30||a===60){const w=S*.6,h=w*Math.sqrt(3),mx=350;
+  return ghost(`M${mx} ${y-h}L${mx+w} ${y}H${mx}`)+tri(`M${mx-w} ${y}H${mx}V${y-h}Z`)+(a===60?mark(mx-w,y,0,60):mark(mx,y-h,240,270))
+   +text(mx-w/2,y+20,'1')+text(mx+12,y-h/2,'√3','start')+text(mx-w/2-16,y-h/2,'2','end')+text(mx-w+44,y-12,'60°')+text(mx-14,y-h+54,'30°')}
+ return a===0?line(x,y-60,x+S,y-60,'var(--text-primary)',4)+text(x+S/2,y-35,'adjacent = hypotenuse')+text(x+S/2,y-80,'opposite = 0')
+   :line(350,y,350,y-S,'var(--text-primary)',4)+text(362,y-S/2,'opposite = hypotenuse','start')+text(338,y-S/2,'adjacent = 0','end');}
+function show2(a){$('s2').innerHTML=figure(a);$('n2').textContent=STORY[a];
+ $('tbl').innerHTML='<tr><th>A</th>'+Object.keys(EXACT).map(k=>`<th>${k}°</th>`).join('')+'</tr>'+NAMES.map((n,i)=>`<tr><th>${n} A</th>`+Object.keys(EXACT).map(k=>`<td class="${+k===a?'hit':''}">${EXACT[k][i]}</td>`).join('')+'</tr>').join('');
+ $('pick').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.a===a);b.setAttribute('aria-pressed',+b.dataset.a===a)})}
+for(const a of [0,30,45,60,90]){const b=document.createElement('button');b.textContent=a+'°';b.dataset.a=a;b.onclick=()=>show2(a);$('pick').append(b)}
+
+// Section 3
+const COL={sin:'var(--accent)',cos:'var(--text-warning)',tan:'var(--text-primary)',cosec:'var(--accent)',sec:'var(--text-warning)',cot:'var(--text-primary)'};
+const on=new Set(['sin','cos','tan']);
+function draw3(){const e=+$('e').value,X=a=>50+a/90*560,Y=v=>265-v/4*245;
+ let g='';for(let v=0;v<=4;v++)g+=line(50,Y(v),610,Y(v),'var(--b)',.7)+text(42,Y(v)+4,v,'end');
+ for(const a of [0,30,45,60,90])g+=text(X(a),284,a+'°');
+ let used=[];
+ for(const n of on){let d='',pen=false;for(let a=0;a<=90;a+=.5){const v=ratio(n,a);if(v===null||v>4){pen=false;continue}d+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(v).toFixed(1);pen=true}
+  const dash=NAMES.indexOf(n)>2?'7 4':'';g+=`<path d="${d}" fill="none" stroke="${COL[n]}" stroke-width="2.2" stroke-dasharray="${dash}"/>`;
+  const v=ratio(n,e);if(v!==null&&v<=4)g+=`<circle cx="${X(e)}" cy="${Y(v)}" r="4" fill="${COL[n]}"/>`;used.push(n)}
+ used.forEach((n,i)=>{const y=40+i*22;g+=line(622,y,646,y,COL[n],2.5,NAMES.indexOf(n)>2?'7 4':'')+text(652,y+4,n,'start')});
+ $('s3').innerHTML=g+line(X(e),20,X(e),265,'var(--t)',1,'4 3');
+ $('n3').textContent=`At ${e}°: `+(used.map(n=>{const v=ratio(n,e);return `${n} ${v===null?'is not defined':'= '+(v>=1000?v.toFixed(0):v.toFixed(3))}`}).join(', ')||'turn on a ratio below.');}
+for(const n of NAMES){const b=document.createElement('button');b.textContent=n;const paint=()=>{b.classList.toggle('on',on.has(n));b.setAttribute('aria-pressed',on.has(n))};
+ b.onclick=()=>{on.has(n)?on.delete(n):on.add(n);paint();draw3()};paint();$('which').append(b,' ')}
+$('e').oninput=draw3;
+
+// Section 4: whole-number right triangles [opposite, adjacent, hypotenuse]
+const TRIPLES=[[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17],[15,8,17],[7,24,25],[24,7,25],[20,21,29]];
+const rnd=n=>Math.floor(Math.random()*n);
+const fraction=(name,t)=>{const v={o:t[0],a:t[1],h:t[2]},[p,q]=DEF[name];return v[p]+'/'+v[q]};
+function ask(){const t=TRIPLES[rnd(TRIPLES.length)],given=NAMES[rnd(6)];let want;do want=NAMES[rnd(6)];while(want===given);
+ const right=fraction(want,t),set=new Set([right]);
+ for(const n of NAMES.slice().sort(()=>Math.random()-.5)){if(set.size>=4)break;set.add(fraction(n,t))}
+ $('qq').textContent=`If ${given} A = ${fraction(given,t)}, what is ${want} A?`;
+ $('n4').textContent='A is an acute angle. Pick an answer.';
+ $('opts').innerHTML='';
+ for(const o of [...set].sort(()=>Math.random()-.5)){const b=document.createElement('button');b.textContent=o;
+  b.onclick=()=>{$('n4').textContent=o===right?`Yes. The sides are opposite ${t[0]}, adjacent ${t[1]}, hypotenuse ${t[2]}, so ${want} A = ${right}.`:`Not ${o}. Start from ${given} A = ${DEF[given].map(k=>SIDE[k]).join(' ÷ ')} and find the third side.`};
+  $('opts').append(b)}}
+$('next').onclick=ask;
+
+// Section 5
+let spinning=null;
+function draw5(){const a=+$('c').value,cx=110,cy=125,r=90,px=cx+r*cos(a),py=cy-r*sin(a),X=d=>250+d/720*430,Y=v=>cy-r*v;
+ let wave='';for(let d=0;d<=a;d+=3)wave+=(d?'L':'M')+X(d).toFixed(1)+' '+Y(sin(d)).toFixed(1);if(!wave)wave=`M${X(0)} ${Y(0)}`;
+ let ghost='';for(let d=0;d<=720;d+=3)ghost+=(d?'L':'M')+X(d).toFixed(1)+' '+Y(sin(d)).toFixed(1);
+ let axis=line(cx-r-12,cy,cx+r+12,cy,'var(--b)')+line(cx,cy-r-12,cx,cy+r+12,'var(--b)')+line(250,cy,685,cy,'var(--b)');
+ for(const d of [0,180,360,540,720])axis+=text(X(d),cy+r+25,d+'°');
+ $('s5').innerHTML=axis+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--t)"/><path d="${ghost}" fill="none" stroke="var(--b)"/><path d="${wave}L${X(a)} ${Y(sin(a))}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`
+  +line(cx,cy,px,py,'var(--text-primary)',2)+line(cx,cy,px,cy,'var(--text-warning)',3)+line(px,cy,px,py,'var(--accent)',3)
+  +line(px,py,X(a),Y(sin(a)),'var(--t)',1,'3 3')+`<circle cx="${px}" cy="${py}" r="5" fill="var(--accent)"/><circle cx="${X(a)}" cy="${Y(sin(a))}" r="5" fill="var(--accent)"/>`;
+ $('n5').textContent=`${a}°: height (sine) = ${sin(a).toFixed(3)}, sideways (cosine) = ${cos(a).toFixed(3)}.`+(a<90?' So far this is the triangle from section 1.':' The triangle still has these sides, now with a sign to say which way they point.');}
+function halt(){cancelAnimationFrame(spinning);spinning=null;$('spin').textContent='Turn'}
+$('spin').onclick=()=>{if(spinning)return halt();let a=+$('c').value%720,last=performance.now();$('spin').textContent='Pause';
+ const tick=now=>{a=(a+Math.max(0,now-last)*.09)%720;last=now;$('c').value=Math.round(a);draw5();spinning=requestAnimationFrame(tick)};spinning=requestAnimationFrame(tick)};
+$('c').oninput=()=>{halt();draw5()};
+
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{
+ if(b.dataset.try==='s1'){$('ang').min=5.7;$('ang').step=.1;$('ang').value=5.7;draw1()}else if(!spinning)$('spin').click();
+ $(b.dataset.try).scrollIntoView({behavior:'smooth',block:'center'})});
+
+// "How we checked it": results of the checks recorded in METHODS.md § 21
+$('checks').innerHTML=[
+ 'All 30 entries of the table in section 2 match the computed ratios, including the four "not defined".',
+ 'At 1,000 random angles, triangles of 1,000 different sizes each gave the same ratios to 14 figures.',
+ 'Every possible question in section 4 has the right answer among its choices exactly once.'
+].map(t=>`<li>${t}</li>`).join('');
+
+draw1();show2(45);draw3();ask();draw5();
+</script>
+</body>
+</html>

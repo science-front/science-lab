@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trig identities: Pythagoras in disguise</title>
+  <meta name="description" content="Turn one Pythagoras equation into three trigonometric identities, test any claimed identity by plotting both sides, and walk through a proof line by line.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl button.on{border-color:var(--accent);color:var(--accent)}
+.ctl input[type=text]{font:inherit;font-size:13px;padding:5px 8px;width:220px;max-width:100%;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--card);color:var(--text-primary)}
+.ctl label{max-width:100%;min-width:0}
+.ctl select{min-width:0;max-width:100%;flex:0 1 auto}
+.wide #s1{min-width:0;max-width:520px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide{overflow-x:auto}
+.wide svg{display:block;width:100%;height:auto}
+@media (max-width:620px){.wide svg{min-width:560px}}
+.sum{font-size:18px;text-align:center;color:var(--text-primary);margin:8px 0}
+#proof{padding-left:22px}
+#proof li{font-size:15px;color:var(--text-primary);margin:6px 0}
+#proof li span{display:block;font-size:13px;color:var(--text-secondary)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Maths</div>
+  <h1>Trig identities: Pythagoras in disguise</h1>
+  <p class="lede">An <em>identity</em> is an equation that is true for every value you put in, not just for some lucky ones. Trigonometry has a great many. The three most useful are one old theorem, Pythagoras, written in three ways.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Start</b><span>In a right triangle, opp² + adj² = hyp².</span></div>
+    <div class="step"><b>2. Divide by hyp²</b><span>sin² A + cos² A = 1</span></div>
+    <div class="step"><b>3. Divide by adj²</b><span>tan² A + 1 = sec² A</span></div>
+    <div class="step"><b>4. Divide by opp²</b><span>1 + cot² A = cosec² A</span></div>
+  </div>
+
+  <h2>1. Three squares, three rulers</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl" id="unit"></div>
+    <div class="ctl"><label>Angle A <input type="range" id="ang" min="15" max="75" step="1" value="35"></label></div>
+    <div class="wide"><svg id="s1" viewBox="130 10 450 390" role="img" aria-label="A right triangle with a square on each side"></svg></div>
+    <p class="sum" id="sum"></p>
+    <p class="note">Each square sits on a side, and the two smaller areas always add up to the largest. Choosing a side to count as length 1 changes no shape, only the ruler you measure with.</p>
+  </div>
+
+  <h2>2. The identity tester</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl"><label>Claim <select id="pre"></select></label></div>
+    <div class="ctl">
+      <label>Left side <input type="text" id="lhs" spellcheck="false" autocapitalize="off"></label>
+      <label>Right side <input type="text" id="rhs" spellcheck="false" autocapitalize="off"></label>
+      <button id="go">Test</button>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 700 280" role="img" aria-label="Both sides of the claim plotted against the angle"></svg></div>
+    <div class="ctl"><label>Check one angle <input type="range" id="at" min="1" max="89" step="1" value="30"></label><span id="vals"></span></div>
+    <p class="note">You can type your own: use <code>sin(A)</code>, <code>cos</code>, <code>tan</code>, <code>cot</code>, <code>sec</code>, <code>cosec</code>, <code>sqrt</code>, numbers, brackets, <code>+ − * /</code> and <code>^</code> for powers. A graph can <em>disprove</em> a claim for certain. It cannot prove one: it only tries so many angles. For that you need the next section.</p>
+  </div>
+
+  <h2>3. Prove it, one line at a time</h2>
+  <div class="panel">
+    <div class="narr" id="n3" aria-live="polite"></div>
+    <div class="ctl"><label>Show that <select id="which"></select></label><button id="step">Next line</button><button id="again">Start again</button></div>
+    <ol id="proof"></ol>
+    <p class="note">The usual tactic: write everything with sin and cos, put it over one denominator, and look for sin² + cos² to turn into 1.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Watch the angle drop out.</strong> In section 1, count the hypotenuse as 1 and move the angle. The two small squares trade area, and the total stays 1.</li>
+    <li><strong>Break a tempting rule.</strong> Test sin(A + 30°) = sin A + sin 30°. The curves are far apart.</li>
+    <li><strong>Find a coincidence.</strong> Test sin A = cos A. It holds at exactly one angle, so it is an equation, not an identity.</li>
+    <li><strong>Invent one.</strong> Type <code>sec(A)^2 + cosec(A)^2</code> and <code>sec(A)^2 * cosec(A)^2</code>. Is it an identity? Then try to prove it.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p>Dividing every term of an equation by the same non-zero number keeps it true. Pythagoras has three terms, so there are three natural things to divide by, one for each side. Each division turns lengths into ratios, and ratios depend only on the angle.</p>
+  <p><strong>Watch the edges:</strong> tan and sec do not exist at 90°, and cot and cosec do not exist at 0°. An identity is claimed only for the angles where both sides are defined.</p>
+  <p>These identities let you get any ratio from any other. If tan A = 1/√3, then sec² A = 1 + 1/3 = 4/3, so cos A = √3/2 and sin A = 1/2.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip">Same maths</span> the same identity doing a different job.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Alternating current power</h3>
+      <span class="tag">Same maths</span>
+      <p>Heating power follows the square of a sine wave. Because sin² and cos² average the same and add to 1, each averages one half. That is why the effective voltage is the peak divided by √2.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Root_mean_square" target="_blank" rel="noopener">Root mean square (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Turning a picture</h3>
+      <span class="tag">Same maths</span>
+      <p>Graphics programs rotate points using sin and cos of the turning angle. sin² + cos² = 1 is exactly why a rotated shape keeps its size.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Rotation_matrix" target="_blank" rel="noopener">Rotation matrix (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Distances on the globe</h3>
+      <span class="tag">Same maths</span>
+      <p>Navigators computed distances over the Earth with the haversine, sin²(θ/2). An identity lets it replace a calculation that loses accuracy for nearby points.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Haversine_formula" target="_blank" rel="noopener">Haversine formula (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>The squares</strong> are drawn on the sides of a triangle whose hypotenuse keeps one length on screen.</li>
+      <li><strong>The tester</strong> reads your formula with its own small parser. Nothing you type is run as program code.</li>
+      <li><strong>The verdict:</strong> both sides are worked out every 0.5° from 0.5° to 89.5°. They "agree" if each pair differs by less than one part in a billion.</li>
+      <li><strong>The proofs</strong> are written out by hand; every line is also checked numerically.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks"></ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#23-trig-identities-trig-identities">METHODS.md § 23</a>.</p>
+  </details>
+
+  <p class="note">Series: <a href="../trig-ratios/">Trig ratios</a> → <a href="../heights-distances/">Heights and distances</a> → Trig identities</p>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+// METHODS.md § 23
+const R=Math.PI/180;
+const line=(x1,y1,x2,y2,c='var(--b)',w=1.5,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const text=(x,y,s,anchor='middle')=>`<text class="ts" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+
+// Section 1: hypotenuse drawn 150 px long, a square built outwards on each side
+let unit='h';
+function draw1(){const A=+$('ang').value,s=Math.sin(A*R),c=Math.cos(A*R),H=150,a=H*c,o=H*s;
+ const x=350-a/2,y=235,P=[x,y],Q=[x+a,y],T=[x+a,y-o];
+ const sq=(p,q,len,fill,label)=>{const n=[-(q[1]-p[1]),q[0]-p[0]],p2=[p[0]+n[0],p[1]+n[1]],q2=[q[0]+n[0],q[1]+n[1]];
+  return `<path d="M${p}L${q}L${q2}L${p2}Z" fill="${fill}" fill-opacity=".22" stroke="${fill}" stroke-width="1.5"/>`+text((p[0]+q2[0])/2,(p[1]+q2[1])/2+4,label)};
+ const len={a:c,o:s,h:1},d=len[unit],val=k=>(len[k]/d)**2,f=v=>v.toFixed(3);
+ const names={h:['cos² A','sin² A','1'],a:['1','tan² A','sec² A'],o:['cot² A','1','cosec² A']}[unit];
+ // P→Q (adjacent) then Q→T (opposite) then T→P (hypotenuse): each square lies outside the triangle
+ $('s1').innerHTML=sq(P,Q,a,'var(--accent)',`${names[0]} = ${f(val('a'))}`)+sq(Q,T,o,'var(--text-warning)',`${names[1]} = ${f(val('o'))}`)+sq(T,P,H,'var(--t)',`${names[2]} = ${f(val('h'))}`)
+  +`<path d="M${P}L${Q}L${T}Z" fill="var(--card)" stroke="var(--text-primary)" stroke-width="2"/>`+text(P[0]+30,y-6,A+'°');
+ $('sum').textContent=`${names[0]} + ${names[1]} = ${names[2]}     →     ${f(val('a'))} + ${f(val('o'))} = ${f(val('h'))}`;
+ $('n1').textContent={h:'Count the hypotenuse as length 1. The other sides are then cos A and sin A.',a:'Count the adjacent side as length 1. The opposite side becomes tan A and the hypotenuse sec A.',o:'Count the opposite side as length 1. The adjacent side becomes cot A and the hypotenuse cosec A.'}[unit];
+ $('unit').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.u===unit);b.setAttribute('aria-pressed',b.dataset.u===unit)})}
+for(const [u,l] of [['h','Hypotenuse = 1'],['a','Adjacent = 1'],['o','Opposite = 1']]){const b=document.createElement('button');b.textContent=l;b.dataset.u=u;b.onclick=()=>{unit=u;draw1()};$('unit').append(b)}
+$('ang').oninput=draw1;
+
+// Section 2: a small recursive-descent parser. Grammar: sum > product > unary minus > power > atom
+const FN={sin:x=>Math.sin(x*R),cos:x=>Math.cos(x*R),tan:x=>Math.tan(x*R),cot:x=>1/Math.tan(x*R),sec:x=>1/Math.cos(x*R),cosec:x=>1/Math.sin(x*R),sqrt:Math.sqrt};
+function parse(src){const t=src.replace(/−/g,'-').replace(/°/g,'').match(/\d+(\.\d*)?|[a-zA-Z]+|\S/g)||[];let i=0;
+ if(t.length>120)throw new Error('That is too long.');
+ const eat=x=>{if(t[i]!==x)throw new Error(`Expected "${x}"${t[i]?` before "${t[i]}"`:' at the end'}.`);i++};
+ const atom=()=>{const k=t[i++];
+  if(k===undefined)throw new Error('Something is missing at the end.');
+  if(/^\d/.test(k)){const v=+k;return()=>v}
+  if(k==='A')return A=>A;
+  if(k==='('){const e=sum();eat(')');return e}
+  if(Object.hasOwn(FN,k)){eat('(');const e=sum();eat(')');return A=>FN[k](e(A))}
+  throw new Error(`I do not know "${k}".`)};
+ const power=()=>{const b=atom();if(t[i]==='^'){i++;const e=unary();return A=>b(A)**e(A)}return b};
+ const unary=()=>{if(t[i]==='-'){i++;const e=unary();return A=>-e(A)}return power()};
+ const product=()=>{let v=unary();while(t[i]==='*'||t[i]==='/'){const op=t[i++],l=v,r=unary();v=op==='*'?A=>l(A)*r(A):A=>l(A)/r(A)}return v};
+ const sum=()=>{let v=product();while(t[i]==='+'||t[i]==='-'){const op=t[i++],l=v,r=product();v=op==='+'?A=>l(A)+r(A):A=>l(A)-r(A)}return v};
+ const f=sum();if(i<t.length)throw new Error(`I did not expect "${t[i]}".`);return f}
+const agree=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function judge(l,r){let bad=null,worst=0,n=0;for(let k=1;k<180;k++){const A=k/2,a=l(A),b=r(A);if(!Number.isFinite(a)||!Number.isFinite(b))continue;n++;
+  if(!agree(a,b)&&Math.abs(a-b)>worst){worst=Math.abs(a-b);bad=A}}return {bad,n,same:n?bad===null:false}}
+
+const CLAIMS=[
+ ['sin² A + cos² A = 1','sin(A)^2 + cos(A)^2','1'],
+ ['sec² A − tan² A = 1','sec(A)^2 - tan(A)^2','1'],
+ ['sec A (1 − sin A)(sec A + tan A) = 1','sec(A)*(1 - sin(A))*(sec(A) + tan(A))','1'],
+ ['(cot A − cos A)/(cot A + cos A) = (cosec A − 1)/(cosec A + 1)','(cot(A) - cos(A))/(cot(A) + cos(A))','(cosec(A) - 1)/(cosec(A) + 1)'],
+ ['√((1 + sin A)/(1 − sin A)) = sec A + tan A','sqrt((1 + sin(A))/(1 - sin(A)))','sec(A) + tan(A)'],
+ ['sin(A + 30°) = sin A + sin 30°  (suspicious)','sin(A + 30)','sin(A) + sin(30)'],
+ ['sin 2A = 2 sin A  (suspicious)','sin(2*A)','2*sin(A)'],
+ ['sin 2A = 2 sin A cos A','sin(2*A)','2*sin(A)*cos(A)'],
+ ['sin A = cos A  (suspicious)','sin(A)','cos(A)']];
+let L,Rf,ymin,ymax;
+const X=A=>50+A/90*630;
+function test(){try{L=parse($('lhs').value);Rf=parse($('rhs').value)}catch(e){L=null;$('s2').innerHTML='';$('vals').textContent='';$('n2').textContent=e.message;return}
+ const v=judge(L,Rf);
+ const all=[];for(let A=5;A<=85;A+=1)for(const f of [L,Rf]){const y=f(A);if(Number.isFinite(y))all.push(y)}
+ ymin=Math.max(-8,Math.min(0,...all));ymax=Math.min(8,Math.max(1,...all));ymax+=(ymax-ymin)*.12;
+ $('n2').textContent=!v.n?'Neither side has a value to compare at these angles.':v.same?`The two sides agree at all ${v.n} angles tried. This looks like an identity.`
+  :`Not an identity. At A = ${v.bad}° the left side is ${+L(v.bad).toFixed(4)} and the right side is ${+Rf(v.bad).toFixed(4)}.`;
+ draw2()}
+function draw2(){if(!L)return;const at=+$('at').value,Y=y=>250-(y-ymin)/(ymax-ymin)*230;
+ let g='';for(let i=0;i<=4;i++){const y=ymin+(ymax-ymin)*i/4;g+=line(50,Y(y),680,Y(y),'var(--b)',.7)+text(42,Y(y)+4,+y.toFixed(2),'end')}
+ for(const a of [0,30,45,60,90])g+=text(X(a),268,a+'°');
+ const curve=(f,c,w,dash)=>{let d='',pen=false;for(let A=.5;A<=89.5;A+=.5){const y=f(A);if(!Number.isFinite(y)||y>ymax||y<ymin){pen=false;continue}d+=(pen?'L':'M')+X(A).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}"/>`};
+ g+=curve(L,'var(--accent)',5,'')+curve(Rf,'var(--text-warning)',2,'8 6')+line(X(at),20,X(at),250,'var(--t)',1,'4 3');
+ g+=line(70,14,96,14,'var(--accent)',5)+text(102,18,'left','start')+line(150,14,176,14,'var(--text-warning)',2,'8 6')+text(182,18,'right','start');
+ $('s2').innerHTML=g;
+ const fmt=y=>Number.isFinite(y)?+y.toFixed(5):'not defined';
+ $('vals').textContent=`A = ${at}°: left = ${fmt(L(at))}, right = ${fmt(Rf(at))}`}
+CLAIMS.forEach((c,i)=>$('pre').add(new Option(c[0],i)));
+function load(i){$('lhs').value=CLAIMS[i][1];$('rhs').value=CLAIMS[i][2];test()}
+$('pre').onchange=()=>load($('pre').value);$('go').onclick=test;$('at').oninput=draw2;
+$('lhs').onkeydown=$('rhs').onkeydown=e=>{if(e.key==='Enter')test()};
+
+// Section 3: each line is [shown text, reason, the same line as a formula for checking]
+const PROOFS=[
+ ['sec A (1 − sin A)(sec A + tan A) = 1',[
+  ['sec A (1 − sin A)(sec A + tan A)','Start with the left side.','sec(A)*(1-sin(A))*(sec(A)+tan(A))'],
+  ['= (1/cos A)(1 − sin A)(1/cos A + sin A/cos A)','Write everything with sin and cos.','(1/cos(A))*(1-sin(A))*(1/cos(A)+sin(A)/cos(A))'],
+  ['= (1 − sin A)(1 + sin A) / cos² A','Gather over one denominator.','(1-sin(A))*(1+sin(A))/cos(A)^2'],
+  ['= (1 − sin² A) / cos² A','(x − y)(x + y) = x² − y².','(1-sin(A)^2)/cos(A)^2'],
+  ['= cos² A / cos² A = 1','Because sin² A + cos² A = 1. Done.','1']]],
+ ['(cosec A − cot A)² = (1 − cos A)/(1 + cos A)',[
+  ['(cosec A − cot A)²','Start with the left side.','(cosec(A)-cot(A))^2'],
+  ['= (1/sin A − cos A/sin A)²','Write everything with sin and cos.','(1/sin(A)-cos(A)/sin(A))^2'],
+  ['= (1 − cos A)² / sin² A','Same denominator, then square.','(1-cos(A))^2/sin(A)^2'],
+  ['= (1 − cos A)² / (1 − cos² A)','sin² A = 1 − cos² A.','(1-cos(A))^2/(1-cos(A)^2)'],
+  ['= (1 − cos A)² / ((1 − cos A)(1 + cos A))','Difference of squares.','(1-cos(A))^2/((1-cos(A))*(1+cos(A)))'],
+  ['= (1 − cos A)/(1 + cos A)','Cancel (1 − cos A), which is not zero for an acute angle. Done.','(1-cos(A))/(1+cos(A))']]],
+ ['tan A + cot A = sec A cosec A',[
+  ['tan A + cot A','Start with the left side.','tan(A)+cot(A)'],
+  ['= sin A/cos A + cos A/sin A','Write everything with sin and cos.','sin(A)/cos(A)+cos(A)/sin(A)'],
+  ['= (sin² A + cos² A)/(sin A cos A)','Add the fractions.','(sin(A)^2+cos(A)^2)/(sin(A)*cos(A))'],
+  ['= 1/(sin A cos A)','Because sin² A + cos² A = 1.','1/(sin(A)*cos(A))'],
+  ['= sec A cosec A','Split the fraction. Done.','sec(A)*cosec(A)']]]];
+let shown=1;
+function draw3(){const [,steps]=PROOFS[$('which').value];
+ $('proof').innerHTML=steps.slice(0,shown).map(([m,why])=>`<li>${m}<span>${why}</span></li>`).join('');
+ $('step').disabled=shown>=steps.length;
+ $('n3').textContent=shown>=steps.length?'Proved: every line equals the one above, for every acute angle.':'Guess the next line before you reveal it.'}
+PROOFS.forEach((p,i)=>$('which').add(new Option(p[0],i)));
+$('which').onchange=$('again').onclick=()=>{shown=1;draw3()};$('step').onclick=()=>{shown++;draw3()};
+
+// "How we checked it": results of the checks recorded in METHODS.md § 23
+$('checks').innerHTML=[
+ 'All 16 proof lines equal the first line of their proof at each of the 179 test angles.',
+ 'Of the nine claims in the list, the tester accepts the six true ones and rejects the three marked suspicious.',
+ 'The parser gave the same values as the built-in maths for a set of hand-written formulas, and rejected words it does not know.'
+].map(t=>`<li>${t}</li>`).join('');
+
+draw1();load(0);draw3();
+</script>
+</body>
+</html>

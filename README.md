@@ -26,6 +26,9 @@ Part of [Science Front](https://science-front.github.io/). Live at https://scien
 | Fourier epicycles | Maths | `docs/demos/fourier-epicycles/` |
 | Galton board | Maths | `docs/demos/galton-board/` |
 | Chaos: the double pendulum | Maths | `docs/demos/chaos/` |
+| Trig ratios: the angle decides everything | Maths | `docs/demos/trig-ratios/` |
+| Heights and distances: measure what you can't reach | Maths | `docs/demos/heights-distances/` |
+| Trig identities: Pythagoras in disguise | Maths | `docs/demos/trig-identities/` |
 | Algorithm race: sorting and pathfinding | Computing | `docs/demos/algorithm-race/` |
 
 ## Layout

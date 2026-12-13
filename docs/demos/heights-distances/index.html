@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heights and distances: measure what you can't reach</title>
+  <meta name="description" content="Aim a virtual clinometer at a tower, measure it from across a river, time a car from a rooftop, and see which viewing angle gives the most reliable answer.">
+  <link rel="stylesheet" href="../../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide{overflow-x:auto}
+.wide svg{display:block;width:100%;height:auto}
+@media (max-width:620px){.wide svg{min-width:560px}}
+.q{border-top:1px solid var(--border);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{margin:0 0 6px;font-size:14px}
+.q input{font:inherit;font-size:13px;width:90px;padding:5px 8px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--card);color:var(--text-primary)}
+.q output{font-size:13px;color:var(--text-primary)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Science Lab</a> / Maths</div>
+  <h1>Heights and distances: measure what you can't reach</h1>
+  <p class="lede">How tall is a tower you cannot climb, or one on the far side of a river? You need no ladder and no very long tape. Tilt your head, read an angle, pace out one distance on the ground, and a right triangle does the rest.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Look</b><span>The straight line from your eye to the thing is your <em>line of sight</em>.</span></div>
+    <div class="step"><b>2. Read the angle</b><span>Up from level is the angle of <em>elevation</em>. Down from level is <em>depression</em>.</span></div>
+    <div class="step"><b>3. Pace the ground</b><span>One measured distance fixes the size of the triangle.</span></div>
+    <div class="step"><b>4. Use a ratio</b><span>height = distance × tan(angle), plus the height of your eye.</span></div>
+  </div>
+
+  <h2>1. Aim at the top</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="wide"><svg id="s1" viewBox="0 0 700 370" role="img" aria-label="An observer sighting the top of a tower"></svg></div>
+    <div class="ctl">
+      <label>Tilt <input type="range" id="t1" min="0" max="75" step="0.1" value="15"></label>
+      <label>Stand <input type="range" id="d1" min="10" max="75" step="1" value="40"></label>
+      <button id="aim">Aim for me</button>
+      <button id="new1">New tower</button>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k">Angle of elevation θ</div><div class="v" id="a1"></div></div>
+      <div class="card"><div class="k">Distance d (paced)</div><div class="v" id="p1"></div></div>
+      <div class="card"><div class="k">d × tan θ</div><div class="v" id="r1"></div></div>
+      <div class="card"><div class="k">+ eye height 1.5 m</div><div class="v" id="h1"></div></div>
+    </div>
+    <p class="note">The tool that reads this angle is a <strong>clinometer</strong>. You can make one from a protractor, a drinking straw and a weight on a thread.</p>
+  </div>
+
+  <h2>2. The foot is out of reach</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="wide"><svg id="s2" viewBox="0 0 700 370" role="img" aria-label="Two sightings of a tower across a river"></svg></div>
+    <div class="ctl">
+      <label>Step back <input type="range" id="s" min="3" max="45" step="1" value="25"></label>
+      <button id="new2">New river</button>
+      <button id="book">Use 60° and 30°, 40 m apart</button>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k">Angle at A</div><div class="v" id="a2"></div></div>
+      <div class="card"><div class="k">Angle at B</div><div class="v" id="b2"></div></div>
+      <div class="card"><div class="k">Tower height found</div><div class="v" id="h2"></div></div>
+      <div class="card"><div class="k">River width found</div><div class="v" id="w2"></div></div>
+    </div>
+    <p class="note">Two angles and the walk between them are enough. Each sighting gives a distance, height × cot(angle), and the two distances differ by the walk <em>s</em>. So height above eye = s ÷ (cot B − cot A). The answer uses the angles rounded to 0.1°, as a real reading would be.</p>
+  </div>
+
+  <h2>3. Looking down: the car and the tower</h2>
+  <div class="panel">
+    <div class="narr" id="n3" aria-live="polite"></div>
+    <div class="wide"><svg id="s3" viewBox="0 0 700 340" role="img" aria-label="A car driving towards a tower, watched from the top"></svg></div>
+    <div class="ctl">
+      <button id="drive">Drive</button>
+      <label>Time <input type="range" id="tm" min="0" max="9" step="0.05" value="0"></label>
+      <label>Tower height <input type="range" id="th" min="30" max="75" step="1" value="50"></label>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="k">Angle of depression</div><div class="v" id="a3"></div></div>
+      <div class="card"><div class="k">Car to tower foot</div><div class="v" id="d3"></div></div>
+      <div class="card"><div class="k">Car's speed</div><div class="v" id="v3"></div></div>
+      <div class="card"><div class="k">Time on the clock</div><div class="v" id="t3"></div></div>
+    </div>
+    <p class="note">The angle of depression at the top equals the angle of elevation back up from the car: the two level lines are parallel. Change the tower height: the car's speed changes, but the times do not.</p>
+  </div>
+
+  <h2>4. How much can you trust it?</h2>
+  <div class="panel">
+    <div class="narr" id="n4" aria-live="polite"></div>
+    <div class="wide"><svg id="s4" viewBox="0 0 700 280" role="img" aria-label="Error in the computed height against viewing angle"></svg></div>
+    <div class="ctl">
+      <label>Your reading is off by <input type="range" id="er" min="0.1" max="3" step="0.1" value="1"> <span id="erv"></span></label>
+      <label>You view at <input type="range" id="va" min="5" max="85" step="1" value="75"></label>
+    </div>
+    <p class="note">The curve shows how wrong the height comes out if the angle reads high by that much. It assumes the distance is measured exactly and leaves out the 1.5 m eye height, which adds no error.</p>
+  </div>
+
+  <h2>5. Your turn</h2>
+  <div class="panel" id="quiz">
+    <p class="note" style="margin-top:0">Give answers in metres. Within half a percent counts. Take √3 = 1.732.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Find 45°.</strong> In section 1, aim at the top, then move until the reading is 45°. Now your distance <em>is</em> the height above your eye: tan 45° = 1.</li>
+    <li><strong>Measure the same tower twice.</strong> Aim from near, then from far. The angle changes a lot, the answer hardly at all.</li>
+    <li><strong>Take tiny steps.</strong> In section 2, step back only 3 m. The two angles are nearly equal, and the rounding in them now matters much more.</li>
+    <li><strong>Predict the car.</strong> It takes 6 s to go from 30° to 60°. Before you drive on, guess how much longer it needs to reach the foot.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p>Every scene here hides a right triangle. The height is the side <em>opposite</em> your angle, the ground distance is the side <em>adjacent</em> to it, and their ratio is the <a href="../trig-ratios/">tangent</a>. The tangent depends only on the angle, not on the size of the triangle, which is why a protractor in your hand can speak for a tower.</p>
+  <p>For the car: at 30° its distance is √3 × the height, and at 60° it is 1/√3 × the height. The first is three times the second. So in 6 s the car covers two thirds of the way from the 30° point, and the last third takes 3 s.</p>
+  <p><strong>The catch:</strong> this needs level ground, an upright tower and light that travels straight. Over long sights, surveyors must also allow for the curve of the Earth and the bending of light in air.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> measuring a real size or distance from angles, as here. <span class="chip">Same maths</span> the same right-triangle ratios in another job.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Mapping India</h3>
+      <span class="tag method">Same effect</span>
+      <p>The Great Trigonometrical Survey, begun in 1802, fixed positions across the subcontinent from carefully measured baselines and angles. Its sightings were used to work out the height of the peak now called Everest.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Great_Trigonometrical_Survey" target="_blank" rel="noopener">Great Trigonometrical Survey (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The size of the Earth</h3>
+      <span class="tag">Same maths</span>
+      <p>Around 240 BC Eratosthenes compared the angle of the noon Sun at two Egyptian towns. The difference, with the distance between them, gave the distance all the way round the Earth.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Earth%27s_circumference" target="_blank" rel="noopener">Earth's circumference (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Distances to stars</h3>
+      <span class="tag method">Same effect</span>
+      <p>A near star seems to shift as the Earth goes round the Sun. The Earth's orbit is the measured baseline, and the tiny angle of the shift gives the distance. It is section 2 on a huge scale.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Stellar_parallax" target="_blank" rel="noopener">Stellar parallax (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Tree heights</h3>
+      <span class="tag method">Same effect</span>
+      <p>Foresters find the height of standing trees with a clinometer and a measured distance, without felling or climbing them.</p>
+      <button class="try" data-try="s1">Try it: aim at the top</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Tree_height_measurement" target="_blank" rel="noopener">Tree height measurement (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>The scene</strong> is drawn to scale, so the angles on screen are the real angles.</li>
+      <li><strong>One sighting:</strong> height = d × tan θ + 1.5 m.</li>
+      <li><strong>Two sightings:</strong> height = s ÷ (cot θ<sub>B</sub> − cot θ<sub>A</sub>) + 1.5 m.</li>
+      <li><strong>The car</strong> moves at constant speed, set so that it goes from the 30° point to the 60° point in 6 s.</li>
+      <li><strong>The error curve</strong> is tan(θ + e) ÷ tan θ − 1, worked out directly for each angle.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks"></ul>
+    <p>Full developer notes: <a href="https://github.com/science-front/science-lab/blob/main/METHODS.md#22-heights-and-distances-heights-distances">METHODS.md § 22</a>.</p>
+  </details>
+
+  <p class="note">Series: <a href="../trig-ratios/">Trig ratios</a> → Heights and distances → <a href="../trig-identities/">Trig identities</a></p>
+
+  <footer>Part of <a href="../../">Science Lab</a> from <a href="../../../">Science Front</a>.</footer>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+// METHODS.md § 22. Angles are in degrees on the page, radians inside Math.
+const R=Math.PI/180, tan=a=>Math.tan(a*R), atan=x=>Math.atan(x)/R, cot=a=>1/tan(a);
+const EYE=1.5, m=x=>x.toFixed(1)+' m', deg=a=>a.toFixed(1)+'°';
+const oneSight=(d,a,eye=EYE)=>d*tan(a)+eye;
+const twoSight=(s,aA,aB,eye=EYE)=>s/(cot(aB)-cot(aA))+eye;
+const tdiff=(a,e)=>tan(a+e)/tan(a)-1;
+
+const line=(x1,y1,x2,y2,c='var(--b)',w=1.5,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const text=(x,y,s,anchor='middle')=>`<text class="ts" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+const arc=(x,y,r,from,to,c)=>{const p=a=>`${x+r*Math.cos(a*R)} ${y-r*Math.sin(a*R)}`;return `<path d="M${p(from)}A${r} ${r} 0 0 ${to>from?0:1} ${p(to)}" fill="none" stroke="${c}" stroke-width="2"/>`};
+const person=(x,ground,h)=>{const top=ground-h;return `<circle cx="${x}" cy="${top}" r="4" fill="var(--text-primary)"/>`+line(x,top+4,x,ground-h*.42,'var(--text-primary)',2)+line(x,ground-h*.42,x-4,ground,'var(--text-primary)',2)+line(x,ground-h*.42,x+4,ground,'var(--text-primary)',2)};
+const tower=(x,ground,h)=>`<path d="M${x-14} ${ground}L${x-5} ${ground-h}H${x+5}L${x+14} ${ground}Z" fill="var(--bg-neutral)" stroke="var(--t)" stroke-width="1.5"/>`+Array.from({length:Math.floor(h/28)},(_,i)=>{const y=ground-(i+1)*28,w=14-9*(i+1)*28/h;return line(x-w,y,x+w,y,'var(--t)',1)}).join('');
+
+// Section 1: 7 px per metre, tower at x = 610
+const K=7, G=335, TX=610;
+let H1=30, aimed=false;
+function new1(){H1=+(14+Math.random()*28).toFixed(1);draw1()}
+function draw1(){const a=+$('t1').value,d=+$('d1').value,px=TX-d*K,ey=G-EYE*K,hit=oneSight(d,a),on=Math.abs(hit-H1)<.3,c=on?'var(--accent)':'var(--text-warning)';
+ const reach=Math.min(TX+40-px,(ey-10)/Math.max(tan(a),1e-6));
+ $('s1').innerHTML=line(10,G,690,G,'var(--t)')+tower(TX,G,H1*K)+person(px,G,EYE*K+4)
+  +line(px,ey,TX,ey,'var(--t)',1,'5 4')+line(px,ey,px+reach,ey-reach*tan(a),c,2)+arc(px,ey,34,0,a,c)
+  +text(px+46,ey-6,'θ','start')+line(px,G+12,TX,G+12,'var(--t)',1)+line(px,G+7,px,G+17,'var(--t)',1)+line(TX,G+7,TX,G+17,'var(--t)',1)+text((px+TX)/2,G+28,m(d))
+  +text(TX+22,G-H1*K/2,on?m(H1):'? m','start');
+ $('a1').textContent=deg(a);$('p1').textContent=m(d);$('r1').textContent=m(d*tan(a));
+ $('h1').textContent=on?m(hit):'aim first';
+ $('n1').textContent=on?`On target. ${d} × tan ${deg(a)} + 1.5 = ${m(hit)}. The tower is really ${m(H1)}: out by ${Math.abs(hit-H1).toFixed(2)} m.`
+  :hit<H1?'Your line of sight meets the tower below the top. Tilt up.':'Your line of sight passes over the top. Tilt down.';}
+$('t1').oninput=$('d1').oninput=draw1;
+$('aim').onclick=()=>{$('t1').value=atan((H1-EYE)/+$('d1').value).toFixed(1);draw1()};
+$('new1').onclick=()=>{$('t1').value=15;new1()};
+
+// Section 2: A is on the near bank, B is s metres further back
+let H2=32, W=24, eye2=EYE;
+function new2(){H2=+(18+Math.random()*22).toFixed(1);W=Math.round(18+Math.random()*14);eye2=EYE;draw2()}
+function draw2(){const s=+$('s').value,ax=TX-W*K,bx=ax-s*K,ey=G-eye2*K,top=G-H2*K;
+ const raw=d=>atan((H2-eye2)/d), aA=+raw(W).toFixed(1), aB=+raw(W+s).toFixed(1), h=twoSight(s,aA,aB,eye2), w=(h-eye2)*cot(aA);
+ $('s2').innerHTML=line(10,G,690,G,'var(--t)')+`<rect x="${ax+8}" y="${G}" width="${TX-ax-24}" height="9" fill="var(--accent)" opacity=".3"/>`+text((ax+TX)/2,G+24,'river')
+  +tower(TX,G,H2*K)+(eye2?person(ax,G,eye2*K+4)+person(bx,G,eye2*K+4):'')
+  +line(bx,ey,TX,ey,'var(--t)',1,'5 4')+line(ax,ey,TX,top,'var(--accent)',2)+line(bx,ey,TX,top,'var(--accent)',2)
+  +arc(ax,ey,26,0,raw(W),'var(--accent)')+arc(bx,ey,40,0,raw(W+s),'var(--accent)')
+  +text(ax,G+24,'A')+text(bx,G+24,'B')+line(bx,G+32,ax,G+32,'var(--t)',1)+text((ax+bx)/2,G+28,'s = '+s+' m');
+ $('a2').textContent=deg(aA);$('b2').textContent=deg(aB);$('h2').textContent=m(h);$('w2').textContent=m(w);
+ $('n2').textContent=`You never crossed the river. ${s} ÷ (cot ${deg(aB)} − cot ${deg(aA)})${eye2?' + 1.5':''} = ${m(h)}. The true height is ${m(H2)}, the true width ${m(W)}.`;}
+$('s').oninput=draw2;$('new2').onclick=new2;
+$('book').onclick=()=>{eye2=0;W=20;H2=20*Math.sqrt(3);$('s').value=40;draw2();$('n2').textContent=`Angles of exactly 60° and 30°, sighted from ground level, 40 m apart: the height is 40 ÷ (√3 − 1/√3) = 20√3 = ${m(20*Math.sqrt(3))}, and the near point is 20 m from the foot.`};
+
+// Section 3: car drives from the 30° point (t = 0) through the 60° point (t = 6) to the foot (t = 9)
+const K3=4, G3=305, X3=70;
+let timer=null;
+function car(t,h){const d0=h*cot(30),d6=h*cot(60),v=(d0-d6)/6;return {v,d:Math.max(0,d0-v*t)}}
+function draw3(){const t=+$('tm').value,h=+$('th').value,{v,d}=car(t,h),top=G3-h*K3,cx=X3+d*K3,a=d<.05?90:atan(h/d);
+ const mark=(ang,lab)=>{const x=X3+h*cot(ang)*K3;return line(X3,top,x,G3,'var(--b)',1,'4 4')+line(x,G3-5,x,G3+5,'var(--t)',1.5)+text(x,G3+20,lab)};
+ $('s3').innerHTML=line(10,G3,690,G3,'var(--t)')+tower(X3,G3,h*K3)+mark(30,'30°, t = 0 s')+mark(60,'60°, t = 6 s')
+  +line(X3,top,690,top,'var(--t)',1,'5 4')+line(X3,top,cx,G3-8,'var(--accent)',2)+arc(X3,top,34,0,-a,'var(--accent)')
+  +`<g transform="translate(${cx} ${G3})"><rect x="-15" y="-13" width="30" height="9" rx="3" fill="var(--accent)"/><rect x="-7" y="-19" width="15" height="8" rx="3" fill="var(--accent)"/><circle cx="-8" cy="-3" r="4" fill="var(--text-primary)"/><circle cx="8" cy="-3" r="4" fill="var(--text-primary)"/></g>`
+  +text(X3+44,top-8,'level line','start')+text(X3+24,(top+G3)/2,h+' m','start');
+ $('a3').textContent=deg(a);$('d3').textContent=m(d);$('v3').textContent=v.toFixed(1)+' m/s';$('t3').textContent=t.toFixed(1)+' s';
+ $('n3').textContent=t<.05?'From the top you see the car at 30° below level. It drives straight towards you at a steady speed.'
+  :t<5.95?'The angle grows slowly at first, then faster as the car gets close.'
+  :t<6.3?`Six seconds in, the angle is 60°. How much longer to the foot?`
+  :t<8.95?'Past the 60° mark. What is left is half as far as the car has come since the 30° mark.':'At the foot after 9 s: just 3 s past the 60° mark, whatever the tower height.';}
+function stop(){cancelAnimationFrame(timer);timer=null;$('drive').textContent='Drive'}
+$('drive').onclick=()=>{if(timer)return stop();if(+$('tm').value>=9)$('tm').value=0;let last=performance.now();$('drive').textContent='Pause';
+ const tick=now=>{const t=Math.min(9,+$('tm').value+Math.max(0,now-last)/1000);last=now;$('tm').value=t;draw3();if(t>=9)stop();else timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)};
+$('tm').oninput=()=>{stop();draw3()};$('th').oninput=draw3;
+
+// Section 4
+function draw4(){const e=+$('er').value,v=+$('va').value,X=a=>50+(a/90)*630;
+ const ymax=Math.ceil(100*Math.max(tdiff(5,e),tdiff(85,e))/10)*10,Y=p=>240-p/ymax*220;
+ let g='';for(let i=0;i<=4;i++){const p=ymax*i/4;g+=line(50,Y(p),680,Y(p),'var(--b)',.7)+text(44,Y(p)+4,+p.toFixed(1)+'%','end')}
+ for(let a=0;a<=90;a+=15)g+=text(X(a),258,a+'°');
+ let path='';for(let a=5;a<=85;a+=.5)path+=(path?'L':'M')+X(a).toFixed(1)+' '+Y(100*tdiff(a,e)).toFixed(1);
+ const err=100*tdiff(v,e);
+ $('s4').innerHTML=g+`<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`+line(X(v),20,X(v),240,'var(--text-warning)',1.5,'4 3')+`<circle cx="${X(v)}" cy="${Y(err)}" r="5" fill="var(--text-warning)"/>`+text(365,275,'viewing angle');
+ $('erv').textContent=e.toFixed(1)+'°';
+ $('n4').textContent=`Viewing at ${v}° with a reading ${e.toFixed(1)}° too high, the height comes out ${err.toFixed(1)}% too big: ${(30*err/100).toFixed(2)} m on a 30 m tower, sighted from ${m(30*cot(v))} away. `+(Math.abs(v-45)<=8?'This is close to the best place to stand.':'Somewhere near 45° would do better.');}
+$('er').oninput=$('va').oninput=draw4;
+
+// Section 5
+const S3=Math.sqrt(3);
+const QS=[
+ ['A 6 m ladder leans on a wall, making 60° with the ground. How high up the wall does it reach?',6*S3/2,'sin 60° = height ÷ 6, so height = 3√3.'],
+ ['A kite is 45 m up. Its straight string makes 30° with the ground. How long is the string?',90,'sin 30° = 45 ÷ string, so string = 90.'],
+ ['A storm snaps a tree. The top, still joined, touches the ground 12 m from the foot, making 30° with it. How tall was the tree?',12*S3,'Standing part 12 tan 30° plus broken part 12 ÷ cos 30° = 12√3.'],
+ ['From a point 30 m from a building, its roof is at 45° and the top of a mast on the roof is at 60°. How long is the mast?',30*(S3-1),'30 tan 60° − 30 tan 45° = 30(√3 − 1).'],
+ ['From a 60 m lighthouse, two boats on opposite sides are seen at depressions of 45° and 30°. How far apart are they?',60+60*S3,'On opposite sides the distances add: 60 cot 45° + 60 cot 30°.']];
+QS.forEach(([q,ans,why],i)=>{const d=document.createElement('div');d.className='q';
+ d.innerHTML=`<p><strong>${i+1}.</strong> ${q}</p><div class="ctl"><input type="number" step="any" inputmode="decimal" aria-label="Answer ${i+1} in metres"><button>Check</button><button>Show</button><output aria-live="polite"></output></div>`;
+ const [chk,show]=d.querySelectorAll('button'),inp=d.querySelector('input'),out=d.querySelector('output');
+ chk.onclick=()=>{const v=parseFloat(inp.value);out.textContent=Number.isNaN(v)?'Type a number first.':Math.abs(v-ans)<=.005*ans?'Correct. '+why:'Not yet. Draw the triangle and mark what you know.'};
+ show.onclick=()=>out.textContent=`${+ans.toFixed(2)} m. ${why}`;
+ inp.onkeydown=e=>{if(e.key==='Enter')chk.onclick()};
+ $('quiz').append(d)});
+
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{$('aim').click();$(b.dataset.try).scrollIntoView({behavior:'smooth',block:'center'})});
+
+// "How we checked it": results filled in from the checks recorded in METHODS.md § 22
+$('checks').innerHTML=[
+ 'Over 100,000 random towers with exact angles, both formulas gave back the true height to better than 1 part in a billion.',
+ 'With angles rounded to 0.1° (1.5 m eye height, river 18–32 m), stepping back 25 m put the height out by at most 0.24 m in 100,000 trials; stepping back only 3 m, by up to 1.4 m.',
+ 'The car: for towers of 30, 50 and 75 m it reaches 60° at 6.000 s and the foot at 9.000 s.',
+ 'The five practice answers agree with the trigonometry worked out numerically.'
+].map(t=>`<li>${t}</li>`).join('');
+
+new1();new2();draw3();draw4();
+</script>
+</body>
+</html>

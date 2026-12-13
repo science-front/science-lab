@@ -135,6 +135,27 @@ window.LAB_DEMOS = [
     added: '2026-11-29'
   },
   {
+    slug: 'trig-ratios',
+    title: 'Trig ratios: the angle decides everything',
+    subject: 'Maths',
+    summary: 'Resize a right triangle and watch its six ratios stay put, fold a square and a triangle to get 30°, 45° and 60°, then turn a circle into a wave.',
+    added: '2026-12-13'
+  },
+  {
+    slug: 'heights-distances',
+    title: "Heights and distances: measure what you can't reach",
+    subject: 'Maths',
+    summary: 'Aim a virtual clinometer at a tower, measure one across a river, time a car from a rooftop, and find the angle that gives the most reliable answer.',
+    added: '2026-12-13'
+  },
+  {
+    slug: 'trig-identities',
+    title: 'Trig identities: Pythagoras in disguise',
+    subject: 'Maths',
+    summary: 'Turn one theorem into three identities, test any claimed identity by plotting both sides, and walk through a proof line by line.',
+    added: '2026-12-13'
+  },
+  {
     slug: 'algorithm-race',
     title: 'Algorithm race: sorting and pathfinding',
     subject: 'Computing',
