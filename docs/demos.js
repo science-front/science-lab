@@ -51,6 +51,13 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
+    slug: 'cross-product',
+    title: '3D arrows: why a spinning wheel turns instead of falling',
+    subject: 'Physics',
+    summary: 'Turn arrows around in 3D: the cross product and your right hand, torque and angular momentum as arrows, and a spinning wheel that circles on its string instead of dropping.',
+    added: '2026-12-13'
+  },
+  {
     slug: 'balance',
     title: 'Balance: why the door handle is far from the hinge',
     subject: 'Physics',

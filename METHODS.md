@@ -1026,3 +1026,39 @@ Follows NCERT Class 11 Physics, chapter 6 (torque, equilibrium of a rigid body).
 ### Limitations
 - Rigid bodies, point riders, no friction at hinge or pivot, no air resistance. The ladder carries no
   climber, and real feet grip differently when still and when sliding.
+
+## 27. 3D arrows (`cross-product`)
+
+Follows NCERT Class 11 Physics, chapter 6 (vector product, angular velocity, torque and angular momentum,
+and the wheel-on-a-string activity). g = 9.8 m/s², world axes right-handed with z up.
+
+### Model
+- Views: orthographic projection, turned by azimuth and elevation. No libraries.
+- Cross product: by components. Section 1 keeps a and b in the floor plane; Example 6.4 is a preset.
+- Spinning body: v = ω × r for a point at any distance and height, with the origin movable along the axis.
+- Particle: 1 kg, F = −kr (k = 0.5 N/m), 0.6 N straight down, or none. Velocity Verlet, 2 ms steps.
+- Lopsided body: two 0.5 kg balls at ±0.5 m on a light rod at a chosen angle to the axle, optionally with a
+  mirror-image pair. L = Σ r × mv about the centre; the axle supplies τ = ω × L.
+- Wheel: symmetric top with one point fixed, 2 kg, radius 0.3 m, I₃ = mR², I₁ = I₃/2 + md². State is the
+  axle direction n and angular momentum L: ṅ = L × n / I₁, L̇ = d n × (−mg ẑ). RK4, 1 ms steps.
+- Precession (beyond the chapter): with a level axle, Ω = mgd / L is exact if L is given the extra vertical
+  part I₁Ω at the start. Released from rest the axle bobs (nutation); the lowest dip below level is asin u with
+  L² u = 2 I₁ mgd (1 − u²).
+
+### Checks run (2026-12-13, in the browser)
+- Cross product: 10⁴ random pairs, a·(a × b) and b·(a × b) < 5e-14, |a × b| − ab sin θ < 3e-13.
+  Example 6.4: (7, −1, −5).
+- v = ω × r against a finite difference of position, 1,000 points: < 2e-8 m/s.
+- Particle, 10 s: change in L − ∫τ dt < 1e-11; with the central pull L changed by < 1e-14.
+- Lopsided body, 1,000 cases: dL/dt (finite difference) − ω × L < 2e-10 N m.
+- Wheel, 20 s runs: exact start at 3 turns/s circles at 0.86651 rad/s (mgd/L = 0.86651), dip < 1e-12°.
+  Released: dip 3.9353° (formula 3.9353°), 8 turns/s 0.5555° (0.5555°), 0.5 turns/s at 5 cm 27.348° (27.348°).
+  L along the axle, vertical L and energy all conserved to better than 2e-7.
+- Nutation period at 8 turns/s: 0.09374 s (fast-spin theory 2π I₁/L = 0.09375 s).
+- Where mgd/L fails: 1.5 turns/s at 30 cm, dip 40.1°, average rate 2.69 rad/s against 3.47. The page marks
+  the formula "only rough" when the dip exceeds 10°.
+
+### Limitations
+- The held end of the axle is fixed; a real string lets it move. No friction or air drag, so the spin never
+  drops and the bobbing never dies out (a real wheel's usually does, quickly).
+- Rigid bodies and point balls; the spinning-disc spokes are drawn slower than the true spin.
