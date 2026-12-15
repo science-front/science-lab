@@ -51,34 +51,6 @@ window.LAB_DEMOS = [
     added: '2026-12-10'
   },
   {
-    slug: 'cross-product',
-    title: '3D arrows: why a spinning wheel turns instead of falling',
-    subject: 'Physics',
-    summary: 'Turn arrows around in 3D: the cross product and your right hand, torque and angular momentum as arrows, and a spinning wheel that circles on its string instead of dropping.',
-    added: '2026-12-13'
-  },
-  {
-    slug: 'centre-of-mass',
-    title: 'Centre of mass: the point that keeps it simple',
-    subject: 'Physics',
-    summary: 'Drag masses and watch their centre follow, hang odd shapes from a pin, burst a tumbling dumbbell in mid-air, walk on a trolley, and tip a truck until it topples.',
-    added: '2026-12-13'
-  },
-  {
-    slug: 'balance',
-    title: 'Balance: why the door handle is far from the hinge',
-    subject: 'Physics',
-    summary: 'Push a door anywhere at any angle, weigh a metre stick with two coins, twist a rod with a couple, and slide a ladder until it slips.',
-    added: '2026-12-13'
-  },
-  {
-    slug: 'spin',
-    title: 'Spin: why pulling your arms in speeds you up',
-    subject: 'Physics',
-    summary: 'Twist a ring, a disc and a ball, pull your arms in on a spinning chair, time a somersault dive, and see why a particle going straight has angular momentum.',
-    added: '2026-12-13'
-  },
-  {
     slug: 'seasons-eclipses',
     title: 'Seasons and eclipses: the tilted Earth',
     subject: 'Astronomy',
@@ -193,17 +165,5 @@ window.LAB_DEMOS = [
 ];
 
 // Demos that follow one textbook chapter, in reading order. Each chapter has a page in chapters/<slug>/.
-window.LAB_CHAPTERS = [
-  {
-    slug: 'rotation',
-    title: 'Rotation: Class 11 Physics, chapter 6',
-    subject: 'Physics',
-    summary: 'Four demos in reading order: centre of mass, 3D arrows, balance and spin.',
-    parts: [
-      { slug: 'centre-of-mass', sections: 'Sections 6.1 to 6.4' },
-      { slug: 'cross-product', sections: 'Sections 6.5 to 6.7' },
-      { slug: 'balance', sections: 'Section 6.8' },
-      { slug: 'spin', sections: 'Sections 6.9 to 6.12' }
-    ]
-  }
-];
+// (None at the moment: the Chapter 6 demos moved to the Prayog Learn project.)
+window.LAB_CHAPTERS = [];
